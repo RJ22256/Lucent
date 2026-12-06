@@ -134,7 +134,7 @@ inline std::string withValue(const std::string& text, const std::string& name, d
         out += raw;
         if (end < text.size() || !raw.empty()) out += "\n";
     }
-    if (text.empty()) out = "; PushFPS Native settings for one game (written by PushFPS's Native mode).\n";
+    if (text.empty()) out = "; PushFPS Native settings for one game (written by Lucent's Native mode).\n";
     if (!done) {
         if (!out.empty() && out.back() != '\n') out += "\n";
         out += line + "\n";

@@ -20,7 +20,7 @@ bool verifyUpdateSignature(const QByteArray& publicKeyPem, const QByteArray& dat
 // The SHA-256 (lower-case hex) listed for fileName in a sha256sum-style list ("<hex>  <name>" or "<hex> *<name>").
 std::optional<QByteArray> updateSumFor(const QByteArray& sums, const QString& fileName);
 
-// The PushFPS release zip named in a signed list: "PushFPS-X.Y.Z-win64.zip" (stable versions only).
+// The PushFPS release zip named in a signed list: "Lucent-X.Y.Z-win64.zip" (stable versions only).
 struct UpdatePackage {
     QString fileName;
     QVersionNumber version;
@@ -33,7 +33,7 @@ std::optional<UpdatePackage> updatePackageIn(const QByteArray& sums);
 struct InstalledPushFps {
     QString gpu;            // "NVIDIA" or "AMD"
     bool extras = true;     // false when the file lists "Not installed:" items
-    QVersionNumber version; // from the "PushFPS X.Y.Z" line; null when absent
+    QVersionNumber version; // from the "Lucent X.Y.Z" line; null when absent
 };
 std::optional<InstalledPushFps> parseInstalledVersionFile(const QByteArray& text);
 

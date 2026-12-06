@@ -517,8 +517,8 @@
      "ci": "veyra_push_archive_paths_tests"
     },
     {
-     "file": "packaging/Install-PushFPS.ps1",
-     "ci": "Install-PushFPS.ps1"
+     "file": "packaging/Install-Lucent.ps1",
+     "ci": "Install-Lucent.ps1"
     }
    ],
    "needs_hardware": ""
@@ -572,7 +572,7 @@
   },
   {
    "id": "F21",
-   "what": "60 to 30 hands on every second sample, and a due sample that shows the last kept picture again waits for the next new one, as the engine release PushFPS is built on does, decision for decision: a game that hitches (a picture held three samples, the next shown for one) or runs below 30 FPS loses no picture and hands on no pair that does not move. The plain every-second-sample grid of 3.2.10, 4.1.0 and 4.1.1 lost a picture, handed on a still pair and a pair two game pictures apart at every such hitch (artifacts round the head and moving objects, the owner, 21 November 2026). A picture the comparison saw as new and the game showed for two samples is never lost",
+   "what": "60 to 30 hands on every second sample, and a due sample that shows the last kept picture again waits for the next new one, as the engine release Lucent is built on does, decision for decision: a game that hitches (a picture held three samples, the next shown for one) or runs below 30 FPS loses no picture and hands on no pair that does not move. The plain every-second-sample grid of 3.2.10, 4.1.0 and 4.1.1 lost a picture, handed on a still pair and a pair two game pictures apart at every such hitch (artifacts round the head and moving objects, the owner, 21 November 2026). A picture the comparison saw as new and the game showed for two samples is never lost",
    "guards": [
     {
      "file": "tests/unit/PushHalfRateTests.cpp",
@@ -661,7 +661,7 @@
   },
   {
    "id": "F24",
-   "what": "Lip sync by hand on top of the automatic sound delay, the clear line of the live split comparison, and log files named after PushFPS",
+   "what": "Lip sync by hand on top of the automatic sound delay, the clear line of the live split comparison, and log files named after Lucent",
    "guards": [
     {
      "file": "tests/unit/PushAudioTrimTests.cpp",
@@ -828,7 +828,7 @@
   },
   {
    "id": "F33",
-   "what": "The capture dialog starts with the capture card chosen, not the first camera Windows lists (a laptop's webcam, a program's virtual camera): people with lesser-known cards reported that PushFPS could not find their card. A program's camera is never chosen by itself; a remembered card and the user's own choice are untouched",
+   "what": "The capture dialog starts with the capture card chosen, not the first camera Windows lists (a laptop's webcam, a program's virtual camera): people with lesser-known cards reported that Lucent could not find their card. A program's camera is never chosen by itself; a remembered card and the user's own choice are untouched",
    "guards": [
     {
      "file": "tests/unit/PushCaptureDevicePickTests.cpp",
@@ -843,22 +843,22 @@
     {
      "file": "tests/unit/PushCaptureDevicePickTests.cpp",
      "ci": "veyra_push_capture_device_pick_tests",
-     "contains": "pushIsOwnCamera(L\"PushFPS Virtual Camera\")"
+     "contains": "pushIsOwnCamera(L\"Lucent Virtual Camera\")"
     },
     {
      "file": "src/virtualcam/virtualcam-guid.h",
-     "contains": "VeyraCameraName[]=L\"PushFPS Virtual Camera\""
+     "contains": "VeyraCameraName[]=L\"Lucent Virtual Camera\""
     },
     {
      "file": "include/veyra/source/PushCaptureDevicePick.h",
-     "contains": "kPushOwnCameraName = L\"PushFPS Virtual Camera\""
+     "contains": "kPushOwnCameraName = L\"Lucent Virtual Camera\""
     },
     {
      "file": "src/ui/bridge/Capture.cpp",
      "contains": "if(source::pushIsOwnCamera(d.name))continue;"
     }
    ],
-   "needs_hardware": "A PC with a webcam and a capture card that was never used with PushFPS: the dialog's first choice. No capture card exists in CI."
+   "needs_hardware": "A PC with a webcam and a capture card that was never used with Lucent: the dialog's first choice. No capture card exists in CI."
   },
   {
    "id": "F34",
@@ -874,7 +874,7 @@
   },
   {
    "id": "F35",
-   "what": "When the chosen capture frame rate only has compressed formats (MJPEG) and the same resolution has an uncompressed one (YUY2, NV12) at another usable rate, the capture dialog says so and offers it in one click; nothing is switched by itself (a user saw only MJPEG at 60 and concluded PushFPS could not use YUY2, which his card offers at 30).",
+   "what": "When the chosen capture frame rate only has compressed formats (MJPEG) and the same resolution has an uncompressed one (YUY2, NV12) at another usable rate, the capture dialog says so and offers it in one click; nothing is switched by itself (a user saw only MJPEG at 60 and concluded Lucent could not use YUY2, which his card offers at 30).",
    "guards": [
     {
      "file": "tests/unit/PushCaptureSharperTests.cpp",
@@ -911,7 +911,7 @@
      "contains": "impl->gpuUtil = pushGpuLoad(samples, luidKey);"
     }
    ],
-   "needs_hardware": "A real card: the figure beside Task Manager's while PushFPS plays."
+   "needs_hardware": "A real card: the figure beside Task Manager's while Lucent plays."
   },
   {
    "id": "F37",
@@ -1265,7 +1265,7 @@
   },
   {
    "id": "F48",
-   "what": "The quick tour: PushFPS's own steps in the order a new user works, a step left out for what the PC does not offer, shown by itself only on a new install and never in a test run or to someone who already set PushFPS up, and it can always be left",
+   "what": "The quick tour: Lucent's own steps in the order a new user works, a step left out for what the PC does not offer, shown by itself only on a new install and never in a test run or to someone who already set Lucent up, and it can always be left",
    "guards": [
     {
      "file": "tests/qml/quick/tst_push_tour.qml",
@@ -1879,51 +1879,51 @@
   },
   {
    "id": "F65",
-   "what": "The installer never harms the PushFPS that is installed: a test build (a version that is not a release's X.Y.Z) goes into its own folder with its own shortcuts and a copy of the settings, and its uninstall removes only itself; an install or update finishes when another program has the virtual camera's file loaded (the old file is moved aside and replaced), where it used to stop half-way with \"Copying files failed\"; a copy that does fail names the files and says the install is not complete.",
+   "what": "The installer never harms the Lucent that is installed: a test build (a version that is not a release's X.Y.Z) goes into its own folder with its own shortcuts and a copy of the settings, and its uninstall removes only itself; an install or update finishes when another program has the virtual camera's file loaded (the old file is moved aside and replaced), where it used to stop half-way with \"Copying files failed\"; a copy that does fail names the files and says the install is not complete.",
    "guards": [
     {
-     "file": "packaging/Install-PushFPS.ps1",
-     "ci": "Install-PushFPS.ps1",
+     "file": "packaging/Install-Lucent.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "$OwnFolder = $TestBuild -and -not $PSBoundParameters.ContainsKey('InstallDir')"
     },
     {
-     "file": "packaging/Install-PushFPS.ps1",
-     "ci": "Install-PushFPS.ps1",
+     "file": "packaging/Install-Lucent.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "[System.IO.File]::Move($dest, ($dest + '.replaced-'"
     },
     {
-     "file": "packaging/Install-PushFPS.ps1",
-     "ci": "Install-PushFPS.ps1",
+     "file": "packaging/Install-Lucent.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "/XD (Join-Path $source 'virtualcam')"
     },
     {
-     "file": "packaging/Install-PushFPS.ps1",
-     "ci": "Install-PushFPS.ps1",
+     "file": "packaging/Install-Lucent.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "so this install is NOT complete"
     },
     {
      "file": ".github/workflows/build-windows.yml",
-     "ci": "Install-PushFPS.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "throw 'a test build did not install into its own folder'"
     },
     {
      "file": ".github/workflows/build-windows.yml",
-     "ci": "Install-PushFPS.ps1",
-     "contains": "a test build changed the folder of the installed PushFPS"
+     "ci": "Install-Lucent.ps1",
+     "contains": "a test build changed the folder of the installed Lucent"
     },
     {
      "file": ".github/workflows/build-windows.yml",
-     "ci": "Install-PushFPS.ps1",
-     "contains": "throw 'a test build''s uninstall removed the installed PushFPS'"
+     "ci": "Install-Lucent.ps1",
+     "contains": "throw 'a test build''s uninstall removed the installed Lucent'"
     },
     {
      "file": ".github/workflows/build-windows.yml",
-     "ci": "Install-PushFPS.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "throw 'the virtual camera file was not replaced while another program held it'"
     },
     {
      "file": ".github/workflows/build-windows.yml",
-     "ci": "Install-PushFPS.ps1",
+     "ci": "Install-Lucent.ps1",
      "contains": "was not installed\" }"
     }
    ],
@@ -2269,7 +2269,7 @@
      "contains": "test_missing_enhancement_files_are_installed_with_one_button"
     }
    ],
-   "needs_hardware": "an installed PushFPS without the optional extras on an RTX card"
+   "needs_hardware": "an installed Lucent without the optional extras on an RTX card"
   },
   {
    "id": "F82",
@@ -2307,7 +2307,7 @@
   },
   {
    "id": "F84",
-   "what": "Xbox Remote Play's picture size is a choice (automatic, 1080p, 1440p); automatic sends exactly the request PushFPS always sent",
+   "what": "Xbox Remote Play's picture size is a choice (automatic, 1080p, 1440p); automatic sends exactly the request Lucent always sent",
    "guards": [
     {
      "file": "tests/unit/PushStreamSizeTests.cpp",
@@ -2414,7 +2414,7 @@
   },
   {
    "id": "F90",
-   "what": "Discord status: off unless switched on; only while a console's picture plays, the game profile's name (unless switched off), the console as PushFPS names it and the frame rates go to the Discord app's local pipe, opened at identification level, with every byte written held by a test, Discord's answers read only for their event and code, updates paced to what Discord takes, and a pipe that misbehaves or never answers dropped without holding PushFPS",
+   "what": "Discord status: off unless switched on; only while a console's picture plays, the game profile's name (unless switched off), the console as Lucent names it and the frame rates go to the Discord app's local pipe, opened at identification level, with every byte written held by a test, Discord's answers read only for their event and code, updates paced to what Discord takes, and a pipe that misbehaves or never answers dropped without holding Lucent",
    "guards": [
     {
      "file": "tests/unit/PushDiscordPresenceTests.cpp",
@@ -2468,7 +2468,7 @@
      "contains": "remoteplay::xboxPadStops("
     }
    ],
-   "needs_hardware": "an Xbox console and a Microsoft account, played through PushFPS's Xbox streaming"
+   "needs_hardware": "an Xbox console and a Microsoft account, played through Lucent's Xbox streaming"
   },
   {
    "id": "F93",
@@ -2488,7 +2488,7 @@
   },
   {
    "id": "F92",
-   "what": "The measurement clock (engine/PushMeasureClock.h, off unless switched on): PushFPS draws a 7-digit millisecond clock into its own frame, left of a test generator's clock on the same rows, so a phone video measures full-screen delay without a window on top; the digits read back with the phone reader's seven-segment rule",
+   "what": "The measurement clock (engine/PushMeasureClock.h, off unless switched on): Lucent draws a 7-digit millisecond clock into its own frame, left of a test generator's clock on the same rows, so a phone video measures full-screen delay without a window on top; the digits read back with the phone reader's seven-segment rule",
    "guards": [
     {
      "file": "tests/unit/PushMeasureClockTests.cpp",
@@ -2559,7 +2559,7 @@
      "contains": "/streaming/touchcontrols"
     }
    ],
-   "needs_hardware": "an Xbox console and a game that reads input through GameInput, played through PushFPS's Xbox streaming"
+   "needs_hardware": "an Xbox console and a game that reads input through GameInput, played through Lucent's Xbox streaming"
   },
   {
    "id": "F98",
@@ -2616,7 +2616,7 @@
      "contains": "function test_controller_buttons_are_put_on_other_buttons"
     }
    ],
-   "needs_hardware": "a PS5 or Xbox played through PushFPS with a controller"
+   "needs_hardware": "a PS5 or Xbox played through Lucent with a controller"
   },
   {
    "id": "F101",
@@ -2661,7 +2661,7 @@
      "contains": "sendPadAddIfDue();   // a stream with no controller report still announces its pad"
     }
    ],
-   "needs_hardware": "an Xbox streamed through PushFPS with a controller or mouse and keyboard"
+   "needs_hardware": "an Xbox streamed through Lucent with a controller or mouse and keyboard"
   },
   {
    "id": "F103",
@@ -2704,12 +2704,12 @@
   },
   {
    "id": "F105",
-   "what": "Native mode (4.7): PushFPS Native's files are read and written as PushFPS Native does (one shared list of games, each game's settings, keys PushFPS does not know kept), a game with an anti-cheat or Steam's VAC can never be installed into from the page, online play needs the player's word to play offline, and the package is pinned by SHA-256",
+   "what": "Native mode (4.7): PushFPS Native's files are read and written as PushFPS Native does (one shared list of games, each game's settings, keys Lucent does not know kept), a game with an anti-cheat or Steam's VAC can never be installed into from the page, online play needs the player's word to play offline, and the package is pinned by SHA-256",
    "guards": [
     {
      "file": "tests/unit/PushNativeFilesTests.cpp",
      "ci": "veyra_push_native_files_tests",
-     "contains": "keys PushFPS does not know are kept"
+     "contains": "keys Lucent does not know are kept"
     },
     {
      "file": "tests/unit/PushNativeFilesTests.cpp",
@@ -2725,7 +2725,7 @@
      "contains": "function test_online_play_needs_the_word_to_play_offline()"
     },
     {
-     "file": "packaging/Install-PushFPS.ps1",
+     "file": "packaging/Install-Lucent.ps1",
      "contains": "if ((Get-FileSha256 $nativeZip) -ine $NativeSha256) {"
     },
     {
@@ -2733,7 +2733,7 @@
      "contains": "--check"
     }
    ],
-   "needs_hardware": "a Windows PC with PushFPS installed by its installer, a real single-player game and a Steam library"
+   "needs_hardware": "a Windows PC with Lucent installed by its installer, a real single-player game and a Steam library"
   }
  ]
 }

@@ -121,7 +121,7 @@ QtObject {
     })
     readonly property var accentPair: accents[accentName] || accents["orange"]
     readonly property color accent: light ? accentPair.light : accentPair.dark
-    // The logo's green, also with the white accent (the PushFPS wordmark's "FPS").
+    // The logo's green, also with the white accent (the Lucent wordmark's "FPS").
     readonly property color brandGreen: light ? "#2F7A06" : "#89F52A"
     readonly property color accentInk: light ? accentPair.inkLight : accentPair.inkDark
     readonly property color accentSoft: accentWhite ? ink(0.1) : Qt.rgba(accent.r, accent.g, accent.b, light ? 0.12 : 0.14)

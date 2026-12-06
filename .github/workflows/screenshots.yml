@@ -59,20 +59,20 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms
           [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 
-      - name: Install PushFPS
+      - name: Install Lucent
         run: |
           if ($env:RELEASE_TAG) {
-            gh release download $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY -p 'PushFPS-[0-9]*-win64.zip' -O pf.zip
+            gh release download $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY -p 'Lucent-[0-9]*-win64.zip' -O pf.zip
           } else {
             $run = $env:RUN_ID
             if (-not $run) { $run = gh run list -R $env:GITHUB_REPOSITORY -w build-windows -b $env:BUILD_BRANCH -s success -L 1 --json databaseId -q '.[0].databaseId' }
             if (-not $run) { throw "no successful build-windows run on $env:BUILD_BRANCH" }
             Write-Host "Using build run $run ($(if ($env:RUN_ID) { 'given' } else { $env:BUILD_BRANCH }))"
-            gh run download $run -R $env:GITHUB_REPOSITORY -p 'PushFPS-*' -D art
-            Move-Item (Get-ChildItem art -Recurse -Filter 'PushFPS-*-win64.zip' | Where-Object Name -notlike '*OBS*' | Select-Object -First 1).FullName pf.zip
+            gh run download $run -R $env:GITHUB_REPOSITORY -p 'Lucent-*' -D art
+            Move-Item (Get-ChildItem art -Recurse -Filter 'Lucent-*-win64.zip' | Where-Object Name -notlike '*OBS*' | Select-Object -First 1).FullName pf.zip
           }
           Expand-Archive pf.zip -DestinationPath pf
-          & .\pf\Install-PushFPS.ps1 -Gpu NVIDIA -InstallDir D:\pf -NoShortcuts -NoLaunch
+          & .\pf\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf -NoShortcuts -NoLaunch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The interface is loaded from disk next to the program, so another commit's qml/ can be laid over it.
@@ -347,7 +347,7 @@ jobs:
               [System.IO.File]::WriteAllBytes('D:\pf\logs\pushfps-last-failure.txt', [System.Text.Encoding]::Unicode.GetBytes($note))
               [System.IO.File]::WriteAllText('D:\pf\logs\pushfps-last-session.txt', 'source=xbox size=1920x1080 fg=pushflow_3X_fast nr=1 sr=0 hdr=0')
             }
-            $p = Start-Process D:\pf\PushFPS.exe -ArgumentList $a -PassThru
+            $p = Start-Process D:\pf\Lucent.exe -ArgumentList $a -PassThru
             Start-Sleep -Seconds $(if ($s.sender) { 20 } else { 14 })
             $p.Refresh()
             $hwnd = $p.MainWindowHandle
@@ -395,7 +395,7 @@ jobs:
           Set-Location shots
           git init -q -b $branch
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add *.png qml-report.txt
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "PushFPS screenshots"
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Lucent screenshots"
           git push -q --force "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY.git" $branch
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

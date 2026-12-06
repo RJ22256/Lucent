@@ -14,7 +14,7 @@
 //   Card     the name says capture, HDMI, or the make or model of a capture device;
 //   Unknown  it says nothing either way (many cheap cards are just "USB Video");
 //   Camera   it says webcam or camera and nothing of the above;
-//   Virtual  a program's camera (OBS, a phone app, PushFPS's own): never chosen by itself.
+//   Virtual  a program's camera (OBS, a phone app, Lucent's own): never chosen by itself.
 // The best kind wins, the first of that kind. This only decides what is selected when nothing was ever
 // set up; a remembered card is restored as before, every device stays in the list, and the user's own
 // choice is never changed.
@@ -74,10 +74,10 @@ inline PushDeviceKind pushDeviceKind(std::wstring_view name) {
     return camera ? PushDeviceKind::Camera : PushDeviceKind::Unknown;
 }
 
-// PushFPS's own virtual camera carries PushFPS's output: as a capture source it would feed the picture back into
+// PushFPS's own virtual camera carries Lucent's output: as a capture source it would feed the picture back into
 // itself, so the capture dialog does not list it. The name is the one the camera registers
 // (src/virtualcam/virtualcam-guid.h, VeyraCameraName: the protected-features check holds the two together).
-inline constexpr std::wstring_view kPushOwnCameraName = L"PushFPS Virtual Camera";
+inline constexpr std::wstring_view kPushOwnCameraName = L"Lucent Virtual Camera";
 inline bool pushIsOwnCamera(std::wstring_view name) { return name == kPushOwnCameraName; }
 
 // The device to start with when none was ever chosen: an index into `names`, or -1 when there is none to

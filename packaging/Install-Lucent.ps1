@@ -1,27 +1,28 @@
 <#
-  PushFPS installer.
+  Lucent installer.
 
-  PushFPS runs on Veyra's official runtime package (Qt, FFmpeg and the NVIDIA / AMD / Intel components that
+  Lucent runs on Veyra's official runtime package (Qt, FFmpeg and the NVIDIA / AMD / Intel components that
   Veyra's author distributes). This script downloads that package from Veyra's own GitHub release, checks its
-  SHA-256 against the value pinned when this PushFPS release was built, unpacks it, and adds PushFPS on top.
+  SHA-256 against the value pinned when this Lucent release was built, unpacks it, and adds Lucent on top.
   No administrator rights are needed: everything goes into your user folder.
 
-  Usage (normally just double-click Install-PushFPS.cmd):
-    Install-PushFPS.ps1 [-Gpu Auto|NVIDIA|AMD] [-InstallDir <folder>] [-NoShortcuts] [-NoLaunch]
+  Usage (normally just double-click Install-Lucent.cmd):
+    Install-Lucent.ps1 [-Gpu Auto|NVIDIA|AMD] [-InstallDir <folder>] [-NoShortcuts] [-NoLaunch]
                         [-ExperimentalExtras Ask|Yes|No] [-Native Ask|Yes|No]
-    Install-PushFPS.ps1 -Uninstall [-InstallDir <folder>]
-    Install-PushFPS.ps1 -NativeOnly | -RemoveNative [-InstallDir <folder>]
+    Install-Lucent.ps1 -Uninstall [-InstallDir <folder>]
+    Install-Lucent.ps1 -NativeOnly | -RemoveNative [-InstallDir <folder>]
 
   PushFPS Native (frame generation, HDR and a live menu for single-player PC games) is an optional package:
-  -Native Yes installs it beside PushFPS (in <folder>\native), Ask (default) asks when there is someone to
-  ask, and an install that already has it updates it. -NativeOnly installs or updates only that package
-  and -RemoveNative takes it out (PushFPS's Settings run these on the copy of this script beside
-  PushFPS.exe). It is downloaded from PushFPS Native's own GitHub release and checked against the SHA-256
-  pinned when this PushFPS release was built.
+  -Native Yes installs it beside Lucent (in <folder>\native), Ask asks when there is someone to ask, No
+  (Lucent's default: it is a capture card viewer) leaves it out, and an install that already has it
+  updates it. -NativeOnly installs or updates only that package
+  and -RemoveNative takes it out (Lucent's Settings run these on the copy of this script beside
+  Lucent.exe). It is downloaded from PushFPS Native's own GitHub release and checked against the SHA-256
+  pinned when this Lucent release was built.
 
-  A test build (a version that is not a release's X.Y.Z) never installs over the PushFPS that is there:
-  unless -InstallDir names a folder, it goes to %LOCALAPPDATA%\Programs\PushFPS-test, its shortcuts are
-  called "PushFPS test", and it starts with a copy of the installed PushFPS's settings.
+  A test build (a version that is not a release's X.Y.Z) never installs over the Lucent that is there:
+  unless -InstallDir names a folder, it goes to %LOCALAPPDATA%\Programs\Lucent-test, its shortcuts are
+  called "Lucent test", and it starts with a copy of the installed Lucent's settings.
 
   Works with Windows PowerShell 5.1 and PowerShell 7.
 #>
@@ -29,7 +30,7 @@
 param(
     [ValidateSet('Auto', 'NVIDIA', 'AMD')]
     [string]$Gpu = 'Auto',
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\PushFPS'),
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Lucent'),
     [switch]$NoShortcuts,
     [switch]$NoLaunch,
     # Veyra's experimental extras whose NVIDIA files fall outside NVIDIA's licence (see below).
@@ -37,9 +38,9 @@ param(
     [ValidateSet('Ask', 'Yes', 'No')]
     [string]$ExperimentalExtras = 'Ask',
     [switch]$Uninstall,
-    # PushFPS Native, the optional package for PC games (see above).
+    # PushFPS Native, the optional package for PC games (see above). Lucent: not offered unless asked for.
     [ValidateSet('Ask', 'Yes', 'No')]
-    [string]$Native = 'Ask',
+    [string]$Native = 'No',
     [switch]$NativeOnly,
     [switch]$RemoveNative,
     # Signed in-app updates (src/ui/UpdateChecker.cpp): the running PushFPS that started this
@@ -74,17 +75,17 @@ $NativeTag = '@NATIVE_TAG@'
 $NativeSha256 = '@NATIVE_SHA256@'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$filesDir = Join-Path $here 'PushFPS-files'
+$filesDir = Join-Path $here 'Lucent-files'
 # A test build (its version is not a release's X.Y.Z) never installs over the PushFPS that is there. Unless a
 # folder is named it goes into a folder of its own; its shortcuts have their own name whatever the folder; and
 # in its own folder it starts with a copy of the installed PushFPS's settings, which is only read.
 # (23 November 2026: a private test build, double-clicked, replaced the owner's own PushFPS.)
 $TestBuild = $PushFpsVersion -notmatch '^\d+\.\d+\.\d+$'
-$MainDir = Join-Path $env:LOCALAPPDATA 'Programs\PushFPS'
+$MainDir = Join-Path $env:LOCALAPPDATA 'Programs\Lucent'
 $OwnFolder = $TestBuild -and -not $PSBoundParameters.ContainsKey('InstallDir')
-if ($OwnFolder) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\PushFPS-test' }
-$linkName = 'PushFPS.lnk'
-if ($TestBuild) { $linkName = 'PushFPS test.lnk' }
+if ($OwnFolder) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Lucent-test' }
+$linkName = 'Lucent.lnk'
+if ($TestBuild) { $linkName = 'Lucent test.lnk' }
 $startMenu = Join-Path ([Environment]::GetFolderPath('Programs')) $linkName
 $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) $linkName
 
@@ -95,10 +96,10 @@ function Fail([string]$text) {
     if ($WaitForPid -gt 0) {
         # An update started inside PushFPS: the program has closed by now. Say what happened, start the
         # copy that is still installed and keep this window open so the reason can be read.
-        Write-Host '  The update did not finish. You can run it again from PushFPS, or download the release by hand.' -ForegroundColor Yellow
+        Write-Host '  The update did not finish. You can run it again from Lucent, or download the release by hand.' -ForegroundColor Yellow
         try {
-            $existing = Join-Path $InstallDir 'PushFPS.exe'
-            if ((Test-Path $existing) -and -not (Get-Process -Name 'PushFPS' -ErrorAction SilentlyContinue)) { Start-Process -FilePath $existing -WorkingDirectory $InstallDir }
+            $existing = Join-Path $InstallDir 'Lucent.exe'
+            if ((Test-Path $existing) -and -not (Get-Process -Name 'Lucent' -ErrorAction SilentlyContinue)) { Start-Process -FilePath $existing -WorkingDirectory $InstallDir }
         } catch { }
         if (-not [Console]::IsInputRedirected) { Read-Host '  Press Enter to close this window' | Out-Null }
     }
@@ -110,20 +111,20 @@ function Fail([string]$text) {
 trap { Fail ("Unexpected error: " + $_.Exception.Message) }
 
 Write-Host ''
-Write-Host "  PushFPS $PushFpsVersion" -ForegroundColor Green
+Write-Host "  Lucent $PushFpsVersion" -ForegroundColor Green
 Write-Host '  Based on Veyra by Likely7 (GPL-3.0)'
 if ($OwnFolder) {
     Write-Host ''
-    Write-Host '  This is a test build. It gets its own folder and its own shortcut ("PushFPS test").' -ForegroundColor Yellow
-    Write-Host '  The PushFPS you have is not changed.' -ForegroundColor Yellow
+    Write-Host '  This is a test build. It gets its own folder and its own shortcut ("Lucent test").' -ForegroundColor Yellow
+    Write-Host '  The Lucent you have is not changed.' -ForegroundColor Yellow
 }
 
 if ($Uninstall) {
-    Step 'Removing PushFPS'
+    Step 'Removing Lucent'
     foreach ($link in @($startMenu, $desktop)) { if (Test-Path $link) { Remove-Item $link -Force } }
     # A PushFPS folder, or what an earlier removal could not delete of one (the virtual camera's file, loaded by
     # another program): never any other folder.
-    $isPushFps = (Test-Path (Join-Path $InstallDir 'PushFPS.exe')) -or (Test-Path (Join-Path $InstallDir 'PushFPS-VERSION.txt')) -or (Test-Path (Join-Path $InstallDir 'virtualcam\pushfps-virtualcam64.dll'))
+    $isPushFps = (Test-Path (Join-Path $InstallDir 'Lucent.exe')) -or (Test-Path (Join-Path $InstallDir 'Lucent-VERSION.txt')) -or (Test-Path (Join-Path $InstallDir 'virtualcam\pushfps-virtualcam64.dll'))
     if ($isPushFps) {
         try { Remove-Item $InstallDir -Recurse -Force -ErrorAction Stop }
         catch { Fail "Not everything in $InstallDir could be removed: a file is in use. If the virtual camera was ever switched on, the programs that list cameras (a browser, Discord, OBS) have its file loaded. Close them, then run this again." }
@@ -145,7 +146,7 @@ function Install-Native {
     $nativeVersion = $NativeTag.TrimStart('v')
     $nativeAsset = "PushFPS-Native-$nativeVersion-win64.zip"
     $nativeUrl = "https://github.com/$NativeRepo/releases/download/$NativeTag/$nativeAsset"
-    $nativeCache = Join-Path $env:TEMP 'PushFPS-download'
+    $nativeCache = Join-Path $env:TEMP 'Lucent-download'
     New-Item -ItemType Directory -Force $nativeCache | Out-Null
     $nativeZip = Join-Path $nativeCache $nativeAsset
     if (-not ((Test-Path $nativeZip) -and ((Get-FileSha256 $nativeZip) -ieq $NativeSha256))) {
@@ -165,7 +166,7 @@ function Install-Native {
         }
     }
     Info "PushFPS Native SHA-256 verified: $NativeSha256"
-    $nativeStage = Join-Path $env:TEMP ("PushFPS-native-" + [guid]::NewGuid().ToString('N'))
+    $nativeStage = Join-Path $env:TEMP ("Lucent-native-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $nativeStage | Out-Null
     try {
         $tarExe = Join-Path $env:SystemRoot 'System32\tar.exe'
@@ -196,10 +197,10 @@ function Install-Native {
 }
 
 if ($NativeOnly -or $RemoveNative) {
-    if (-not (Test-Path (Join-Path $InstallDir 'PushFPS.exe'))) { Fail "No PushFPS in $InstallDir." }
+    if (-not (Test-Path (Join-Path $InstallDir 'Lucent.exe'))) { Fail "No Lucent in $InstallDir." }
     $nativeDir = Join-Path $InstallDir 'native'
     if ($RemoveNative) {
-        Step 'Removing PushFPS Native from PushFPS'
+        Step 'Removing PushFPS Native from Lucent'
         if (Test-Path $nativeDir) {
             try { Remove-Item $nativeDir -Recurse -Force -ErrorAction Stop }
             catch { Fail 'Not everything could be removed: a file of PushFPS Native is in use. Close PushFPS Native and try again.' }
@@ -212,12 +213,12 @@ if ($NativeOnly -or $RemoveNative) {
     exit 0
 }
 
-if (-not (Test-Path (Join-Path $filesDir 'PushFPS.exe'))) {
-    Fail 'PushFPS-files\PushFPS.exe is missing. Extract the whole zip first, then run the installer from that folder.'
+if (-not (Test-Path (Join-Path $filesDir 'Lucent.exe'))) {
+    Fail 'Lucent-files\Lucent.exe is missing. Extract the whole zip first, then run the installer from that folder.'
 }
 
 if ([Environment]::OSVersion.Version.Major -lt 10 -or -not [Environment]::Is64BitOperatingSystem) {
-    Fail 'PushFPS needs 64-bit Windows 10 or 11 (Windows 11 recommended).'
+    Fail 'Lucent needs 64-bit Windows 10 or 11 (Windows 11 recommended).'
 }
 
 # Pick the runtime package that matches the graphics card.
@@ -232,7 +233,7 @@ $version = $UpstreamTag.TrimStart('v')
 $asset = "Veyra-$version-$Gpu-win64-portable.zip"
 $expected = $UpstreamSha256[$Gpu]
 $url = "https://github.com/$UpstreamRepo/releases/download/$UpstreamTag/$asset"
-$cacheDir = Join-Path $env:TEMP 'PushFPS-download'
+$cacheDir = Join-Path $env:TEMP 'Lucent-download'
 $zip = Join-Path $cacheDir $asset
 New-Item -ItemType Directory -Force $cacheDir | Out-Null
 
@@ -265,7 +266,7 @@ if (Test-Download) {
 Info "SHA-256 verified: $expected"
 
 Step 'Unpacking'
-$stage = Join-Path $env:TEMP ("PushFPS-stage-" + [guid]::NewGuid().ToString('N'))
+$stage = Join-Path $env:TEMP ("Lucent-stage-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $stage | Out-Null
 try {
     $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
@@ -301,7 +302,10 @@ try {
         $sig = Get-AuthenticodeSignature -FilePath $f.FullName
         $signer = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '' }
         if ($sig.Status -eq 'Valid' -and $signer -match 'NVIDIA') { continue }
-        $why = if ($rel -match 'nr-ampere') { 'AI enhancement on RTX 30 (community-modified NVIDIA file)' } else { 'community-modified NVIDIA file' }
+        # Lucent: say which ones NVIDIA NR on an RTX 40 card (the RTX 4070 SUPER this build is tuned for) needs.
+        $why = if ($rel -match 'nr-ampere') { 'AI enhancement on RTX 30 (community-modified NVIDIA file)' }
+               elseif ($rel -match 'dlssnr') { 'NVIDIA NR (AI enhancement) on RTX 20 / 30 / 40: a community build of NVIDIA''s NR runtime' }
+               else { 'community-modified NVIDIA file' }
         $extras += [pscustomobject]@{ Rel = $rel; Dir = $false; Why = $why }
     }
     $keepExtras = $false
@@ -310,8 +314,9 @@ try {
         elseif ($ExperimentalExtras -eq 'Ask' -and -not [Console]::IsInputRedirected) {
             Step 'Optional: Veyra''s experimental extras'
             foreach ($x in $extras) { Info "- $($x.Why)" }
-            Info 'They use NVIDIA files outside the terms NVIDIA licenses them under, so PushFPS leaves them out'
-            Info 'unless you choose them. Everything else works without them.'
+            Info 'They use NVIDIA files outside the terms NVIDIA licenses them under, so Lucent leaves them out'
+            Info 'unless you choose them. Everything else works without them, including NVIDIA VFG frame generation.'
+            Info 'On an RTX 40 card, NVIDIA NR (AI enhancement) needs them: NVIDIA''s own NR runtime runs on RTX 50 only.'
             $answer = Read-Host '    Install the experimental extras too? [y/N]'
             $keepExtras = $answer -match '^(y|yes|j|ja)$'
         }
@@ -329,12 +334,12 @@ try {
     Step "Installing to $InstallDir"
     if ($WaitForPid -gt 0) {
         $old = Get-Process -Id $WaitForPid -ErrorAction SilentlyContinue
-        if ($old) { Info 'Waiting for PushFPS to close'; $old.WaitForExit(60000) | Out-Null }
+        if ($old) { Info 'Waiting for Lucent to close'; $old.WaitForExit(60000) | Out-Null }
     }
     # Only a PushFPS running from this very folder: "...\PushFPS" is also how "...\PushFPS-test" begins.
     $installRoot = $InstallDir.TrimEnd('\') + '\'
-    $running = Get-Process -Name 'PushFPS' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($installRoot, [StringComparison]::OrdinalIgnoreCase) }
-    if ($running) { Fail 'PushFPS is running. Close it, then run the installer again.' }
+    $running = Get-Process -Name 'Lucent' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($installRoot, [StringComparison]::OrdinalIgnoreCase) }
+    if ($running) { Fail 'Lucent is running. Close it, then run the installer again.' }
     # A test build in its own folder takes a copy of the installed PushFPS's settings, once: never again when
     # the test folder has settings of its own. Decided before anything is copied into the folder.
     $mainData = Join-Path $MainDir 'runtime_local\user-data-2.0.0'
@@ -389,14 +394,14 @@ try {
     }
     if ($copySettings) {
         & robocopy $mainData $ownData /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-        if ($LASTEXITCODE -ge 8) { Info 'Your settings could not be copied: the test build starts with settings of its own.' } else { Info 'Copied the settings of your PushFPS for the test build.' }
+        if ($LASTEXITCODE -ge 8) { Info 'Your settings could not be copied: the test build starts with settings of its own.' } else { Info 'Copied the settings of your Lucent for the test build.' }
     }
     $versionLines = @(
-        "PushFPS $PushFpsVersion",
+        "Lucent $PushFpsVersion",
         "Runtime: $asset from https://github.com/$UpstreamRepo/releases/tag/$UpstreamTag",
         "Runtime SHA-256: $expected"
     ) + @($skipped | ForEach-Object { "Not installed: $_" })
-    Set-Content -Path (Join-Path $InstallDir 'PushFPS-VERSION.txt') -Value $versionLines -Encoding UTF8
+    Set-Content -Path (Join-Path $InstallDir 'Lucent-VERSION.txt') -Value $versionLines -Encoding UTF8
 } finally {
     Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 }
@@ -408,16 +413,16 @@ $wantNative = $Native -eq 'Yes' -or ($nativeThere -and $Native -ne 'No')
 if (-not $wantNative -and -not $nativeThere -and $Native -eq 'Ask' -and $WaitForPid -le 0 -and -not [Console]::IsInputRedirected -and -not $env:GITHUB_ACTIONS) {
     Step 'Optional: PushFPS Native for PC games'
     Info 'Frame generation, HDR and a live settings menu for single-player PC games (Direct3D 11 and 12),'
-    Info 'set up from PushFPS''s Native mode. Only for single-player games without anti-cheat: anti-cheat'
+    Info 'set up from Lucent''s Native mode. Only for single-player games without anti-cheat: anti-cheat'
     Info 'software cannot tell it from a cheat, and an account can be banned for it. About 1 MB.'
     $answer = Read-Host '    Install PushFPS Native too? [y/N]'
     $wantNative = $answer -match '^(y|yes|j|ja)$'
 }
 if ($wantNative) { Install-Native }
 # The copy of this installer beside PushFPS.exe is what Settings runs to add or remove PushFPS Native later.
-Copy-Item -LiteralPath $MyInvocation.MyCommand.Path -Destination (Join-Path $InstallDir 'Install-PushFPS.ps1') -Force -ErrorAction SilentlyContinue
+Copy-Item -LiteralPath $MyInvocation.MyCommand.Path -Destination (Join-Path $InstallDir 'Install-Lucent.ps1') -Force -ErrorAction SilentlyContinue
 
-$target = Join-Path $InstallDir 'PushFPS.exe'
+$target = Join-Path $InstallDir 'Lucent.exe'
 if (-not $NoShortcuts) {
     Step 'Adding Start menu and desktop shortcuts'
     $shell = New-Object -ComObject WScript.Shell
@@ -426,8 +431,8 @@ if (-not $NoShortcuts) {
         $s.TargetPath = $target
         $s.WorkingDirectory = $InstallDir
         $s.IconLocation = "$target,0"
-        $s.Description = 'PushFPS: console frame generation'
-        if ($TestBuild) { $s.Description = 'PushFPS test build' }
+        $s.Description = 'Lucent: console frame generation'
+        if ($TestBuild) { $s.Description = 'Lucent test build' }
         $s.Save()
     }
 }
@@ -442,10 +447,10 @@ try {
     }
 } catch { }
 
-Step 'PushFPS is installed.'
+Step 'Lucent is installed.'
 Info "Program: $target"
-Info "Remove it any time with: Install-PushFPS.cmd -Uninstall"
-if ($OwnFolder) { Info "Your own PushFPS in $MainDir was not changed. Start this test build with the shortcut ""PushFPS test""." }
+Info "Remove it any time with: Install-Lucent.cmd -Uninstall"
+if ($OwnFolder) { Info "Your own Lucent in $MainDir was not changed. Start this test build with the shortcut ""Lucent test""." }
 Info "The downloaded package stays in $cacheDir for quick reinstalls; you can delete it."
 
 if (-not $NoLaunch) { Start-Process -FilePath $target -WorkingDirectory $InstallDir }

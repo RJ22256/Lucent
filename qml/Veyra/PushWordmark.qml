@@ -10,7 +10,7 @@ import QtQuick
 Text {
     id: mark
     objectName: "pushfps-wordmark"
-    property string name: (typeof veyra !== "undefined" && veyra) ? veyra.appName : "PushFPS"
+    property string name: (typeof veyra !== "undefined" && veyra) ? veyra.appName : "Lucent"
     property real pixelSize: 30
     readonly property bool split: name.length > 3 && name.slice(-3) === "FPS"
     readonly property string head: split ? name.slice(0, -3) : name

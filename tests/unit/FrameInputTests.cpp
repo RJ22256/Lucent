@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 DosukaSOL and the PushFPS contributors. Part of PushFPS, a modified version of Veyra.
-// PushFPS Frame Input API: the header's sender (include/pushfps/FrameInput.h) and PushFPS's reader
+// PushFPS Frame Input API: the header's sender (include/pushfps/FrameInput.h) and Lucent's reader
 // (FrameInputChannel) through real named shared memory: frames, newest-wins, size changes, a
 // sender writing from another thread while the reader copies (no torn frames), closing, bad names.
 #include "veyra/source/PushOpaqueRow.h"

@@ -128,6 +128,7 @@ PushMaximizeButton 1.0 PushMaximizeButton.qml
 PushFoldHead 1.0 PushFoldHead.qml
 PushSection 1.0 PushSection.qml
 PushTour 1.0 PushTour.qml
+LucentRigSetup 1.0 LucentRigSetup.qml
 PushFlowMotionRow 1.0 PushFlowMotionRow.qml
 PushFlow2Row 1.0 PushFlow2Row.qml
 PushFrameInputDialog 1.0 PushFrameInputDialog.qml

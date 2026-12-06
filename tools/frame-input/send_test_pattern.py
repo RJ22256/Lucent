@@ -3,7 +3,7 @@
 """Send a moving test pattern into PushFPS through the Frame Input API (docs/FRAME-INPUT-API.md).
 
 Windows only, Python 3.8+, no extra packages. Run it, then in PushFPS choose Other app on the home
-screen (or in streaming / video playback mode) and pick "PushFPS test pattern".
+screen (or in streaming / video playback mode) and pick "Lucent test pattern".
 
     python send_test_pattern.py [--channel default] [--width 1280] [--height 720] [--fps 30]
 """
@@ -45,13 +45,13 @@ def main():
     a = ap.parse_args()
     w, h = a.width, a.height
     slot_bytes = w * h * 4
-    name = "Local\\PushFPS.FrameInput." + a.channel
+    name = "Local\\Lucent.FrameInput." + a.channel
     # mmap with a tag name creates a named mapping backed by the page file.
     view = mmap.mmap(-1, HEADER + SLOTS * slot_bytes, tagname=name)
     ready = kernel32.CreateEventW(None, False, False, name + ".Ready")
     struct.pack_into("<IIII II Q II II", view, 0, 0, VERSION, HEADER, SLOTS, w, h, slot_bytes, a.fps, 1,
                      ctypes.windll.kernel32.GetCurrentProcessId(), 0)
-    label = b"PushFPS test pattern"
+    label = b"Lucent test pattern"
     view[NAME:NAME + len(label) + 1] = label + b"\0"
     struct.pack_into("<I", view, 0, MAGIC)      # last: the channel is valid now
     row = bytearray(w * 4)

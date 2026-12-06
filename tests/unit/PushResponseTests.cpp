@@ -65,7 +65,7 @@ int main() {
         // A controller on the console: PushFPS sees no stick at all, only the picture.
         for (int64_t t = 0; t < 10 * 1000 * ms; t += 166667) o.motion(1000000 + t, 0.3f, 0.0f);
         const Fit f = o.fit();
-        check(!f.enough && !f.follows && o.sticksSeen() == 0, "no stick through PushFPS: nothing is claimed");
+        check(!f.enough && !f.follows && o.sticksSeen() == 0, "no stick through Lucent: nothing is claimed");
         o.stick(5, 9.0f, -9.0f); o.motion(6, std::nanf(""), 0.0f);
         check(o.sticksSeen() == 1, "a stick value out of range is kept in range, a motion that is not a number is dropped");
     }

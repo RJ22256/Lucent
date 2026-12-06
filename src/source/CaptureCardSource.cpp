@@ -34,6 +34,7 @@
 #include <ksmedia.h>
 #include <d3d12.h>
 #include <wrl/client.h>
+#include "veyra/HybridCpu.h"   // Lucent
 extern "C" {
 #include <libavcodec/avcodec.h>
 }
@@ -670,7 +671,9 @@ struct CaptureCardSource::Impl:ISampleGrabberCB {
         if(magewellDelivering.load())return S_OK;
         // Register the DirectShow delivery thread with MMCSS once; the handle
         // lives for the thread (revert happens when the thread exits).
-        static thread_local HANDLE mmcss=[]{DWORD index=0;HANDLE h=AvSetMmThreadCharacteristicsW(L"Pro Audio",&index);if(!h)log::warn("capture","MMCSS unavailable for the capture callback thread");return h;}();(void)mmcss;
+        static thread_local HANDLE mmcss=[]{DWORD index=0;HANDLE h=AvSetMmThreadCharacteristicsW(L"Pro Audio",&index);if(!h)log::warn("capture","MMCSS unavailable for the capture callback thread");
+            veyra::cpu::preferPerformanceCores("capture callback");   // Lucent: P-cores on a hybrid CPU (HybridCpu.h)
+            return h;}();(void)mmcss;
         const auto arrival=Clock::now();BYTE* data=nullptr;
         REFERENCE_TIME sampleStart=0,sampleEnd=0;
         const bool sampleTime=sample&&sample->GetTime(&sampleStart,&sampleEnd)==S_OK;

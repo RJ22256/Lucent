@@ -175,7 +175,7 @@ struct VirtualCamera::State {
         if(code)log::error("virtual-camera",std::format("setup completed remove={} code=0x{:08X} machineRegistered={}",setupRemoves,code,systemInstalled.load()));
         else log::info("virtual-camera",std::format("setup completed remove={} machineRegistered={}",setupRemoves,systemInstalled.load()));
     }
-    // The window Windows' consent prompt belongs to: PushFPS's own window in front, so the prompt opens in
+    // The window Windows' consent prompt belongs to: Lucent's own window in front, so the prompt opens in
     // front of it instead of as a flashing button in the taskbar. Null when PushFPS is not in front.
     static HWND consentOwner(){
         const HWND window=GetForegroundWindow();DWORD process=0;
@@ -188,7 +188,7 @@ struct VirtualCamera::State {
             std::lock_guard lock(control);pollSetupLocked();
             if(setupProcess||installing){why=L"正在安装摄像机组件，请等待";return false;}
             std::error_code ec;
-            if(!std::filesystem::is_regular_file(file,ec)){why=L"虚拟摄像机组件不完整，请重新安装 PushFPS";return false;}
+            if(!std::filesystem::is_regular_file(file,ec)){why=L"虚拟摄像机组件不完整，请重新安装 Lucent";return false;}
             setupRemoves=remove;installing=true;
             {std::lock_guard text(textMutex);setupError.clear();}
         }
@@ -321,12 +321,12 @@ bool VirtualCamera::start(uint32_t rate,std::wstring& error){
     const auto x64=directory/L"pushfps-virtualcam64.dll",x86=directory/L"pushfps-virtualcam32.dll";
     std::error_code ec;
     if(!std::filesystem::is_regular_file(x64,ec)||!std::filesystem::is_regular_file(x86,ec)){
-        error=L"虚拟摄像机组件不完整，请重新安装 PushFPS";s.fail(error);return false;
+        error=L"虚拟摄像机组件不完整，请重新安装 Lucent";s.fail(error);return false;
     }
-    SetLastError(0);HANDLE owner=CreateMutexW(nullptr,FALSE,L"Local\\PushFPSVirtualCameraProducerV1");
+    SetLastError(0);HANDLE owner=CreateMutexW(nullptr,FALSE,L"Local\\LucentVirtualCameraProducerV1");
     const DWORD last=GetLastError();
     if(!owner||last==ERROR_ALREADY_EXISTS){
-        if(owner)CloseHandle(owner);error=L"另一个 PushFPS 窗口已启用虚拟摄像机";s.fail(error);return false;
+        if(owner)CloseHandle(owner);error=L"另一个 Lucent 窗口已启用虚拟摄像机";s.fail(error);return false;
     }
     s.pollSetupLocked();s.systemInstalled=machineRegistered();
     s.systemOutdated=s.systemInstalled.load()&&!machineCurrent();

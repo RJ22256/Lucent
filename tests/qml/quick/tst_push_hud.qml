@@ -13,7 +13,7 @@ Item {
     Item { id: host; anchors.fill: parent; property string dialog: ""; function close() { dialog = "" } }
     PushHudDialog { id: hud; dialogHost: host; timeoutEnabled: false }
     PushQuickSetup { id: quick; width: 560; y: 700 }
-    PushWordmark { id: mark; x: 10; y: 10; name: "PushFPS" }
+    PushWordmark { id: mark; x: 10; y: 10; name: "Lucent" }
     PushWordmark { id: otherMark; x: 10; y: 60; name: "Veyra" }
     ColumnLayout {
         y: 100; width: 420

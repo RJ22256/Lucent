@@ -35,13 +35,13 @@ int main() {
     check(value("PaperWhite=abc\n", "PaperWhite") == 200 && value("PaperWhite=nan\n", "PaperWhite") == 200 && value("Enabled=maybe\n", "Enabled") == 1,
           "a value that is not a number keeps the default");
     check(value("FrameGeneration=2\nFrameGeneration=4\n", "FrameGeneration") == 4, "the last line wins, as in PushFPS Native");
-    check(value(native, "Unknown") == 0 && find("MenuKey") == nullptr, "unknown keys are not PushFPS's to read");
+    check(value(native, "Unknown") == 0 && find("MenuKey") == nullptr, "unknown keys are not Lucent's to read");
 
     // Writing one value changes that line only.
     const std::string w = withValue(native, "FrameGeneration", 2);
     check(value(w, "FrameGeneration") == 2, "a written value reads back");
     check(w.find("MenuKey=78\n") != std::string::npos && w.find("HDRSaturation=1.10\n") != std::string::npos && w.find("MenuScale=1.25\n") != std::string::npos,
-          "keys PushFPS does not know are kept");
+          "keys Lucent does not know are kept");
     check(w.size() == native.size(), "nothing else changed (same length after 3 -> 2)");
     check(value(withValue(native, "PaperWhite", 9999), "PaperWhite") == 500, "a written value is brought into range");
     const std::string fresh = withValue("", "NativeHDR", 1);

@@ -329,6 +329,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         {"pushReadRegion", {0, 3}},
         // PushFPS local control: the loopback port it listens on.
         {"pushControlPort", {1024, 65535}},
+        // Lucent: the version of the starting settings for this PC already applied (qml/Veyra/LucentRig.js).
+        {"lucentRigVersion", {0, 1000}},
         // PushFPS vertical copy: 0 the whole picture with bars, 1 the picture fills it (sides cut).
         {"pushRecordVerticalFit", {0, 1}},
         {"canvasBackground", {0, 0xFFFFFF}}};
@@ -1431,7 +1433,7 @@ QString QmlPlayerBridge::captureSignalText() const {
 
 void QmlPlayerBridge::importPresetDialog() {
     const QString path = QFileDialog::getOpenFileName(nullptr, tr("导入预设"), QString(),
-                                                      tr("PushFPS 预设 (*.vpreset);;所有文件 (*)"));
+                                                      tr("Lucent 预设 (*.vpreset);;所有文件 (*)"));
     if (!path.isEmpty()) importPreset(path);
 }
 bool QmlPlayerBridge::importPreset(const QString& path) {
@@ -1449,7 +1451,7 @@ void QmlPlayerBridge::exportPresetDialog(int index) {
     if (index < 0 || size_t(index) >= entries.size()) return;
     const QString path = QFileDialog::getSaveFileName(nullptr, tr("导出预设"),
                                                       utf8Of(entries[size_t(index)].name) + QStringLiteral(".vpreset"),
-                                                      tr("PushFPS 预设 (*.vpreset)"));
+                                                      tr("Lucent 预设 (*.vpreset)"));
     if (!path.isEmpty()) exportPreset(index, path);
 }
 bool QmlPlayerBridge::exportPreset(int index, const QString& path) {

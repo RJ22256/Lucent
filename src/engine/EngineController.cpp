@@ -70,6 +70,7 @@
 #include <cmath>
 #include <deque>
 #include <algorithm>
+#include "veyra/HybridCpu.h"   // Lucent
 extern "C" {
 #include <libavutil/frame.h>
 #include <libavutil/pixfmt.h>
@@ -501,6 +502,7 @@ namespace {
 struct MmcssScope {
     HANDLE handle=nullptr;
     explicit MmcssScope(const wchar_t* task){DWORD index=0;handle=AvSetMmThreadCharacteristicsW(task,&index);
+        veyra::cpu::preferPerformanceCores("graph owner");   // Lucent: P-cores on a hybrid CPU (HybridCpu.h)
         static std::atomic<bool> reported{false};
         if(!handle&&!reported.exchange(true))veyra::log::warn("scheduler",std::format("MMCSS unavailable error={} (continuing at normal priority)",GetLastError()));}
     ~MmcssScope(){if(handle)AvRevertMmThreadCharacteristics(handle);}

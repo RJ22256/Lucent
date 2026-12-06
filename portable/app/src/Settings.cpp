@@ -27,14 +27,14 @@ bool Storage::portable() { return !portableFolder().isEmpty(); }
 
 std::unique_ptr<QSettings> Storage::open() {
     const QString folder = portableFolder();
-    if (!folder.isEmpty()) return std::make_unique<QSettings>(folder + QStringLiteral("/PushFPS.ini"), QSettings::IniFormat);
-    return std::make_unique<QSettings>(QStringLiteral("PushFPS"), QStringLiteral("PushFPS"));
+    if (!folder.isEmpty()) return std::make_unique<QSettings>(folder + QStringLiteral("/Lucent.ini"), QSettings::IniFormat);
+    return std::make_unique<QSettings>(QStringLiteral("Lucent"), QStringLiteral("Lucent"));
 }
 
 QString Storage::screenshotFolder() {
     const QString folder = portableFolder();
     QString dir = folder.isEmpty()
-                      ? QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/PushFPS")
+                      ? QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Lucent")
                       : folder + QStringLiteral("/Screenshots");
     QDir().mkpath(dir);
     return dir;

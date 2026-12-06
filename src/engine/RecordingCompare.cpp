@@ -225,7 +225,7 @@ bool RecordingCompare::create(ID3D12Device* device, uint32_t width, uint32_t hei
         return &scaled;
     };
     const RecordingLabel* labels[2] = {fit(left, fitted[0]), fit(right, fitted[1])};
-    struct Place { uint32_t x, y, w, h; const RecordingLabel* label; int role; };   // role: 0 the console's label, 1 PushFPS's, 2 the Reveal line
+    struct Place { uint32_t x, y, w, h; const RecordingLabel* label; int role; };   // role: 0 the console's label, 1 Lucent's, 2 the Reveal line
     std::vector<Place> places;
     for (int side = 0; side < 2; ++side) {
         const auto* l = labels[side];
@@ -254,7 +254,7 @@ bool RecordingCompare::create(ID3D12Device* device, uint32_t width, uint32_t hei
     std::vector<RecordingLabel> greyed;
     greyed.reserve(2);
     std::vector<Place> blended;
-    std::vector<int> roles;   // per blended overlay: 0 the console's badge, 1 PushFPS's, 2 the line
+    std::vector<int> roles;   // per blended overlay: 0 the console's badge, 1 Lucent's, 2 the line
     for (auto& p : places)
         if (hasRgba(*p.label)) { blended.push_back(p); roles.push_back(p.role); }
     if (reveal && hasRgba(line) && line.height == (height & ~1u)) {

@@ -315,7 +315,7 @@ int gpucheck(QGuiApplication& app, const QString& savePath) {
     QQuickView view;
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setColor(Qt::black);
-    view.loadFromModule(QStringLiteral("PushFPS"), QStringLiteral("GpuCheck"));
+    view.loadFromModule(QStringLiteral("Lucent"), QStringLiteral("GpuCheck"));
     if (view.status() != QQuickView::Ready) {
         print(QStringLiteral("GPU CHECK RESULT\nresult: FAIL (GpuCheck.qml did not load)"));
         return 1;
@@ -430,7 +430,7 @@ int nischeck(QGuiApplication& app, const QString& savePath) {
     QQuickView view;
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.setColor(Qt::black);
-    view.loadFromModule(QStringLiteral("PushFPS"), QStringLiteral("GpuCheck"));
+    view.loadFromModule(QStringLiteral("Lucent"), QStringLiteral("GpuCheck"));
     FrameView* frame = view.rootObject() ? view.rootObject()->findChild<FrameView*>() : nullptr;
     if (view.status() != QQuickView::Ready || !frame) {
         print(QStringLiteral("NIS CHECK RESULT\nresult: FAIL (GpuCheck.qml did not load)"));
@@ -521,17 +521,17 @@ QStringList hoverRoomFaults(QQuickWindow* window, const QString& where) {
 }
 
 int main(int argc, char** argv) {
-    QCoreApplication::setOrganizationName(QStringLiteral("PushFPS"));
-    QCoreApplication::setApplicationName(QStringLiteral("PushFPS"));
+    QCoreApplication::setOrganizationName(QStringLiteral("Lucent"));
+    QCoreApplication::setApplicationName(QStringLiteral("Lucent"));
     QCoreApplication::setApplicationVersion(QStringLiteral(PUSHFPS_PORTABLE_VERSION));
     QGuiApplication app(argc, argv);
 #ifdef PUSHFPS_MAC_ACTIVITY
     keepTimingPrecise();
 #endif
-    app.setWindowIcon(QIcon(QStringLiteral(":/qt/qml/PushFPS/icon.png")));
+    app.setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Lucent/icon.png")));
 
     QCommandLineParser cli;
-    cli.setApplicationDescription(QStringLiteral("PushFPS for Linux and macOS (preview)"));
+    cli.setApplicationDescription(QStringLiteral("Lucent for Linux and macOS (preview)"));
     cli.addHelpOption();
     cli.addVersionOption();
     QCommandLineOption list(QStringLiteral("list-devices"), QStringLiteral("List capture cards and sound devices."));
@@ -581,7 +581,7 @@ int main(int argc, char** argv) {
     VeyraShim shim(&controller);
     qml.rootContext()->setContextProperty(QStringLiteral("veyra"), &shim);
     QObject::connect(&qml, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
-    qml.loadFromModule(QStringLiteral("PushFPS"), QStringLiteral("Main"));
+    qml.loadFromModule(QStringLiteral("Lucent"), QStringLiteral("Main"));
     if (qml.rootObjects().isEmpty()) return 1;
 
     if (cli.isSet(shot)) {

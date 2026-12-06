@@ -8,7 +8,7 @@
 //   0.64 s     the first chevron of the logo shoots in from the left and stops dead on the beat,
 //              a fading trail of in-between copies behind it (frame generation, made visible);
 //   0.76 s     the second chevron lands the same way;
-//   1.12 s     the word "PushFPS" is pushed in behind them; on that hit the horizon ignites, the
+//   1.12 s     the word "Lucent" is pushed in behind them; on that hit the horizon ignites, the
 //              sky turns to sunset, the city rises, palms slide in and a striped sun climbs;
 //   1.3-2.6 s  under the logo a counter climbs 30 → 60 → 90 → 120 FPS;
 //   2.7-3.26 s the logo glides into its place on the home page and the scene dissolves.

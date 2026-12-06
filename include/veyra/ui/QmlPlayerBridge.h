@@ -1650,7 +1650,7 @@ public:
     // PushFPS automatic Remote Play latency test (engine/PushInputLatency.h, PushLatencyTest.cpp):
     // presses the PS button `trials` times and times the picture's answer. Status: state
     // idle|running|done|failed, error, trial, trials, answered, results, meanMs, medianMs, minMs,
-    // maxMs, pushfpsMs (PushFPS's own processing), remoteMs (median minus PushFPS's share).
+    // maxMs, pushfpsMs (PushFPS's own processing), remoteMs (median minus Lucent's share).
     Q_INVOKABLE bool pushLatencyTestBegin(int trials);
     Q_INVOKABLE void pushLatencyTestCancel();
     Q_INVOKABLE QVariantMap pushLatencyTestStatus() const;

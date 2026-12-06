@@ -9,7 +9,7 @@
 # as they are, so the updater sees no change.
 set -e
 ls -la dist
-zip=$(ls dist/PushFPS-*-win64.zip | grep -v OBS-Plugin | head -1); sum=$(cat "$zip.sha256")
+zip=$(ls dist/Lucent-*-win64.zip | grep -v OBS-Plugin | head -1); sum=$(cat "$zip.sha256")
 if [ "$FULL_RELEASE" = "true" ]; then
   STATUS_LINE="Please report anything that doesn't work in Issues."
   KIND=(--latest)
@@ -17,9 +17,9 @@ else
   STATUS_LINE="**Preview build.** Please report what works and what doesn't in Issues."
   KIND=(--prerelease)
 fi
-obszip=$(ls dist/PushFPS-OBS-Plugin-*.zip | head -1); obssum=$(cat "$obszip.sha256")
+obszip=$(ls dist/Lucent-OBS-Plugin-*.zip | head -1); obssum=$(cat "$obszip.sha256")
 # The setup guide (recommended settings, console, Windows and HDR) as a plain text file.
-if [ -f docs/PushFPS-Setup-Guide.txt ]; then cp docs/PushFPS-Setup-Guide.txt dist/PushFPS-Setup-Guide.txt; fi
+if [ -f docs/Lucent-Setup-Guide.txt ]; then cp docs/Lucent-Setup-Guide.txt dist/Lucent-Setup-Guide.txt; fi
 # One checksum list for every file, and the pinned components this build was made from (from the
 # env block of build-windows.yml), so anyone can check what they downloaded and what is inside.
 (cd dist && sha256sum $(ls | grep -v -E '\.sha256$|^SHA256SUMS\.txt$|-components\.txt$') > SHA256SUMS.txt)
@@ -40,9 +40,9 @@ elif [ -n "${UPDATE_SIGNING_KEY:-}" ]; then
 else
   echo "::warning::UPDATE_SIGNING_KEY is not set: this release is not signed and the app will only open its page"
 fi
-version=$(basename "$zip" | sed -E 's/^PushFPS-(.*)-win64\.zip$/\1/')
+version=$(basename "$zip" | sed -E 's/^Lucent-(.*)-win64\.zip$/\1/')
 {
-  echo "PushFPS $TAG ($version), built from commit $GITHUB_SHA"
+  echo "Lucent $TAG ($version), built from commit $GITHUB_SHA"
   echo "Build recipe: .github/workflows/build-windows.yml at that commit"
   echo
   echo "Pinned components:"
@@ -51,15 +51,15 @@ version=$(basename "$zip" | sed -E 's/^PushFPS-(.*)-win64\.zip$/\1/')
   fi
   echo "  Qt: 6.8.3 (from Veyra's runtime package, imports checked by the build)"
   echo "  Veyra runtime package: downloaded by the installer from Veyra's own release, SHA-256 pinned"
-} > "dist/PushFPS-$version-components.txt"
+} > "dist/Lucent-$version-components.txt"
 cat > notes.md <<NOTES
 ## Install
 
 1. Download **$(basename "$zip")** below and extract it.
-2. Double-click **Install-PushFPS.cmd**.
+2. Double-click **Install-Lucent.cmd**.
 
 The installer downloads Veyra's official runtime package (about 750 MB, NVIDIA or AMD to match your
-graphics card) from Veyra's GitHub release, checks its SHA-256, and installs PushFPS with Start menu
+graphics card) from Veyra's GitHub release, checks its SHA-256, and installs Lucent with Start menu
 and desktop shortcuts. No administrator rights needed.
 
 $STATUS_LINE
@@ -68,22 +68,15 @@ SHA-256: \`$sum\`
 
 ## Setup guide
 
-**PushFPS-Setup-Guide.txt** has the recommended settings to start from, how to tune them, the
-settings for PS5, Xbox and Switch, the Windows settings and when to use HDR. Also on the website:
-https://dosukasol.github.io/PushFPS/#guide
+**Lucent-Setup-Guide.txt** has the settings Lucent starts with on an RTX 4070 SUPER, the capture card,
+console, Windows and NVIDIA settings that go with them, and what to change if the picture stutters.
 
 ## OBS Studio plugin
 
-**$(basename "$obszip")** adds a *PushFPS* source to OBS Studio 28+ (Windows): your PushFPS picture,
-frame generation included, in any scene. Extract it and double-click **Install-PushFPS-OBS.cmd**.
+**$(basename "$obszip")** adds a *Lucent* source to OBS Studio 28+ (Windows): your Lucent picture,
+frame generation included, in any scene. Extract it and double-click **Install-Lucent-OBS.cmd**.
 
 SHA-256: \`$obssum\`
-
-## Linux and macOS (preview)
-
-PushFPS also runs on Linux and macOS with its own frame generation, Frame Pacing Repair and Live HUD
-Lock (no vendor components). The packages (*linux-x86_64* folder or AppImage, *macos-universal* app)
-are attached to this release when their build finishes. The README says what the preview includes.
 
 ## Checking the download
 
@@ -92,10 +85,11 @@ this build was made from.
 
 ## License and source
 
-PushFPS is free software under the GNU GPL-3.0 and comes with no warranty. It is a modified version of
+Lucent is free software under the GNU GPL-3.0 and comes with no warranty. It is a modified version of
+[PushFPS](https://github.com/DosukaSOL/PushFPS) by DosukaSOL, itself a modified version of
 [Veyra](https://github.com/Likely7/Veyra-NRVideo) by Likely7 (see NOTICE.md). Corresponding source:
 the **$TAG** tag of this repository (also attached by GitHub as *Source code*); the build recipe is
-\`.github/workflows/build-windows.yml\` at that tag. The streaming libraries built into PushFPS
+\`.github/workflows/build-windows.yml\` at that tag. The streaming libraries built into Lucent
 (chiaki-ng, AGPL-3.0 with the OpenSSL exception; moonlight-common-c, GPL-3.0; and the vcpkg recipes of
 OpenSSL, Opus, SDL3, libdatachannel and the other static libraries) are in the attached
 *streaming-source* archive.
@@ -116,14 +110,14 @@ fi
 if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
   gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
   if [ "$FULL_RELEASE" = "true" ]; then EDIT=(--prerelease=false --latest); else EDIT=(--prerelease); fi
-  gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "PushFPS $TAG" --notes-file notes.md "${EDIT[@]}"
-elif ! gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PushFPS $TAG" \
+  gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "Lucent $TAG" --notes-file notes.md "${EDIT[@]}"
+elif ! gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lucent $TAG" \
     --notes-file notes.md "${KIND[@]}"; then
   # GitHub does not let the workflow token create a tag when the commits since the last release
   # change workflow files (403 "Resource not accessible by integration"). A draft creates no tag,
   # so the files and notes are kept as a draft that the owner publishes with one click.
   echo "::warning::GitHub refused to create tag $TAG with the workflow token; saving the release as a draft"
-  gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PushFPS $TAG" \
+  gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lucent $TAG" \
     --notes-file notes.md --draft
   echo "::notice::Draft release $TAG is ready: publish it under Releases (it becomes a tag on $GITHUB_SHA)."
 fi

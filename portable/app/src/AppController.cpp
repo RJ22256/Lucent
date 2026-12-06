@@ -397,11 +397,11 @@ void AppController::startCamera() {
     case Qt::PermissionStatus::Undetermined:
         qApp->requestPermission(camera, this, [this](const QPermission& p) {
             if (p.status() == Qt::PermissionStatus::Granted) startCameraNow();
-            else setError(tr("PushFPS 没有使用采集卡的权限，请在系统设置的隐私与安全性中允许"));
+            else setError(tr("Lucent 没有使用采集卡的权限，请在系统设置的隐私与安全性中允许"));
         });
         return;
     case Qt::PermissionStatus::Denied:
-        setError(tr("PushFPS 没有使用采集卡的权限，请在系统设置的隐私与安全性中允许"));
+        setError(tr("Lucent 没有使用采集卡的权限，请在系统设置的隐私与安全性中允许"));
         return;
     case Qt::PermissionStatus::Granted:
         break;
@@ -424,7 +424,7 @@ void AppController::startCameraNow() {
     if (source_->startCamera(device, format)) {
         playingVideo_ = videoIndex_;
         playingFormat_ = formatIndex_ >= 0 && formatIndex_ < list.size() ? formatIndex_ : -1;
-        // The card connected is the one "Connect when PushFPS opens" connects next time, also when it
+        // The card connected is the one "Connect when Lucent opens" connects next time, also when it
         // was never picked from the list (a single card stays on its first place and was never saved).
         rememberCamera();
         if (formatIndex_ >= 0 && formatIndex_ < list.size()) save(formatKey(), formatLabel(list[formatIndex_]));
@@ -856,7 +856,7 @@ QString AppController::platformName() const {
 }
 
 QString AppController::newScreenshotPath() const {
-    return Storage::screenshotFolder() + QStringLiteral("/PushFPS-") +
+    return Storage::screenshotFolder() + QStringLiteral("/Lucent-") +
            QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz")) + QStringLiteral(".png");
 }
 

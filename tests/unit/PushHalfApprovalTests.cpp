@@ -12,12 +12,12 @@ static void check(bool ok, const std::string& label) { std::printf("%s %s\n", ok
 
 int main() {
     const std::string k = pushHalfApprovalKey(0x10DE, 0x2B85, "32.0.15.7652", "3.2.5");
-    check(k == "10de:2b85|32.0.15.7652|3.2.5", "the key names the card, its driver and the PushFPS version: " + k);
+    check(k == "10de:2b85|32.0.15.7652|3.2.5", "the key names the card, its driver and the Lucent version: " + k);
     check(pushHalfApprovalHolds(k, k), "the same card, driver and version: the pass holds");
     check(!pushHalfApprovalHolds(k, pushHalfApprovalKey(0x10DE, 0x2684, "32.0.15.7652", "3.2.5")), "another card of the same maker: tested again");
     check(!pushHalfApprovalHolds(k, pushHalfApprovalKey(0x1002, 0x7550, "32.0.15.7652", "3.2.5")), "another maker's card: tested again");
     check(!pushHalfApprovalHolds(k, pushHalfApprovalKey(0x10DE, 0x2B85, "32.0.15.8100", "3.2.5")), "a driver update: tested again");
-    check(!pushHalfApprovalHolds(k, pushHalfApprovalKey(0x10DE, 0x2B85, "32.0.15.7652", "3.2.6")), "a PushFPS update (it may ship other models or another runtime): tested again");
+    check(!pushHalfApprovalHolds(k, pushHalfApprovalKey(0x10DE, 0x2B85, "32.0.15.7652", "3.2.6")), "a Lucent update (it may ship other models or another runtime): tested again");
     check(!pushHalfApprovalHolds("", k), "a pass stored without a key (before 3.2.5) holds for nothing");
     check(!pushHalfApprovalHolds(k, ""), "an unknown card now: nothing holds");
     check(!pushHalfApprovalHolds("", ""), "nothing against nothing does not hold either");

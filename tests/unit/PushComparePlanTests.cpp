@@ -73,7 +73,7 @@ int main() {
         check(hold >= 0.5, name + "each version holds for at least half a second");
         check(compareRevealPosition(0, every) == 0 && compareRevealPosition(hold * 0.5, every) == 0 && compareRevealPosition(hold, every) == 0, name + "opens on the console side");
         check(about(compareRevealPosition(hold + sweep / 2, every), 0.5), name + "half way at the middle of the sweep");
-        check(about(compareRevealPosition(every, every), 1.0) && compareRevealPosition(every + hold * 0.5, every) == 1.0, name + "then all PushFPS, and holds");
+        check(about(compareRevealPosition(every, every), 1.0) && compareRevealPosition(every + hold * 0.5, every) == 1.0, name + "then all Lucent, and holds");
         check(about(compareRevealPosition(every + hold + sweep / 2, every), 0.5), name + "sweeps back");
         check(about(compareRevealPosition(2 * every, every), 0.0, 1e-9) && compareRevealPosition(2 * every + hold * 0.5, every) == 0, name + "to the console side again");
         check(about(compareRevealPosition(6 * every + hold + sweep / 4, every), compareRevealPosition(hold + sweep / 4, every), 1e-9), name + "and repeats");

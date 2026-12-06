@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PushFPS: FFmpeg's warnings and errors in PushFPS's own log. Without a callback FFmpeg prints to stderr,
+// PushFPS: FFmpeg's warnings and errors in Lucent's own log. Without a callback FFmpeg prints to stderr,
 // which a windowed program does not have, so a decoder failing on a PS5 stream left nothing in the log.
 #pragma once
 

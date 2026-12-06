@@ -32,6 +32,8 @@ CMakeUserPresets.json
 *.pfx
 *.p12
 *.pem
+# Lucent: the update tests' throwaway public key must be committed (tests/data/update/README.md).
+!tests/data/update/test-only-public.pem
 *.key
 *.snk
 secrets/

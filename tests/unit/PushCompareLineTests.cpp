@@ -29,7 +29,7 @@ int main() {
         check(nearRight.visible && nearRight.outerRight <= 1680 && nearRight.coreRight <= 1680, "and the same at the right edge");
     }
     {   // Nothing to tell apart: no line.
-        check(!pushCompareLine(0, 0, 1920, 1080).visible, "split at the left edge (all PushFPS): no line");
+        check(!pushCompareLine(0, 0, 1920, 1080).visible, "split at the left edge (all Lucent): no line");
         check(!pushCompareLine(1920, 0, 1920, 1080).visible, "split at the right edge (all original): no line");
         check(!pushCompareLine(240, 240, 1680, 1080).visible && !pushCompareLine(1680, 240, 1680, 1080).visible, "the same for a picture that does not fill the buffer");
         check(!pushCompareLine(100, 500, 400, 1080).visible && !pushCompareLine(900, 500, 400, 1080).visible, "a split outside the picture, or no picture at all");

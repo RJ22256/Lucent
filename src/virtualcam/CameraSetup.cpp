@@ -22,7 +22,7 @@ struct Local{PSECURITY_DESCRIPTOR value=nullptr;~Local(){if(value)LocalFree(valu
 static void require(bool ok,DWORD code=ERROR_INVALID_DATA){if(!ok)throw code;}
 static void win(bool ok){if(!ok)throw GetLastError();}
 static bool elevated(){Handle token;win(OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token.value));TOKEN_ELEVATION e{};DWORD n=0;win(GetTokenInformation(token.value,TokenElevation,&e,sizeof(e),&n));return e.TokenIsElevated!=0;}
-static fs::path root(){PWSTR p=nullptr;const auto hr=SHGetKnownFolderPath(FOLDERID_ProgramFilesX64,0,nullptr,&p);require(SUCCEEDED(hr),DWORD(hr));fs::path target=fs::path(p)/L"PushFPSVirtualCamera";CoTaskMemFree(p);return target;}
+static fs::path root(){PWSTR p=nullptr;const auto hr=SHGetKnownFolderPath(FOLDERID_ProgramFilesX64,0,nullptr,&p);require(SUCCEEDED(hr),DWORD(hr));fs::path target=fs::path(p)/L"LucentVirtualCamera";CoTaskMemFree(p);return target;}
 static fs::path beside(){wchar_t p[32768]{};const auto n=GetModuleFileNameW(nullptr,p,32768);require(n&&n<32768);return fs::path(p).parent_path();}
 static std::wstring hash(HANDLE f){
     LARGE_INTEGER zero{};win(SetFilePointerEx(f,zero,nullptr,FILE_BEGIN));BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE h=nullptr;
@@ -134,11 +134,11 @@ int wmain(int argc,wchar_t** argv){
         require(argc==2,ERROR_INVALID_PARAMETER);const std::wstring mode=argv[1];
         if(mode==L"--verify"){
             require(hash(beside()/L"pushfps-virtualcam64.dll")==CameraHash64&&hash(beside()/L"pushfps-virtualcam32.dll")==CameraHash32,ERROR_CRC);
-            std::wprintf(L"Verified PushFPS camera payload. Target: %ls\n",root().c_str());return 0;
+            std::wprintf(L"Verified Lucent camera payload. Target: %ls\n",root().c_str());return 0;
         }
         require(mode==L"--install"||mode==L"--uninstall",ERROR_INVALID_PARAMETER);require(elevated(),ERROR_ELEVATION_REQUIRED);
         if(mode==L"--install")install();else uninstall();
         SendNotifyMessageW(HWND_BROADCAST,WM_DEVICECHANGE,DBT_DEVNODES_CHANGED,0);return 0;
-    }catch(DWORD error){std::fprintf(stderr,"PushFPS camera setup failed: 0x%08lX\n",error);return int(error?error:ERROR_GEN_FAILURE);}
-    catch(const std::exception& e){std::fprintf(stderr,"PushFPS camera setup failed: %s\n",e.what());return ERROR_GEN_FAILURE;}
+    }catch(DWORD error){std::fprintf(stderr,"Lucent camera setup failed: 0x%08lX\n",error);return int(error?error:ERROR_GEN_FAILURE);}
+    catch(const std::exception& e){std::fprintf(stderr,"Lucent camera setup failed: %s\n",e.what());return ERROR_GEN_FAILURE;}
 }

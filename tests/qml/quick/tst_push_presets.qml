@@ -345,7 +345,7 @@ Item {
             compare(row.hint, qsTr("欢迎在 GitHub 上分享这张卡的使用结果"))
             veyra.captureDeviceLabel = ""
         }
-        // Capture card reports from users: said as a user's report, not as PushFPS's own test, and
+        // Capture card reports from users: said as a user's report, not as Lucent's own test, and
         // a card whose name contains another's (HD60 S+ and HD60 S, Ultra and Ultra 2.1) keeps its own.
         function test_capture_cards_reported_by_users() {
             const row = findChild(quick, "pushfps-card-row")
@@ -403,12 +403,12 @@ Item {
 
         // --- Discord ------------------------------------------------------------
         function test_share_to_discord_without_webhook() {
-            card.show("C:/Videos/PushFPS/PushFPS-Replay-1.mp4", true)
+            card.show("C:/Videos/Lucent/Lucent-Replay-1.mp4", true)
             tryVerify(() => card.opacity > 0.99, 2000)
             const b = findChild(card, "pushfps-recording-discord")
             verify(b !== null && b.visible)
             b.clicked()
-            compare(veyra.lastCopiedFile, "C:/Videos/PushFPS/PushFPS-Replay-1.mp4")
+            compare(veyra.lastCopiedFile, "C:/Videos/Lucent/Lucent-Replay-1.mp4")
             compare(veyra.discordOpened, 1)
             verify(card.shareText.length > 0)
             card.on = false

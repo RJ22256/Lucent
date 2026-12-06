@@ -1,3 +1,7 @@
+> **Lucent:** what follows is PushFPS's privacy statement, and it holds for Lucent in the same way, with one
+> difference: Lucent's update check asks GitHub about https://github.com/RJ22256/Lucent's releases, not PushFPS's.
+> Lucent adds no telemetry; its first-start settings and P-core placement read only this PC's own hardware.
+
 # PushFPS privacy policy
 
 PushFPS has no accounts, no analytics, no telemetry and no advertising. It does not collect, store or send

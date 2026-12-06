@@ -20,6 +20,7 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+#include "veyra/HybridCpu.h"   // Lucent
 #ifdef VEYRA_HAVE_CUDA_DRIVER_HEADERS
 #include <cuda.h>
 #endif
@@ -396,6 +397,7 @@ struct VfgBackend::Impl {
             hr(completion->Signal(queuedFence),"release VFG waits after CUDA fault");
     }
     void work(){
+        veyra::cpu::preferPerformanceCores("VFG submission");   // Lucent: P-cores on a hybrid CPU (HybridCpu.h)
         for(;;){
             Job job{};
             {

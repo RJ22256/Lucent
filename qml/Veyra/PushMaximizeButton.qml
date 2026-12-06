@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 DosukaSOL and the PushFPS contributors. Part of PushFPS, a modified version of Veyra.
 //
-// A maximize / restore button in a page's own header (PushFPS 4.1; a user's request: in Professional
+// A maximize / restore button in a page's own header (Lucent 4.1; a user's request: in Professional
 // and Streaming mode the only way seen to make the window as large as the screen was dragging its
 // edge). The window's own buttons are in the dock at the top, which shows when the mouse goes there;
 // this one is always in sight. It does what the dock's button and a double click on the header do:

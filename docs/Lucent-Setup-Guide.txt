@@ -1,0 +1,168 @@
+Lucent setup guide
+==================
+
+Lucent is a capture card viewer with frame generation and NVIDIA NR, set up for one PC:
+NVIDIA GeForce RTX 4070 SUPER (12 GB), Intel Core i7-12700KF, 32 GB of memory, a 4K60 capture card
+and a 144 Hz monitor. It is a personal build of PushFPS by DosukaSOL, which is built on Veyra by
+Likely7 (GNU GPL-3.0).
+
+Contents
+  1. What Lucent sets on its first start, and why
+  2. Install (and the one question that decides NVIDIA NR)
+  3. Capture card: picture and sound (Digital Audio Interface)
+  4. Console settings
+  5. Windows and NVIDIA settings
+  6. Tuning: if it stutters, smears or is too slow
+  7. Quick checklist
+
+
+1. WHAT LUCENT SETS ON ITS FIRST START, AND WHY
+-----------------------------------------------
+
+The first time Lucent opens on an RTX 40 card it sets the following once (a short message says
+what it chose). Everything stays changeable in Quick setup and Professional mode, and "Optimise for
+my PC" can measure and replace it with the game on screen.
+
+  Frame generation ....... NVIDIA Video Frame Generation (VFG), quality Medium
+                           NVIDIA's own video frame generation for RTX 40/50: the least ghosting and
+                           wobble on 30 FPS games. High costs about 20 ms per generated 4K frame, and
+                           4X needs three of them in every 33 ms, so Medium is the start. If VFG's
+                           files are missing: DLSS frame generation, then PushFlow (RIFE).
+  Game frame rate ........ 30
+  Target ................. 120 FPS (4X from a 30 FPS game, 2X from a 60 FPS one)
+                           120 and not 144: 144 is not a whole multiple of 30, so frames would be shown
+                           for uneven times. 120 sits inside a 144 Hz G-SYNC screen's range.
+  Smooth frame pacing .... On (V-Sync + variable refresh + the 120 cap)
+  Duplicate removal ...... Automatic (a 30 FPS game in a 60 Hz signal repeats every picture)
+  Live HUD Lock .......... On (text, minimap and bars stay sharp in generated frames)
+  NVIDIA NR .............. On, worked out at 1080p and added to the 4K picture, look "Balanced"
+  (AI enhancement)         Full 4K size is about four times the work, and 12 GB also has to hold
+                           VFG's 4K buffers. Only if the NR runtime is installed (section 2).
+  NVIDIA low latency ..... On
+  Video memory guard ..... On (a runaway memory growth leaves fullscreen instead of crashing)
+  GPU priority ........... High (the default)
+
+The parts of the program that must never wait (the capture card's callback, the graph that runs
+NR and frame generation, VFG's submission thread) ask Windows for the i7-12700KF's 8 performance
+cores; everything else keeps the efficiency cores too. To compare, start Lucent with the
+environment variable LUCENT_PCORE_PIN=0. On a CPU without efficiency cores nothing changes.
+
+
+2. INSTALL (AND THE ONE QUESTION THAT DECIDES NVIDIA NR)
+--------------------------------------------------------
+
+  1. Download Lucent-<version>-win64.zip from https://github.com/RJ22256/Lucent/releases and
+     extract the whole zip.
+  2. Double-click Install-Lucent.cmd. It downloads Veyra's official runtime package (about 750 MB:
+     Qt, FFmpeg and the NVIDIA components), checks its SHA-256, and installs Lucent to
+     %LOCALAPPDATA%\Programs\Lucent with Start menu and desktop shortcuts. No admin rights needed.
+  3. It asks: "Install the experimental extras too? [y/N]".
+       y = NVIDIA NR works on your RTX 4070 SUPER. NVIDIA's own NR runtime only runs on RTX 50,
+           so on an RTX 40 card NR uses a community build of NVIDIA's runtime that Veyra ships.
+           Those files are outside the terms NVIDIA licenses its files under, which is why the
+           installer asks instead of deciding for you.
+       N = everything else works, NVIDIA VFG included; NR (AI enhancement) is greyed out.
+     Changed your mind later? Run Install-Lucent.cmd again.
+
+Lucent installs beside PushFPS or Veyra without touching them: its own folder, settings, shortcuts
+and virtual camera.
+
+Updates: Lucent checks your repository's releases and offers new ones. It installs them in one
+click once you have made your own update key (README.md, "Signed updates"); until then the button
+opens the release page.
+
+
+3. CAPTURE CARD: PICTURE AND SOUND
+----------------------------------
+
+Picture (Capture card in Lucent)
+  Resolution ..... 3840 x 2160, 60 FPS (also for a 30 FPS game: each picture arrives sooner)
+  Format ......... NV12 for SDR, P010 for HDR. Avoid MJPEG: it is compressed and has to be decoded.
+  Colour ......... match the console: SDR or HDR, Limited or Full range
+  Lower delay .... 1440p60 NV12 has about 10-20 ms less capture delay than 4K60 (measured by Veyra's
+                   developer) and halves the work of every step after it; on a 1440p monitor it
+                   loses nothing you can see. Turn on "Upscale to my screen" if your monitor is 4K.
+  Plug a 10 Gbps USB card into a real 10 Gbps port (USB 3.2 Gen 2) on the PC, not a hub.
+
+Sound: the "Digital Audio Interface"
+  Most capture cards give Windows their HDMI sound as a recording device called
+  "Digital Audio Interface (<your card>)". Lucent picks it for you when you choose the card for
+  the first time: by the card's name, and since Lucent also when the card has a plain name
+  ("USB3.0 Capture", "Cam Link 4K", "4K X") and its Digital Audio Interface names nothing else.
+  It never picks a microphone, a headset, or another card's Digital Audio Interface. If two
+  could be it, you choose (Audio input in the capture dialog).
+
+  If the Digital Audio Interface is not in the list, or there is no sound:
+  1. Windows sound settings > More sound settings > Recording tab. Right-click > "Show Disabled
+     Devices". If "Digital Audio Interface" is disabled, right-click it > Enable.
+  2. Its Properties > Advanced: 2 channel, 16 bit (or 24 bit), 48000 Hz.
+  3. Its Properties > Listen: "Listen to this device" OFF. Lucent plays the sound itself, held back
+     by exactly as long as the picture spends in Lucent; Windows' Listen would play it early and twice.
+  4. Close the card's own software (Elgato 4K Capture Utility, RECentral, OBS): a card can be open in
+     one program at a time.
+  5. Reopen the capture dialog: Lucent lists the inputs when it opens. In the Audio input menu the
+     same input can appear twice, as [WASAPI] and [DirectShow]; pick [WASAPI].
+  Voices a little ahead of the lips? Quick setup > Lip sync, a few 10 ms steps later.
+
+
+4. CONSOLE SETTINGS
+-------------------
+
+All consoles: HDMI out to the capture card, 60 Hz output (120 Hz only if your card captures 120 Hz
+at your resolution, e.g. the Elgato 4K X), VRR off on the console, resolution 4K if the card
+captures 4K60.
+
+  PS5 / PS5 Pro .... Settings > System > HDMI > Enable HDCP: OFF (otherwise the picture is black).
+                     120 Hz Output: Off unless the card captures 120 Hz. VRR: Off.
+  Xbox Series X|S .. Settings > General > TV & display options: 60 Hz, variable refresh off.
+  Switch 2 ......... docked, 60 Hz.
+In the game, a mode locked to 30 FPS (quality/fidelity) gives the sharpest picture; Lucent adds the
+smoothness. A 60 FPS mode gives less delay (Lucent then does 2X to 120).
+
+
+5. WINDOWS AND NVIDIA SETTINGS
+------------------------------
+
+  Hardware-accelerated GPU scheduling .. ON (Settings > System > Display > Graphics > Advanced
+                                          graphics settings), then restart. NVIDIA's frame
+                                          generation needs it.
+  Monitor ............................... 144 Hz (Settings > System > Display > Advanced display)
+  G-SYNC ................................ NVIDIA Control Panel > Set up G-SYNC: on, "full screen and
+                                          windowed". Then Lucent's Quick setup > G-SYNC row: Check /
+                                          Fix (it writes the driver's profile for Lucent.exe only).
+                                          No G-SYNC on your monitor? Set Windows to 120 Hz instead.
+  Overlays .............................. RTSS / MSI Afterburner OSD, GamePP and similar hook the
+                                          window: leave them off for Lucent, or Lucent switches its
+                                          interface to software drawing.
+  Play fullscreen ....................... F11
+  Driver ................................ up to date (NVIDIA VFG needs 570.65 or newer)
+
+
+6. TUNING
+---------
+
+Lucent shows what it is doing: Professional mode's bottom panel has the time each stage takes on the
+graphics card. Change one thing at a time.
+
+  It skips or stutters at 4K ........ NR size 1080p (the default) or NR off; then VFG at 2X / 60 FPS;
+                                       or capture at 1440p60 (section 3)
+  Ghosting round fast-moving things .. VFG quality High+Medium, or High at 2X (60 FPS)
+  The crosshair doubles .............. Quick setup > HUD > Crosshair Hold (off unless switched on)
+  Subtitles smear .................... Quick setup > HUD > Subtitle Hold
+  The picture looks over-processed ... NR look "Subtle", or NR off
+  It feels slow to react ............. Quick setup > Lowest latency; a 60 FPS game mode
+  Best combination for this game ..... "Optimise for my PC" with the game on screen (goal: Balanced)
+
+
+7. QUICK CHECKLIST
+------------------
+
+  [ ] Installed with the experimental extras (y) if you want NVIDIA NR
+  [ ] HDCP off (PlayStation), console at 60 Hz, VRR off
+  [ ] Capture: 3840 x 2160, 60 FPS, NV12 (or 1440p60 for less delay)
+  [ ] Audio input: the card's Digital Audio Interface [WASAPI]; Windows "Listen" off
+  [ ] Hardware-accelerated GPU scheduling on, G-SYNC on, monitor at 144 Hz
+  [ ] Fullscreen (F11)
+
+Problems: Settings > About > Report a problem copies the diagnostics; open an issue at
+https://github.com/RJ22256/Lucent/issues

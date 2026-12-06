@@ -8,9 +8,9 @@
 // so other languages can implement it from the documentation (tools/frame-input/send_test_pattern.py
 // does it in Python).
 //
-// Transport: the SENDER creates a named file mapping "Local\PushFPS.FrameInput.<channel>" of
+// Transport: the SENDER creates a named file mapping "Local\Lucent.FrameInput.<channel>" of
 // pushfps_frame_input_mapping_size(maxWidth, maxHeight) bytes and an auto-reset event
-// "Local\PushFPS.FrameInput.<channel>.Ready". The header below is at offset 0, then
+// "Local\Lucent.FrameInput.<channel>.Ready". The header below is at offset 0, then
 // PUSHFPS_FRAME_INPUT_SLOTS pixel slots of slotBytes each, starting at offset headerBytes.
 // To send a frame: pick the slot after latestSlot, set its seq to odd, write pixels and the slot
 // fields, set seq to even (release), then store latestSlot and increment frameCounter, signal the
@@ -89,7 +89,7 @@ public:
               const char* senderName = "") {
         close();
         if (!maxWidth || !maxHeight || maxWidth > PUSHFPS_FRAME_INPUT_MAX_SIDE || maxHeight > PUSHFPS_FRAME_INPUT_MAX_SIDE) return false;
-        const std::wstring base = std::wstring(L"Local\\PushFPS.FrameInput.") + channel;
+        const std::wstring base = std::wstring(L"Local\\Lucent.FrameInput.") + channel;
         const uint64_t size = pushfps_frame_input_mapping_size(maxWidth, maxHeight);
         mapping_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, DWORD(size >> 32), DWORD(size), base.c_str());
         if (!mapping_) return false;

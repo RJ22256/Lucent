@@ -1,3 +1,42 @@
+# Lucent notice
+
+Lucent: a capture card viewer with frame generation and NVIDIA NR, tuned for one PC.
+Copyright (C) 2026 RJ22256.
+
+Lucent is a **modified version of PushFPS** (https://github.com/DosukaSOL/PushFPS, version 4.7.1),
+Copyright (C) 2026 DosukaSOL and the PushFPS contributors, which is itself a modified version of Veyra
+(https://github.com/Likely7/Veyra-NRVideo), Copyright (C) Likely7 and the Veyra contributors.
+PushFPS's own notice follows below, unchanged; its additional permission (section 7) for linking with the
+NVIDIA, AMD and Intel SDKs applies to Lucent's own code in the same way.
+
+## Modifications made for Lucent (GPL-3.0 section 5a), from 2026-12-06
+
+- Product name, icon, badge logo, update channel and links: `include/veyra/Brand.h` (the GitHub repository is
+  passed by the build: `LUCENT_GITHUB_REPO` in `CMakeLists.txt` and `build-windows.yml`), `assets/veyra.ico`,
+  `qml/Veyra/pushfps-badge-logo.png`, and every user-visible string, the installer and the release scripts,
+  renamed by `tools/lucent/rebrand.py` (translations in `i18n/catalog.json`).
+- Signed updates: PushFPS's public key removed (`kUpdatePublicKeyPem` empty until Lucent has its own); the update
+  tests' fixtures made again under Lucent's names with a new throwaway key (`tests/data/update`).
+- The virtual camera's own CLSID (`src/virtualcam/virtualcam-guid.h`), so it never replaces PushFPS's.
+- First-start settings for an RTX 40 card, a 4K60 capture card and a 144 Hz screen: `qml/Veyra/LucentRig.js`,
+  `qml/Veyra/LucentRigSetup.qml`, `Main.qml`, preference `lucentRigVersion` (`src/ui/bridge/Preferences.cpp`),
+  tests `tests/js/lucent_rig_test.js`.
+- Performance-core placement on hybrid CPUs: `include/veyra/HybridCpu.h`, called from `EngineController.cpp`,
+  `CaptureCardSource.cpp`, `MagewellCapture.cpp`, `VfgBackend.cpp`; tests `tests/unit/LucentHybridCpuTests.cpp`.
+- A capture card's "Digital Audio Interface" as its sound input: `include/veyra/source/PushCaptureAudioSuggest.h`
+  (rule 3), tests in `tests/unit/PushCaptureAudioSuggestTests.cpp`.
+- About page credits (Lucent, PushFPS, Veyra) and the licence notice: `qml/Veyra/SettingsPage.qml`.
+- Installer: PushFPS Native left out unless asked for; the experimental-extras question says what NVIDIA NR on
+  RTX 40 needs (`packaging/Install-Lucent.ps1`).
+- Workflows: the website, preview, translation and upstream-inspection workflows removed; the hybrid CPU test
+  added to `build-windows.yml`; test builds numbered `1.0.0-lucent.<run>`.
+- Documents: `README.md`, `docs/Lucent-Setup-Guide.txt`, `CLAUDE.md`; PushFPS's README and developer notes moved to
+  `docs/upstream-pushfps/`; the PushFPS website and promotional video removed.
+
+The complete, dated list of Lucent's changes is the Git history of https://github.com/RJ22256/Lucent.
+
+---
+
 # PushFPS notice
 
 PushFPS: console frame generation from a capture card.

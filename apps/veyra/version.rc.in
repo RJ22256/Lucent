@@ -13,12 +13,12 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "PushFPS - console frame generation (based on Veyra)"
+   VALUE "FileDescription", "Lucent - capture card viewer with frame generation (based on PushFPS and Veyra)"
    VALUE "FileVersion", "@VEYRA_DISPLAY_VERSION@"
-   VALUE "ProductName", "PushFPS"
+   VALUE "ProductName", "Lucent"
    VALUE "ProductVersion", "@VEYRA_DISPLAY_VERSION@"
    VALUE "OriginalFilename", "@VEYRA_RESOURCE_FILENAME@"
-   VALUE "LegalCopyright", "PushFPS and Veyra contributors. GPL-3.0."
+   VALUE "LegalCopyright", "Lucent, PushFPS and Veyra contributors. GPL-3.0."
   END
  END
  BLOCK "VarFileInfo"

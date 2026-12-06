@@ -14,9 +14,23 @@ endif()
 # (-DVEYRA_DISPLAY_VERSION=3.1.5). Veyra's realignment of the label to project(VERSION) is gone: it
 # stamped PushFPS 3.1.3 and 3.1.4 as "2.1.9", so their update check kept offering the installed release.
 set(VEYRA_UPSTREAM_VERSION "${PROJECT_VERSION}")
-set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}" CACHE STRING "PushFPS version shown in the app and the EXE resource")
+set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}" CACHE STRING "Lucent version shown in the app and the EXE resource")
 if(NOT VEYRA_DISPLAY_VERSION)
-  set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}" CACHE STRING "PushFPS version shown in the app and the EXE resource" FORCE)
+  set(VEYRA_DISPLAY_VERSION "${PROJECT_VERSION}" CACHE STRING "Lucent version shown in the app and the EXE resource" FORCE)
+endif()
+
+# Lucent: the GitHub repository ("owner/name") that builds and publishes it. The update checker, the
+# About page and "Report a problem" use it (include/veyra/Brand.h). build-windows.yml passes the
+# repository it runs in; an empty value keeps Brand.h's fallback. Added before any target, so every
+# target (the program and the tests that check the update links) sees the same repository.
+set(LUCENT_GITHUB_REPO "" CACHE STRING "GitHub owner/name that publishes Lucent releases (exact case)")
+if(LUCENT_GITHUB_REPO)
+  if(NOT LUCENT_GITHUB_REPO MATCHES "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+    message(FATAL_ERROR "LUCENT_GITHUB_REPO must look like owner/name, got '${LUCENT_GITHUB_REPO}'")
+  endif()
+  # C and C++ only: the resource compiler never needs it.
+  add_compile_definitions($<$<COMPILE_LANGUAGE:C,CXX>:LUCENT_GITHUB_REPO="${LUCENT_GITHUB_REPO}">)
+  message(STATUS "Lucent releases: https://github.com/${LUCENT_GITHUB_REPO}")
 endif()
 
 # 2.2.0's virtual camera: the DirectShow module and its installer helper (built for 64 and 32 bit apps).
@@ -1213,6 +1227,12 @@ target_include_directories(veyra_push_pair_phase_tests PRIVATE ${CMAKE_CURRENT_S
 add_executable(veyra_push_boost_limiter_tests tests/unit/PushBoostLimiterTests.cpp)
 target_compile_features(veyra_push_boost_limiter_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_push_boost_limiter_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# Lucent: performance-core placement on hybrid CPUs (include/veyra/HybridCpu.h), the i7-12700KF's layout.
+add_executable(veyra_lucent_hybrid_cpu_tests tests/unit/LucentHybridCpuTests.cpp)
+target_compile_features(veyra_lucent_hybrid_cpu_tests PRIVATE cxx_std_20)
+target_include_directories(veyra_lucent_hybrid_cpu_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(veyra_lucent_hybrid_cpu_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(veyra_lucent_hybrid_cpu_tests PRIVATE veyra_base)
 # PushFPS: the PS5 pairing fields as people type them, which controller is read, and the no-controller notice
 # (remoteplay/PushPairingInput.h, PushPadChoice.h; pure with Validation.cpp; also builds with g++).
 add_executable(veyra_push_pairing_input_tests tests/unit/PushPairingInputTests.cpp src/remoteplay/Validation.cpp)
@@ -1824,7 +1844,7 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   add_executable(veyra_qml_ui WIN32 apps/veyra-qml/main.cpp src/ui/QmlDataDirectory.cpp src/ui/QmlDiskCache.cpp)
   # PushFPS: the shipped program is PushFPS.exe. The target keeps Veyra's name so upstream
   # CMake changes keep merging; the program finds itself through GetModuleFileNameW.
-  set_target_properties(veyra_qml_ui PROPERTIES OUTPUT_NAME PushFPS)
+  set_target_properties(veyra_qml_ui PROPERTIES OUTPUT_NAME Lucent)
   add_dependencies(veyra_qml_ui veyra_virtualcam_components)
   if(VEYRA_ENABLE_LIBDOVI)
     add_custom_target(veyra_libdovi_runtime ALL
@@ -2441,7 +2461,7 @@ endif()
 set(VEYRA_RESOURCE_FILENAME "Veyra.exe")
 configure_file(apps/veyra/version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/veyra-version.rc @ONLY)
 if(TARGET veyra_qml_ui)
-  set(VEYRA_RESOURCE_FILENAME "PushFPS.exe")
+  set(VEYRA_RESOURCE_FILENAME "Lucent.exe")
   configure_file(apps/veyra/version.rc.in ${CMAKE_CURRENT_BINARY_DIR}/veyra-qml-version.rc @ONLY)
   target_sources(veyra_qml_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/veyra-qml-version.rc)
 endif()

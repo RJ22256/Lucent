@@ -77,7 +77,7 @@ int main() {
       const auto fitted = json(f);
       check(has(fitted, "\"pushFlowResponseFit\": { \"follows\": true, \"delayMs\": 70") && has(fitted, "\"gain\": [-0.500, 0.250]") && has(fitted, "\"explained\": 0.875") && wellFormed(fitted),
             "Response's measurement: follows or not, how late, how strongly, how much it explains");
-      f.pushFlowResponse = "no-stick"; check(has(json(f), "\"pushFlowResponse\": \"no-stick\"") && has(json(f), "\"pushFlowResponseFit\": null"), "no stick through PushFPS: said, with nothing measured");
+      f.pushFlowResponse = "no-stick"; check(has(json(f), "\"pushFlowResponse\": \"no-stick\"") && has(json(f), "\"pushFlowResponseFit\": null"), "no stick through Lucent: said, with nothing measured");
       check(has(fitted, "\"pushFlowMemory\": null") && has(fitted, "\"pushFlowMemoryApart\": null"), "Memory not asked for: null, with nothing measured");
       f.pushFlowMemory = "on"; f.pushFlowMemoryPairs = 1800; f.pushFlowMemoryApart = 2.375; const auto mem = json(f);
       check(has(mem, "\"pushFlowMemory\": \"on\"") && has(mem, "\"pushFlowMemoryApart\": [1800, 2.38]") && wellFormed(mem), "Memory's measurement: pairs, and how far apart the real frames are");
@@ -89,7 +89,7 @@ int main() {
       f.pushFlowEncoderCache = "C:\\Users\\someone"; const auto v = json(f);
       check(has(v, "\"pushFlowEncoderCache\": null") && !has(v, "someone") && wellFormed(v), "anything that is not such a word is dropped whole"); }
     // What the numbers are worth.
-    check(has(r, "\"evidence\": \"live session, PushFPS's own software timing\""), "a live session is called that");
+    check(has(r, "\"evidence\": \"live session, Lucent's own software timing\""), "a live session is called that");
     check(has(r, "not button to screen"), "and the delay is not passed off as button to screen");
     { auto f = session(); f.softwareRenderer = true; const auto t = json(f);
       check(has(t, "software renderer: correctness only") && has(t, "\"softwareRenderer\": true"), "the software renderer is named: its timings mean nothing for a card"); }

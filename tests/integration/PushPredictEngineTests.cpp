@@ -73,7 +73,7 @@ Played play(bool predict, bool dual, const std::filesystem::path& out, int secon
     pushflow2::setRequested(pushflow2::Flags{}.with(pushflow2::Experiment::Predict, predict).with(pushflow2::Experiment::Dual, dual));
     const std::wstring channel = dual ? L"pushfps-predict-test-dual" : predict ? L"pushfps-predict-test-on" : L"pushfps-predict-test-off";
     pushfps::FrameInputSender sender;
-    if (!sender.open(channel.c_str(), W, H, kRateNum, kRateDen, "PushFPS engine test")) { std::cout << "INFO the frame input channel could not be opened" << std::endl; return r; }
+    if (!sender.open(channel.c_str(), W, H, kRateNum, kRateDen, "Lucent engine test")) { std::cout << "INFO the frame input channel could not be opened" << std::endl; return r; }
     std::atomic<bool> stop{false};
     std::thread feed([&] {
         unsigned index = 0;
@@ -85,7 +85,7 @@ Played play(bool predict, bool dual, const std::filesystem::path& out, int secon
             std::this_thread::sleep_until(next);
         }
     });
-    HWND window = CreateWindowExW(0, L"STATIC", L"PushFPS Predict engine test", WS_POPUP, 0, 0, 640, 360, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    HWND window = CreateWindowExW(0, L"STATIC", L"Lucent Predict engine test", WS_POPUP, 0, 0, 640, 360, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (window) {
         ShowWindow(window, SW_SHOWNOACTIVATE);
         engine::EngineController player; player.setVolume(0, true);

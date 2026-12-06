@@ -39,7 +39,7 @@ Item {
 
         // --- crash notice -----------------------------------------------------
         function test_crash_notice_shows_the_summary_and_copies_it() {
-            const summary = "PushFPS crash summary\nVersion: 3.2.2\nCrashed in: onnxruntime.dll +0x11B640 (code 0xC0000005)\nPlaying: xbox 1920x1080\n"
+            const summary = "Lucent crash summary\nVersion: 3.2.2\nCrashed in: onnxruntime.dll +0x11B640 (code 0xC0000005)\nPlaying: xbox 1920x1080\n"
             veyra.crashReport = ({present: true, module: "onnxruntime.dll", dump: "pushfps-crash-20261118-211405-1234.dmp", optimising: true, summary: summary})
             host.dialog = "crash"
             verify(crash.shown && crash.present)
@@ -74,7 +74,7 @@ Item {
             compare(veyra.lastCopiedText, "")
         }
         function test_crash_notice_from_an_older_note_has_no_file_name() {
-            veyra.crashReport = ({present: true, module: "", dump: "", optimising: false, summary: "PushFPS crash summary\n"})
+            veyra.crashReport = ({present: true, module: "", dump: "", optimising: false, summary: "Lucent crash summary\n"})
             host.dialog = "crash"
             verify(control(crash, "pushfps-crash-file-row").hint.indexOf(".dmp") >= 0, "says which kind of file to look for")
             host.dialog = ""

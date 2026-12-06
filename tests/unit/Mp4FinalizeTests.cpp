@@ -140,7 +140,7 @@ int main() {
     std::error_code code;
     fs::remove_all(dir, code);
     fs::create_directories(dir);
-    const fs::path file = dir / "PushFPS-compare-test.mp4";
+    const fs::path file = dir / "Lucent-compare-test.mp4";
 
     Written written;
     CHECK(writeFragmented(file, written));
@@ -153,7 +153,7 @@ int main() {
     CHECK(result.ok);
     CHECK(result.videoPackets == written.video);
     CHECK(result.audioPackets == written.audio);
-    CHECK(!fs::exists(dir / "PushFPS-compare-test.finishing.mp4"));
+    CHECK(!fs::exists(dir / "Lucent-compare-test.finishing.mp4"));
 
     const auto after = topBoxes(file);
     CHECK(!has(after, "moof"));

@@ -1,0 +1,64 @@
+{
+ "about": "Lucent's own interface texts in every language the app offers, keyed by the Simplified Chinese source as i18n/catalog.json is. After scripts/i18n/extract.py, tools/lucent/apply_translations.py fills these entries (only where they are still empty). The licence notice stays English in the languages whose upstream notice is English.",
+ "entries": {
+  "Lucent 是自由软件，是 PushFPS 的修改版本（PushFPS 又是 Veyra 的修改版本），依据 GNU 通用公共许可证第 3 版（GPL-3.0）发布。你可以在该许可证的条款下使用、修改和再分发它。本软件不提供任何担保。": {
+   "zh-TW": "Lucent 是自由軟體，是 PushFPS 的修改版本（PushFPS 又是 Veyra 的修改版本），依據 GNU 通用公共授權條款第 3 版（GPL-3.0）發布。你可以在該授權條款下使用、修改和再散布它。本軟體不提供任何擔保。",
+   "en": "Lucent is free software, a modified version of PushFPS (itself a modified version of Veyra), released under the GNU General Public License version 3 (GPL-3.0). You may use, modify and redistribute it under the terms of that license. It comes with ABSOLUTELY NO WARRANTY.",
+   "ja": "Lucent は PushFPS（それ自体が Veyra の改変版）の改変版であるフリーソフトウェアで、GNU 一般公衆利用許諾書 第 3 版（GPL-3.0）で公開されています。このライセンスの条件の下で使用・改変・再配布できます。本ソフトウェアは無保証です。",
+   "ko": "Lucent는 PushFPS(Veyra를 수정한 소프트웨어)를 수정한 자유 소프트웨어이며 GNU 일반 공중 사용 허가서 버전 3(GPL-3.0)에 따라 배포됩니다. 이 라이선스의 조건에 따라 사용, 수정, 재배포할 수 있습니다. 어떠한 보증도 제공되지 않습니다.",
+   "nl": "@en", "de": "@en", "es": "@en", "fr": "@en", "it": "@en", "pt-BR": "@en", "tr": "@en", "ar": "@en", "pl": "@en", "ru": "@en"
+  },
+  "你的个人版本：为 RTX 4070 SUPER、i7-12700KF 和 32 GB 内存调校": {
+   "zh-TW": "你的個人版本：為 RTX 4070 SUPER、i7-12700KF 和 32 GB 記憶體調校",
+   "en": "Your own build: tuned for an RTX 4070 SUPER, an i7-12700KF and 32 GB of memory",
+   "ja": "あなた専用のビルド：RTX 4070 SUPER、i7-12700KF、32 GB メモリ向けに調整済み",
+   "ko": "나만의 빌드: RTX 4070 SUPER, i7-12700KF, 32GB 메모리에 맞게 조정됨",
+   "nl": "Je eigen versie: afgestemd op een RTX 4070 SUPER, een i7-12700KF en 32 GB geheugen",
+   "de": "Deine eigene Version: abgestimmt auf RTX 4070 SUPER, i7-12700KF und 32 GB Arbeitsspeicher",
+   "es": "Tu versión propia: ajustada para RTX 4070 SUPER, i7-12700KF y 32 GB de memoria",
+   "fr": "Votre version à vous : réglée pour une RTX 4070 SUPER, un i7-12700KF et 32 Go de mémoire",
+   "it": "La tua versione personale: ottimizzata per RTX 4070 SUPER, i7-12700KF e 32 GB di memoria",
+   "pt-BR": "Sua versão pessoal: ajustada para RTX 4070 SUPER, i7-12700KF e 32 GB de memória",
+   "tr": "Kişisel sürümün: RTX 4070 SUPER, i7-12700KF ve 32 GB bellek için ayarlandı",
+   "ar": "نسختك الخاصة: مضبوطة لبطاقة RTX 4070 SUPER ومعالج i7-12700KF وذاكرة 32 GB",
+   "pl": "Twoja własna wersja: dostrojona do RTX 4070 SUPER, i7-12700KF i 32 GB pamięci",
+   "ru": "Ваша личная версия: настроена под RTX 4070 SUPER, i7-12700KF и 32 ГБ памяти"
+  },
+  "Lucent 的基础，作者 DosukaSOL": {
+   "@from": "Lucent 的基础，作者 Likely7",
+   "@replace": ["Likely7", "DosukaSOL"]
+  },
+  "PushFPS 社区的 Discord：Lucent 所用的引擎在这里讨论": {
+   "zh-TW": "PushFPS 社群的 Discord：Lucent 所用的引擎在這裡討論",
+   "en": "The PushFPS community's Discord, where the engine Lucent runs on is discussed",
+   "ja": "PushFPS コミュニティの Discord：Lucent が使っているエンジンはここで話題になっています",
+   "ko": "PushFPS 커뮤니티 Discord: Lucent가 사용하는 엔진을 여기서 이야기합니다",
+   "nl": "Discord van de PushFPS-community: hier wordt de engine besproken waarop Lucent draait",
+   "de": "Discord der PushFPS-Community: Hier geht es um die Engine, auf der Lucent läuft",
+   "es": "Discord de la comunidad de PushFPS: aquí se habla del motor en el que se basa Lucent",
+   "fr": "Discord de la communauté PushFPS : on y parle du moteur sur lequel repose Lucent",
+   "it": "Discord della community di PushFPS: qui si parla del motore su cui si basa Lucent",
+   "pt-BR": "Discord da comunidade PushFPS: aqui se fala do motor em que o Lucent se baseia",
+   "tr": "PushFPS topluluğunun Discord sunucusu: Lucent'in kullandığı motor burada konuşuluyor",
+   "ar": "خادم Discord لمجتمع PushFPS: هنا يُناقَش المحرك الذي يعمل عليه Lucent",
+   "pl": "Discord społeczności PushFPS: tu rozmawia się o silniku, na którym działa Lucent",
+   "ru": "Discord сообщества PushFPS: здесь обсуждают движок, на котором работает Lucent"
+  },
+  "Lucent 已按你的电脑设置好：%1": {
+   "zh-TW": "Lucent 已按你的電腦設定好：%1",
+   "en": "Lucent is set up for your PC: %1",
+   "ja": "Lucent をこの PC に合わせて設定しました：%1",
+   "ko": "Lucent가 이 PC에 맞게 설정되었습니다: %1",
+   "nl": "Lucent is ingesteld voor je pc: %1",
+   "de": "Lucent ist für deinen PC eingerichtet: %1",
+   "es": "Lucent está configurado para tu PC: %1",
+   "fr": "Lucent est configuré pour votre PC : %1",
+   "it": "Lucent è configurato per il tuo PC: %1",
+   "pt-BR": "O Lucent foi configurado para o seu PC: %1",
+   "tr": "Lucent bilgisayarın için ayarlandı: %1",
+   "ar": "تم إعداد Lucent لجهازك: %1",
+   "pl": "Lucent jest skonfigurowany dla Twojego komputera: %1",
+   "ru": "Lucent настроен под ваш ПК: %1"
+  }
+ }
+}

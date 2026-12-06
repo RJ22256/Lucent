@@ -411,7 +411,7 @@ void testCompareVertical(Gpu& gpu, bool hdr) {
         const auto& d = compare.patches()[0]; const auto& l = compare.patches()[1]; const auto& r = compare.patches()[2];
         check(d.x == 0 && d.y == 958 && d.width == 1080 && d.height == 4, tag + ": divider across the middle");
         check(l.y + l.height <= 958 && l.y + l.height + 80 > 958, tag + ": console label just above the divider");
-        check(r.y >= 962 && r.y < 962 + 80, tag + ": PushFPS label just below the divider");
+        check(r.y >= 962 && r.y < 962 + 80, tag + ": Lucent label just below the divider");
         check(l.x == 536 && r.x == 536, tag + ": labels centred");
     }
     const auto code = [&](uint32_t v8, uint32_t v10) { return hdr ? v10 << 6 : v8; };
@@ -745,13 +745,13 @@ void testCompareRaw(Gpu& gpu, bool hdr, engine::CompareLayout layout) {
     const uint32_t lx = 10, ly = sbs ? 60 : 60, rx = sbs ? 138 : 200;
     std::printf("INFO %s left=%d right=%d\n", tag.c_str(), Y(lx, ly), Y(rx, ly));
     check(std::abs(Y(lx, ly) - rawCode) <= tolerance, tag + ": console side is the raw picture, also on a real frame");
-    check(Y(rx, ly) == int(hdr ? (800 << 6) : 200), tag + ": PushFPS side is the enhanced picture");
+    check(Y(rx, ly) == int(hdr ? (800 << 6) : 200), tag + ": Lucent side is the enhanced picture");
     check(std::abs(U(lx / 2, ly / 2) - int(hdr ? (512 << 6) : 128)) <= tolerance, tag + ": raw grey has neutral chroma");
     check(compare.rawHold() && compare.rawFrames() == 1, tag + ": counts the raw frame");
     // A generated frame: the console side keeps the raw picture.
     check(composeFrame(gpu, compare, states, y, uv, plane(90, 300, W * H), plane(150, 600, W / 2 * H / 2 * 2), true, py, puv), tag + ": generated frame runs");
     check(std::abs(Y(lx, ly) - rawCode) <= tolerance, tag + ": console side holds the raw picture");
-    check(Y(rx, ly) == int(hdr ? (300 << 6) : 90), tag + ": PushFPS side shows the generated frame");
+    check(Y(rx, ly) == int(hdr ? (300 << 6) : 90), tag + ": Lucent side shows the generated frame");
     // A real frame without a raw picture falls back to the held real frame.
     check(composeFrame(gpu, compare, states, y, uv, plane(60, 200, W * H), plane(150, 600, W / 2 * H / 2 * 2), false, py, puv), tag + ": real frame without raw runs");
     check(Y(lx, ly) == int(hdr ? (200 << 6) : 60) && !compare.rawHold(), tag + ": without a raw picture the real frame is the console side");
@@ -815,7 +815,7 @@ void testCompareReveal(Gpu& gpu, bool hdr) {
     Plane y{pipeline::makeTexture(device, W, H, yFormat, true), yFormat, W, H, bpp};
     Plane uv{pipeline::makeTexture(device, W / 2, H / 2, uvFormat, true), uvFormat, W / 2, H / 2, bpp * 2};
     check(y.texture && uv.texture, tag + ": planes created");
-    // The console's badge: 48 x 8 opaque black. PushFPS's: 48 x 8 opaque white.
+    // The console's badge: 48 x 8 opaque black. Lucent's: 48 x 8 opaque white.
     engine::RecordingLabel console{48, 8, {}, std::vector<uint8_t>(48 * 8 * 4, 0)}, push{48, 8, {}, std::vector<uint8_t>(48 * 8 * 4, 255)};
     for (size_t i = 3; i < console.rgba.size(); i += 4) console.rgba[i] = 255;
     engine::RecordingCompare compare;
@@ -860,7 +860,7 @@ void testCompareReveal(Gpu& gpu, bool hdr) {
     check(Y(5, 200) == held && Y(320, 200) == held && Y(634, 200) == held, tag + ": opens on the whole console picture");
     check(compare.revealX() == 0 && !compare.revealLineShown(), tag + ": the line waits outside the picture");
     check(std::abs(Y(consoleX + 4, badgeY) - black) <= tol && std::abs(Y(consoleX + 44, badgeY) - black) <= tol, tag + ": the console's badge at the top right");
-    check(Y(pushX + 4, badgeY) == held, tag + ": no PushFPS badge while none of its picture shows");
+    check(Y(pushX + 4, badgeY) == held, tag + ": no Lucent badge while none of its picture shows");
     // 2. During the hold a generated frame does not show: the picture stays the console's.
     check(frame(200, 800, true, 1.0), tag + ": generated frame during the hold runs");
     check(Y(5, 200) == held && Y(320, 200) == held && Y(634, 200) == held, tag + ": the hold shows only the console's frames");
@@ -879,7 +879,7 @@ void testCompareReveal(Gpu& gpu, bool hdr) {
     check(Y(W / 2, 173) < Y(W / 2, 40) / 2, tag + ": the handle's dark face in the middle of the height");
     check(std::abs(Y(pushX + 4, badgeY) - white) <= tol && std::abs(Y(consoleX + 4, badgeY) - black) <= tol, tag + ": both badges while both pictures show");
     // 4. The line crosses the PushFPS badge: only the part left of the line is drawn.
-    check(frame(200, 800, true, when(40)), tag + ": frame with the line over the PushFPS badge runs");
+    check(frame(200, 800, true, when(40)), tag + ": frame with the line over the Lucent badge runs");
     check(compare.revealX() == 40, tag + ": the line at x 40");
     check(std::abs(Y(pushX + 2, badgeY) - white) <= tol && std::abs(Y(pushX + 10, badgeY) - white) <= tol, tag + ": the badge left of the line");
     check(Y(pushX + 47, badgeY) == held && Y(pushX + 46, badgeY + 5) == held, tag + ": is cut off at the line: right of it the console's picture, no badge");
@@ -888,20 +888,20 @@ void testCompareReveal(Gpu& gpu, bool hdr) {
     check(frame(200, 800, true, when(int32_t(consoleX) + 18)), tag + ": frame with the line over the console's badge runs");
     check(compare.revealX() == consoleX + 18, tag + ": the line at the console's badge");
     check(std::abs(Y(consoleX + 44, badgeY) - black) <= tol && std::abs(Y(consoleX + 36, badgeY + 5) - black) <= tol, tag + ": the console's badge right of the line");
-    check(Y(consoleX, badgeY) == made && Y(consoleX + 1, badgeY + 5) == made, tag + ": is cut off at the line: left of it PushFPS's picture");
+    check(Y(consoleX, badgeY) == made && Y(consoleX + 1, badgeY + 5) == made, tag + ": is cut off at the line: left of it Lucent's picture");
     // 6. The hold on PushFPS: every presented frame, whole, with its badge only.
-    check(frame(120, 500, true, every + hold / 2), tag + ": frame during the PushFPS hold runs");
+    check(frame(120, 500, true, every + hold / 2), tag + ": frame during the Lucent hold runs");
     const int next = code(120, 500);
     check(compare.revealX() == W && !compare.revealLineShown(), tag + ": the line has left the picture on the right");
-    check(Y(5, 200) == next && Y(320, 200) == next && Y(634, 200) == next, tag + ": the whole picture is PushFPS's");
-    check(std::abs(Y(pushX + 4, badgeY) - white) <= tol && Y(consoleX + 4, badgeY) == next, tag + ": with the PushFPS badge and no console badge");
+    check(Y(5, 200) == next && Y(320, 200) == next && Y(634, 200) == next, tag + ": the whole picture is Lucent's");
+    check(std::abs(Y(pushX + 4, badgeY) - white) <= tol && Y(consoleX + 4, badgeY) == next, tag + ": with the Lucent badge and no console badge");
     // A real frame arrives meanwhile: the console side follows, out of sight.
-    check(frame(70, 350, false, every + hold / 2 + 0.03), tag + ": real frame during the PushFPS hold runs");
+    check(frame(70, 350, false, every + hold / 2 + 0.03), tag + ": real frame during the Lucent hold runs");
     check(Y(320, 200) == code(70, 350), tag + ": a real frame is presented too");
     // 7. The sweep back: the console's newest frame comes in from the right.
     check(frame(180, 700, true, every + hold + sweep / 2), tag + ": frame at the middle of the sweep back runs");
     check(compare.revealX() == W / 2 && compare.revealLineShown(), tag + ": the line is in the middle again");
-    check(Y(100, 200) == code(180, 700) && Y(540, 200) == code(70, 350), tag + ": PushFPS left, the console's newest frame right");
+    check(Y(100, 200) == code(180, 700) && Y(540, 200) == code(70, 350), tag + ": Lucent left, the console's newest frame right");
     // 8. And the console side holds again.
     check(frame(210, 820, true, 2 * every + hold / 2), tag + ": frame of the second console hold runs");
     check(compare.revealX() == 0 && Y(320, 200) == code(70, 350) && Y(5, 200) == code(70, 350), tag + ": back on the console side, whole");

@@ -37,7 +37,7 @@
 namespace veyra::ui::discord {
 
 inline constexpr std::string_view kLargeImage = "pushfps";   // the art asset's name in Discord's portal
-inline constexpr std::string_view kButtonLabel = "Get PushFPS";
+inline constexpr std::string_view kButtonLabel = "Get Lucent";
 inline constexpr uint32_t kMaxFrame = 64 * 1024;   // a longer frame is not Discord's: the connection is dropped
 inline constexpr int kMaxField = 120;              // Discord takes 2..128 characters for details and state
 inline constexpr int kPipes = 10;                  // discord-ipc-0 .. discord-ipc-9

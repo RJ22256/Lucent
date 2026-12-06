@@ -46,7 +46,7 @@ bool FrameInputChannel::isOpen() const { return p_->view != nullptr; }
 bool FrameInputChannel::open(const std::wstring& channel) {
     p_->close();
     if (!validFrameInputChannel(channel)) return false;
-    const std::wstring base = L"Local\\PushFPS.FrameInput." + channel;
+    const std::wstring base = L"Local\\Lucent.FrameInput." + channel;
     p_->mapping = OpenFileMappingW(FILE_MAP_READ, FALSE, base.c_str());
     if (!p_->mapping) return false;
     // The header first, then the whole mapping once its size is known and checked.

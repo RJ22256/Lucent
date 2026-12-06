@@ -6,7 +6,7 @@
 // cut on the left (the row's left margin looked off) and run under the scroll bar on the right. This list keeps
 // that room on both sides and the scroll bar's width beside it, so a dialog built on it cannot get that wrong.
 // The dialog gives up the same room from its own padding (leftPadding / rightPadding: 20 - room), so its text
-// stands where it stood. `PushFPS --layoutcheck` checks every page and dialog for a cut light.
+// stands where it stood. `Lucent --layoutcheck` checks every page and dialog for a cut light.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts

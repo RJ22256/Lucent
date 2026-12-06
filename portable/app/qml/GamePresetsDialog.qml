@@ -138,7 +138,7 @@ Popup {
         return true
     }
     function addImported(p) {
-        if (!p) { games.say(qsTr("这不是有效的 PushFPS 预设代码"), true); return false }
+        if (!p) { games.say(qsTr("这不是有效的 Lucent 预设代码"), true); return false }
         let name = p.name
         if (Presets.builtIn.some(b => b.name === name)) name = (name + " " + qsTr("（分享）")).slice(0, Presets.kMaxName)
         p.name = name
@@ -176,13 +176,13 @@ Popup {
         title: qsTr("保存游戏预设")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "pushfps"
-        nameFilters: ["PushFPS (*.pushfps)"]
+        nameFilters: ["Lucent (*.pushfps)"]
         onAccepted: if (!app.writeTextFile(selectedFile, games.shareCode(games.selected))) games.say(qsTr("保存失败"), true)
     }
     FileDialog {
         id: openFile
         title: qsTr("打开游戏预设")
-        nameFilters: ["PushFPS (*.pushfps *.txt *.json)"]
+        nameFilters: ["Lucent (*.pushfps *.txt *.json)"]
         onAccepted: {
             const t = app.readTextFile(selectedFile)
             games.addImported(t.length > 0 ? Presets.decode(t, Qt.atob) : null)

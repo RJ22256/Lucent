@@ -87,7 +87,7 @@ QString PushNativeMode::version() const {
     return first.startsWith(QStringLiteral("PushFPS Native ")) ? first.mid(15) : QString();
 }
 
-bool PushNativeMode::packageAvailable() const { return QFileInfo::exists(appDir() + QStringLiteral("/Install-PushFPS.ps1")); }
+bool PushNativeMode::packageAvailable() const { return QFileInfo::exists(appDir() + QStringLiteral("/Install-Lucent.ps1")); }
 QString PushNativeMode::pinnedVersion() const { return QString::fromLatin1(brand::kNativeVersion); }
 
 void PushNativeMode::setMessage(const QString& text, bool bad) {
@@ -354,9 +354,9 @@ void PushNativeMode::runElevated(const QStringList& args, std::function<void(int
 
 void PushNativeMode::runInstaller(const QStringList& args, const QString& doing) {
     if (packageBusy_) return;
-    const QString script = appDir() + QStringLiteral("/Install-PushFPS.ps1");
+    const QString script = appDir() + QStringLiteral("/Install-Lucent.ps1");
     if (!QFileInfo::exists(script)) {
-        setMessage(tr("这个 PushFPS 不是用安装程序安装的，所以无法在这里下载 PushFPS Native。请运行 Install-PushFPS.cmd。"), true);
+        setMessage(tr("这个 Lucent 不是用安装程序安装的，所以无法在这里下载 PushFPS Native。请运行 Install-Lucent.cmd。"), true);
         return;
     }
     packageBusy_ = true;
@@ -375,7 +375,7 @@ void PushNativeMode::runInstaller(const QStringList& args, const QString& doing)
         const bool ok = status == QProcess::NormalExit && code == 0;
         veyra::log::info("push-native", std::string(installing ? "package install " : "package removal ") + (ok ? "finished" : "failed"));
         if (installing) setMessage(ok ? tr("PushFPS Native 已安装。侧栏里现在有 Native 模式。") : tr("PushFPS Native 没有安装成功。请检查网络连接后再试。"), !ok);
-        else setMessage(ok ? tr("PushFPS Native 已从 PushFPS 中移除。") : tr("PushFPS Native 没有移除成功：它的文件可能正在使用中。"), !ok);
+        else setMessage(ok ? tr("PushFPS Native 已从 Lucent 中移除。") : tr("PushFPS Native 没有移除成功：它的文件可能正在使用中。"), !ok);
         if (ok && installing) refresh();
         else emit changed();
     });

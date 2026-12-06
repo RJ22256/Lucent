@@ -118,7 +118,7 @@ jobs:
           done
           exit $status
 
-      - name: QML lint for PushFPS files (informational)
+      - name: QML lint for Lucent files (informational)
         continue-on-error: true
         run: |
           qmllint -I qml --unqualified disable qml/Veyra/PushQuickSetup.qml qml/Veyra/HomePage.qml \

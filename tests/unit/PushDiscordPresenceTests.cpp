@@ -125,15 +125,15 @@ int main() {
     {
         CHECK(handshake("1575866445412433962") == "{\"v\":1,\"client_id\":\"1575866445412433962\"}");
         const Activity a = activityFor(playing("capture", "ps5", "GTA \"6\"", 30, 120));
-        const std::string json = setActivity(4242, a, 7, "PushFPS", "https://dosukasol.github.io/PushFPS/");
+        const std::string json = setActivity(4242, a, 7, "Lucent", "https://dosukasol.github.io/PushFPS/");
         CHECK(json == "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":4242,\"activity\":{\"details\":\"GTA \\\"6\\\"\",\"state\":\"PS5" + kDot + "30" + kArrow +
-                          "120 FPS\",\"timestamps\":{\"start\":1764250000},\"assets\":{\"large_image\":\"pushfps\",\"large_text\":\"PushFPS\"},"
-                          "\"buttons\":[{\"label\":\"Get PushFPS\",\"url\":\"https://dosukasol.github.io/PushFPS/\"}],\"instance\":false}},\"nonce\":\"7\"}");
-        CHECK(setActivity(1, Activity{}, 2, "PushFPS", "x") == "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":1,\"activity\":null},\"nonce\":\"2\"}");
+                          "120 FPS\",\"timestamps\":{\"start\":1764250000},\"assets\":{\"large_image\":\"pushfps\",\"large_text\":\"Lucent\"},"
+                          "\"buttons\":[{\"label\":\"Get Lucent\",\"url\":\"https://dosukasol.github.io/PushFPS/\"}],\"instance\":false}},\"nonce\":\"7\"}");
+        CHECK(setActivity(1, Activity{}, 2, "Lucent", "x") == "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":1,\"activity\":null},\"nonce\":\"2\"}");
         Activity bare;
         bare.show = true;
-        CHECK(setActivity(1, bare, 3, "PushFPS", "") ==
-              "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":1,\"activity\":{\"assets\":{\"large_image\":\"pushfps\",\"large_text\":\"PushFPS\"},\"instance\":false}},\"nonce\":\"3\"}");
+        CHECK(setActivity(1, bare, 3, "Lucent", "") ==
+              "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":1,\"activity\":{\"assets\":{\"large_image\":\"pushfps\",\"large_text\":\"Lucent\"},\"instance\":false}},\"nonce\":\"3\"}");
         CHECK(kButtonLabel.size() <= 32);   // Discord's limit for a button's label
     }
     // --- Discord's answers ----------------------------------------------------------------------------------

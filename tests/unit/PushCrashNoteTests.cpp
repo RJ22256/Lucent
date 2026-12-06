@@ -30,7 +30,7 @@ int main() {
     check(parseMarker("crash").crash && parseMarker("crash").module.empty() && parseMarker("crash ").module.empty(), "a crash outside any module");
 
     // Nothing personal: full paths lose their folders, and anything odd is dropped.
-    const Marker path = parseMarker("crash C:\\Users\\Jan Jansen\\AppData\\Local\\PushFPS\\runtime\\onnxruntime.dll\n"
+    const Marker path = parseMarker("crash C:\\Users\\Jan Jansen\\AppData\\Local\\Lucent\\runtime\\onnxruntime.dll\n"
                                     "C:\\Program Files\\RivaTuner\\RTSSHooks64.dll\n"
                                     "code=0xC0000005 offset=0x10 dump=C:\\Users\\Jan Jansen\\logs\\veyra-crash-1.dmp time=2026-11-18 21:14\n");
     check(path.module == "onnxruntime.dll" && path.injected == "RTSSHooks64.dll", "a module given with its path keeps only the file name");
@@ -59,7 +59,7 @@ int main() {
     Facts f;
     f.version = "3.2.2"; f.windows = "10.0.26100"; f.gpu = "NVIDIA GeForce RTX 5090"; f.session = note; f.optimise = "pushflow";
     const std::string text = summary(m, f);
-    check(has(text, "PushFPS crash summary\nVersion: 3.2.2\n"), "summary: version");
+    check(has(text, "Lucent crash summary\nVersion: 3.2.2\n"), "summary: version");
     check(has(text, "Crashed in: onnxruntime.dll +0x11B640 (code 0xC0000005)\n"), "summary: where");
     check(has(text, "Time: 2026-11-18 21:14\n") && has(text, "Windows: 10.0.26100\n") && has(text, "Graphics card: NVIDIA GeForce RTX 5090\n"), "summary: the PC");
     check(has(text, "Playing: xbox 1920x1080\n") && has(text, "Frame generation: pushflow 3X fast\n"), "summary: what was playing");

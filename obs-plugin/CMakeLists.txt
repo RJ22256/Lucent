@@ -11,7 +11,7 @@ cmake_minimum_required(VERSION 3.24)
 project(pushfps_obs VERSION 1.2.0 LANGUAGES C RC)
 
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-  message(FATAL_ERROR "PushFPS for OBS is Windows x64 only (PushFPS itself is Windows only).")
+  message(FATAL_ERROR "Lucent for OBS is Windows x64 only (Lucent itself is Windows only).")
 endif()
 
 set(OBS_SOURCE_DIR "" CACHE PATH "obs-studio source checkout (headers only; libobs and UI/obs-frontend-api)")

@@ -16,7 +16,7 @@ import json, re, sys
 
 ARGOS_CODE = {'nl': 'nl', 'de': 'de', 'es': 'es', 'fr': 'fr', 'it': 'it', 'pt-BR': 'pt',
               'tr': 'tr', 'ar': 'ar', 'pl': 'pl', 'ru': 'ru'}
-TERMS = ['PushFPS', 'Veyra', 'Likely7', 'NVIDIA', 'GeForce', 'RTX', 'DLSS', 'DLAA', 'NGX', 'VFG', 'XeSS',
+TERMS = ['Lucent', 'Veyra', 'Likely7', 'NVIDIA', 'GeForce', 'RTX', 'DLSS', 'DLAA', 'NGX', 'VFG', 'XeSS',
          'FidelityFX', 'FSR', 'AMD', 'Intel', 'Radeon', 'Arc', 'OBS Studio', 'OBS', 'Discord', 'Reddit',
          'GitHub', 'Patreon', 'GTA VI', 'PlayStation', 'PS5', 'Xbox', 'Nintendo', 'Switch', 'Moonlight',
          'Sunshine', 'Magewell', 'Blackmagic', 'DeckLink', 'Elgato', 'AVerMedia', 'HDMI', 'HDCP', 'HDR10',

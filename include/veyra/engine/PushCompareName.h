@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 DosukaSOL and the PushFPS contributors. Part of PushFPS, a modified version of Veyra.
 //
-// What the original's side of a comparison clip is called (PushFPS 4.1; a user's request: clips
+// What the original's side of a comparison clip is called (Lucent 4.1; a user's request: clips
 // get shared around, and "Console" does not say which one).
 //
 // The name is only as sure as what is known:

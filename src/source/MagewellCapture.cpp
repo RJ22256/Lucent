@@ -17,6 +17,7 @@
 #include <thread>
 
 #include "veyra/Log.h"
+#include "veyra/HybridCpu.h"   // Lucent
 
 #ifdef VEYRA_HAS_MAGEWELL
 // Magewell's own headers (MWCapture SDK 3.3.1.1596, kept outside the source tree under
@@ -316,6 +317,7 @@ void LowLatencyVideo::Impl::loop() {
     DWORD taskIndex = 0;
     HANDLE mmcss = AvSetMmThreadCharacteristicsW(L"Capture", &taskIndex);
     if (!mmcss) log::warn("magewell", std::format("Capture MMCSS unavailable error={}", GetLastError()));
+    veyra::cpu::preferPerformanceCores("Magewell capture");   // Lucent: P-cores on a hybrid CPU (HybridCpu.h)
     struct Slot {
         uint8_t* buffer = nullptr;
         bool pinned = false;

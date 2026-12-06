@@ -494,6 +494,13 @@ Window {
     // PushFPS's first-run tour: its steps and when it is offered (PushTour.qml). The tour's own
     // machinery (spotlight, card, keys) is the engine release's OnboardingGuide below.
     PushTour { id: pushTour }
+    // Lucent: the settings for the PC it was made for (RTX 4070 SUPER, i7-12700KF, 4K60 capture, 144 Hz),
+    // set once on the first start (LucentRigSetup.qml, LucentRig.js). Never in a test or screenshot run.
+    LucentRigSetup {
+        id: lucentRig
+        active: Object.keys(root.test).length === 0
+        onApplied: summary => toast.show(summary, false)
+    }
     function startTour(source) {
         if (onboarding.visible) return
         dialogs.close()
@@ -1293,8 +1300,8 @@ Window {
         readonly property string product: kind === "nvidia" ? qsTr("NVIDIA 信息浮窗") : qsTr("游戏加加（GamePP）")
         title: kind === "rtss" ? qsTr("检测到 RTSS 屏显服务") : qsTr("检测到 %1").arg(product)
         text: kind === "rtss"
-              ? qsTr("检测到 RTSS 屏显服务正在运行。开启兼容绘制需重启 PushFPS，重启后 OSD 仅显示在视频上。现在重启吗？当前播放或串流将停止。")
-              : qsTr("%1 正在运行。它会同时挂接界面和视频两个画面，可能让 PushFPS 卡死；开启兼容绘制需重启 PushFPS，重启后界面改用软件绘制，它只作用在视频上。现在重启吗？当前播放或串流将停止。").arg(product)
+              ? qsTr("检测到 RTSS 屏显服务正在运行。开启兼容绘制需重启 Lucent，重启后 OSD 仅显示在视频上。现在重启吗？当前播放或串流将停止。")
+              : qsTr("%1 正在运行。它会同时挂接界面和视频两个画面，可能让 Lucent 卡死；开启兼容绘制需重启 Lucent，重启后界面改用软件绘制，它只作用在视频上。现在重启吗？当前播放或串流将停止。").arg(product)
         acceptText: qsTr("重启")
         rejectText: qsTr("稍后")
         onAccepted: veyra.restartForOverlayCompatibility()

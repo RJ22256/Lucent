@@ -41,19 +41,19 @@ int main() {
     {
         const std::vector<Marker> marks{{125.0, "second"}, {12.34, "first"}, {125.0, "also second"}, {4000, ""}};
         const auto text = fileText("2026-11-20 21-14-05.mp4", marks);
-        CHECK(text == "PushFPS markers for 2026-11-20 21-14-05.mp4\r\n"
+        CHECK(text == "Lucent markers for 2026-11-20 21-14-05.mp4\r\n"
                       "0:00:12.3  first\r\n"
                       "0:02:05.0  second\r\n"
                       "0:02:05.0  also second\r\n"
                       "1:06:40.0\r\n");
-        CHECK(fileText("clip.mp4", {}) == "PushFPS markers for clip.mp4\r\n");
+        CHECK(fileText("clip.mp4", {}) == "Lucent markers for clip.mp4\r\n");
         // A file name can never add a line to the file.
-        CHECK(fileText("evil\r\n0:00:00.0  fake.mp4", {}) == "PushFPS markers for evil 0:00:00.0 fake.mp4\r\n");
+        CHECK(fileText("evil\r\n0:00:00.0  fake.mp4", {}) == "Lucent markers for evil 0:00:00.0 fake.mp4\r\n");
     }
 
     // The markers file's name: beside the recording, never anywhere else.
     CHECK(sidecarName("clip.mp4") == "clip-markers.txt");
-    CHECK(sidecarName("C:\\Videos\\PushFPS\\2026-11-20 21-14-05.mkv") == "2026-11-20 21-14-05-markers.txt");
+    CHECK(sidecarName("C:\\Videos\\Lucent\\2026-11-20 21-14-05.mkv") == "2026-11-20 21-14-05-markers.txt");
     CHECK(sidecarName("/home/a/b.c/clip") == "clip-markers.txt");
     CHECK(sidecarName("a/b/clip.part.mp4") == "clip.part-markers.txt");
     CHECK(sidecarName(".hidden") == ".hidden-markers.txt");
