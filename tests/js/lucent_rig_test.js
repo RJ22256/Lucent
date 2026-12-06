@@ -58,6 +58,12 @@ t.same(R.plan({ gpuLabels: adapters, fgChoices: allFg, nrPossible: true, refresh
 // Another card: nothing is changed.
 const other = R.plan({ gpuLabels: ['NVIDIA GeForce RTX 3080'], fgChoices: allFg, nrPossible: true })
 t.check(!other.apply && other.reason === 'not-ada' && /not applied \(not-ada\)/.test(R.describe(other)), 'another card: left as PushFPS has it')
+// No card named (only "Auto" listed): NVIDIA VFG being available stands for an RTX 40/50 card.
+const unnamed = R.plan({ gpuLabels: ['自动（独立显卡）'], fgChoices: allFg, nrPossible: true, refreshHz: 144, vrrState: 3 })
+t.check(unnamed.apply && unnamed.backend === 'vfg', 'no card named but VFG available: applied')
+const unnamedNoVfg = R.plan({ gpuLabels: ['Auto (discrete GPU)'], fgChoices: [{ id: 'pushflow' }, { id: 'vfg', disabled: true }], nrPossible: false })
+t.check(!unnamedNoVfg.apply && unnamedNoVfg.reason === 'not-ada' && unnamedNoVfg.backend === '', 'no card named and no VFG (the build machine): left alone')
+t.check(!R.plan({ gpuLabels: ['Auto', 'AMD Radeon RX 7900 XTX'], fgChoices: allFg, nrPossible: true }).apply, 'a named card that is not RTX 40: left alone even with VFG listed')
 // Nothing at all available.
 const none = R.plan({ gpuLabels: adapters, fgChoices: [], nrPossible: false })
 t.check(!none.apply && none.reason === 'nothing-available', 'no runtime at all: nothing applied')

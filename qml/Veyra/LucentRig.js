@@ -46,6 +46,15 @@ function isAda(labels) {
     return false
 }
 
+// No graphics card named at all (the adapter list held only "Auto": Windows hid the adapter, or its
+// performance counters were missing). Then NVIDIA VFG being available says enough: RTX 40 or 50.
+function noCardNamed(labels) {
+    if (!Array.isArray(labels)) return true
+    for (var i = 0; i < labels.length; ++i)
+        if (/NVIDIA|GeForce|RTX|GTX|AMD|Radeon|Intel|Arc/i.test(String(labels[i] || ""))) return false
+    return true
+}
+
 // The first frame generation method this PC can run, in Lucent's order; "" when none.
 function pickBackend(choices) {
     if (!Array.isArray(choices)) return ""
@@ -98,8 +107,10 @@ function plan(caps) {
                 smoothPacing: true, enhance: false, enhanceSize: kEnhanceSize1080,
                 look: { tone: kLook.tone, structure: kLook.structure }, lowLatency: false, memoryGuard: true,
                 contentRate: 1, hudLock: false }
-    if (!isAda(caps.gpuLabels)) { out.reason = "not-ada"; return out }
     out.backend = pickBackend(caps.fgChoices)
+    if (!isAda(caps.gpuLabels) && !(noCardNamed(caps.gpuLabels) && out.backend === "vfg")) {
+        out.backend = ""; out.reason = "not-ada"; return out
+    }
     out.gameFps = Number(caps.gameFps) === 40 || Number(caps.gameFps) === 60 ? Number(caps.gameFps) : 30
     out.target = targetFps(caps.refreshHz)
     out.smoothPacing = wantsSmoothPacing(caps.vrrState)
