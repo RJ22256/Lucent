@@ -60,13 +60,12 @@ cat > notes.md <<NOTES
 
 Download **$(basename "$setup")** below and run it.
 
-Everything Lucent needs on an NVIDIA graphics card is inside Setup: it downloads nothing. It asks which
-graphics card you have (it picks the one it finds) and whether to add the experimental extras that NVIDIA NR
-needs on RTX 40 cards. Those are left out unless you tick the box: they are a community build of NVIDIA's NR
-runtime, outside NVIDIA's licence, so Lucent does not carry them, and ticking the box downloads just those
-files from where they are published and checks each one. Setup installs Lucent with a Start menu shortcut (and
-a desktop one if you want it). No administrator rights needed. Remove it from Windows Settings > Apps.
-For AMD or Intel graphics, Setup downloads Lucent's AMD runtime package from this page.
+Lucent's runtime is inside Setup. It picks your graphics card and installs Lucent with a Start menu shortcut
+(and a desktop one if you want it). On an NVIDIA card it also downloads the one file NVIDIA NR needs on RTX
+20/30/40 cards (about 200 MB) during the install: a community build of NVIDIA's NR runtime, outside NVIDIA's
+licence, so Lucent does not carry it; Setup fetches it from where it is published and checks it. Run
+\`Lucent-Setup.exe /NVIDIANR=0\` to leave it out. No administrator rights needed. Remove it from Windows
+Settings > Apps. For AMD or Intel graphics, Setup downloads Lucent's AMD runtime package from this page.
 
 Windows may say it protected your PC: Lucent is not code signed. Choose **More info** and **Run anyway** if
 you downloaded Setup from this page.

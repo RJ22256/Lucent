@@ -87,14 +87,14 @@ if ((Get-Content (Join-Path $settings 'ci-settings.txt') -Raw) -notmatch 'kept')
 if ($ReShade -and (Test-Path $marker)) { throw 'ReShade was left unticked the second time, but it is still switched on' }
 Write-Host 'Ran again over the install: same folder, settings kept'
 
-# The experimental extras: ticked, exactly the pinned files arrive (from Veyra's release, by byte range); unticked
-# again, they are taken out.
+# The experimental extras: by default (no /NVIDIANR) exactly the pinned files arrive, quietly (from Veyra's release, by
+# byte range); with /NVIDIANR=0 they are taken out again.
 if ($ExtrasManifest) {
     $extras = @((Get-Content $ExtrasManifest -Raw | ConvertFrom-Json).$Gpu.files)
     if (-not $extras.Count) { throw "$ExtrasManifest lists no extras for $Gpu" }
     $script:allowed = @($extras | ForEach-Object { $_.rel.ToLowerInvariant() })
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    Invoke-Setup 'extras' @("/GPU=$Gpu", '/NVIDIANR=1', '/TASKS=desktopicon')
+    Invoke-Setup 'extras' @("/GPU=$Gpu", '/TASKS=desktopicon')
     Assert-Installed 'extras' | Out-Null
     foreach ($f in $extras) {
         $path = Join-Path $Dir $f.rel
@@ -109,7 +109,7 @@ if ($ExtrasManifest) {
     Invoke-Setup 'no-extras' @("/GPU=$Gpu", '/NVIDIANR=0', '/TASKS=desktopicon')
     Assert-Installed 'no-extras' | Out-Null
     foreach ($f in $extras) { if (Test-Path (Join-Path $Dir $f.rel)) { throw "no-extras: $($f.rel) was left in the install" } }
-    Write-Host 'Unticked again: the extras were taken out'
+    Write-Host 'With /NVIDIANR=0: the extras were taken out'
 }
 
 # A folder with other files in it is refused (uninstall removes Lucent's folder).

@@ -54,21 +54,19 @@ environment variable LUCENT_PCORE_PIN=0. On a CPU without efficiency cores nothi
 
   1. Download Lucent-Setup-<version>.exe from https://github.com/RJ22256/Lucent/releases and run
      it. Lucent is not code signed, so Windows may say it protected your PC: More info > Run anyway.
-  2. Setup picks your graphics card (NVIDIA), then asks about the experimental extras:
-       ticked   = NVIDIA NR works on your RTX 4070 SUPER. NVIDIA's own NR runtime only runs on RTX 50,
-                  so on an RTX 40 card NR uses a community build of NVIDIA's runtime. Those files are
-                  outside the terms NVIDIA licenses its files under, so Lucent does not carry them:
-                  ticked, Setup downloads just those files from where they are published (Veyra's
-                  GitHub release) and checks each one. That is why Setup asks instead of deciding.
-       unticked = everything else works, NVIDIA VFG included; NR (AI enhancement) is greyed out.
+  2. Setup picks your graphics card (NVIDIA). NVIDIA NR on your RTX 4070 SUPER needs one more file:
+     NVIDIA's own NR runtime only runs on RTX 50, so on an RTX 40 card NR uses a community build of
+     NVIDIA's runtime. It is outside the terms NVIDIA licenses its files under, so Lucent does not
+     carry it: Setup downloads that file (about 200 MB) from where it is published (Veyra's GitHub
+     release) during the install and checks it. Without it (no internet, or Setup /NVIDIANR=0)
+     everything else works, NVIDIA VFG included; NR (AI enhancement) is greyed out.
   3. Tasks: a desktop shortcut, and ReShade (effects for the game picture; section 8).
   4. Everything else is inside Setup (Lucent's runtime package: Qt, FFmpeg and the NVIDIA
-     components): it installs Lucent to %LOCALAPPDATA%\Programs\Lucent without downloading
-     anything. No admin rights needed. Uninstall it from Windows Settings > Apps. Changed your mind
-     about the extras or ReShade later? Run Setup again.
+     components). It installs Lucent to %LOCALAPPDATA%\Programs\Lucent. No admin rights needed.
+     Uninstall it from Windows Settings > Apps. Changed your mind about ReShade later? Run Setup
+     again.
   (The zip, Lucent-<version>-win64.zip, installs the same with Install-Lucent.cmd in a console
-   window, downloading Lucent-Runtime-NVIDIA from the same release; it asks "Install the
-   experimental extras too? [y/N]".)
+   window, downloading Lucent-Runtime-NVIDIA from the same release, and the NR file the same way.)
 
 Lucent installs beside PushFPS or Veyra without touching them: its own folder, settings, shortcuts
 and virtual camera.

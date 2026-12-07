@@ -80,8 +80,8 @@
     </td>
     <td valign="top">
       <h3>📦 A real installer</h3>
-      <code>Lucent-Setup.exe</code> has everything inside: it installs without downloading anything, makes the
-      shortcuts, and uninstalls from <i>Settings → Apps</i>.
+      <code>Lucent-Setup.exe</code> has everything inside and asks almost nothing: pick a folder and it
+      installs, NVIDIA NR included, makes the shortcuts, and uninstalls from <i>Settings → Apps</i>.
     </td>
   </tr>
 </table>
@@ -118,9 +118,9 @@ made up.</sub>
 
 1. **Download** [`Lucent-Setup-<version>.exe`](https://github.com/RJ22256/Lucent/releases/latest) from the latest
    release. Windows may warn that it is not code signed: *More info → Run anyway*.
-2. **Run it.** Everything Lucent needs on an NVIDIA card is inside: it installs to
-   `%LOCALAPPDATA%\Programs\Lucent` with Start menu and desktop shortcuts, with no download.
-   - Tick **experimental extras** for NVIDIA NR on an RTX 40 card (see the note below).
+2. **Run it.** It installs to `%LOCALAPPDATA%\Programs\Lucent` with Start menu and desktop shortcuts. Everything
+   is inside Setup except NVIDIA NR's runtime file for RTX 20/30/40 cards, which it downloads on its own during the
+   install (see the note below).
    - Tick **ReShade** if you want it. You can switch it later in Settings or the Control Center.
 3. **Follow [the setup guide](docs/Lucent-Setup-Guide.txt)**: capture at 3840 × 2160 60 FPS NV12, the card's
    Digital Audio Interface as its sound, HDCP off on a PS5, G-SYNC on, hardware-accelerated GPU scheduling on.
@@ -131,9 +131,10 @@ from the same release.
 
 > [!NOTE]
 > NVIDIA's own NR runtime runs on RTX 50 cards only. On RTX 40, NR uses a community build of NVIDIA's runtime,
-> which is outside the terms NVIDIA licenses its files under, so Lucent doesn't carry it and the choice is yours:
-> ticked, Setup downloads just that file (about 200 MB) from where it's published (Veyra's GitHub release) and
-> checks it. Everything else, NVIDIA VFG included, works without it.
+> which is outside the terms NVIDIA licenses its files under, so Lucent doesn't carry it: Setup downloads that one
+> file (about 200 MB) from where it's published (Veyra's GitHub release) and checks it, as PushFPS's installer
+> brought it with Veyra's whole package. To leave it out, run `Lucent-Setup.exe /NVIDIANR=0`; everything else,
+> NVIDIA VFG included, works without it.
 
 ### What you need
 

@@ -35,10 +35,11 @@ param(
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Lucent'),
     [switch]$NoShortcuts,
     [switch]$NoLaunch,
-    # Veyra's experimental extras whose NVIDIA files fall outside NVIDIA's licence (see below).
-    # Ask (default): a question when run in a console window; No when there is no one to ask.
+    # The experimental extras, whose NVIDIA files fall outside NVIDIA's licence (see below): NVIDIA NR on RTX 20 / 30 /
+    # 40. Yes (Lucent's default, as PushFPS's installer brought them with Veyra's package): fetched quietly, and an
+    # install that cannot fetch them goes on without them. Ask: a question in a console window. No: left out.
     [ValidateSet('Ask', 'Yes', 'No')]
-    [string]$ExperimentalExtras = 'Ask',
+    [string]$ExperimentalExtras = 'Yes',
     # Lucent's runtime package, already here (Lucent-Setup.exe passes the one it carries). Without it the package
     # next to this script is used, else the one downloaded earlier, else it is downloaded from Lucent's release.
     [string]$RuntimeZip = '',
@@ -327,9 +328,19 @@ function Expand-Extra($f, [string]$part, [string]$dest) {
         try { $inflate.CopyTo($out) } finally { $out.Dispose(); $inflate.Dispose(); $in.Dispose() }
         Remove-Item -LiteralPath $part -Force
     }
-    if ((Get-Sha256 $dest) -ine $f.sha256) { Remove-Item -LiteralPath $dest -Force; Fail "$($f.rel) from Veyra's release does not match its pinned SHA-256." }
+    if ((Get-Sha256 $dest) -ine $f.sha256) { Remove-Item -LiteralPath $dest -Force; throw "$($f.rel) from Veyra's release does not match its pinned SHA-256" }
 }
+# True when every extra is in place; false (and none of them left half there) when they could not be fetched.
 function Get-Extras([string]$root) {
+    try { Get-ExtrasOrThrow $root | Out-Null; return $true }
+    catch {
+        foreach ($f in $extras) { Remove-Item (Join-Path $root $f.rel) -Force -ErrorAction SilentlyContinue }
+        Info "The experimental extras could not be downloaded ($($_.Exception.Message))."
+        Info 'Lucent is installed without them (NVIDIA NR stays off); run the installer again to add them.'
+        return $false
+    }
+}
+function Get-ExtrasOrThrow([string]$root) {
     $mb = [Math]::Round((($extras | Measure-Object -Property csize -Sum).Sum) / 1MB, 1)
     Step "Downloading the experimental extras ($mb MB) from Veyra's GitHub release"
     Info $extrasInfo.url
@@ -353,7 +364,7 @@ function Get-Extras([string]$root) {
                 Info 'Downloading the whole package instead (about 750 MB): a part of it could not be fetched'
                 if (-not (Get-Url $extrasInfo.url $whole '') -or (Get-Sha256 $whole) -ine $extrasInfo.sha256) {
                     Remove-Item -LiteralPath $whole -Force -ErrorAction SilentlyContinue
-                    Fail 'The experimental extras could not be downloaded from Veyra''s release. Check your internet connection and try again.'
+                    throw 'no connection to Veyra''s release'
                 }
             }
         }
@@ -392,9 +403,9 @@ try {
         }
     }
     $skipped = @()
+    if ($keepExtras) { $keepExtras = Get-Extras $runtimeRoot }
     if ($keepExtras) {
-        Get-Extras $runtimeRoot
-        foreach ($x in $groups) { Info "Installed the experimental extra you chose: $($x.Rel)" }
+        foreach ($x in $groups) { Info "Installed the experimental extra: $($x.Rel)" }
     } else {
         # Left out: also taken out of the folder if an earlier install placed them.
         foreach ($f in $extras) { Remove-Item (Join-Path $InstallDir $f.rel) -Force -ErrorAction SilentlyContinue }

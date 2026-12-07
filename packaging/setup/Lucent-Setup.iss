@@ -5,11 +5,14 @@
 ; Lucent's NVIDIA runtime package (packaging/runtime: Qt, FFmpeg and NVIDIA's own runtimes, made by the release build
 ; from Veyra's official package, without the experimental extras) is inside this file, so installing on an NVIDIA
 ; card downloads nothing. For AMD or Intel graphics Setup downloads Lucent's AMD package from Lucent's own release.
-; Only if the experimental extras are ticked (NVIDIA NR on RTX 20 / 30 / 40) does Install-Lucent.ps1 fetch those files,
-; and only those, from Veyra's release. Setup then runs Install-Lucent.ps1, the same installer the zip and in-app
+; On an NVIDIA card Install-Lucent.ps1 also fetches the experimental extra NVIDIA NR needs on RTX 20 / 30 / 40 (a
+; community build of NVIDIA's NR runtime, outside NVIDIA's licence, so Lucent does not carry it), that file and only
+; that file, from Veyra's release, quietly as part of the install, as PushFPS's installer brought Veyra's whole
+; package. If it cannot be fetched, Lucent installs without NR. /NVIDIANR=0 leaves it out. Setup then runs Install-Lucent.ps1, the same installer the zip and in-app
 ; updates use, with the package it carries. Per user, no administrator rights, like the script.
 ;
-; Command line (also for silent installs): /GPU=NVIDIA|AMD  /NVIDIANR=1|0 (the experimental extras, see below).
+; Command line (also for silent installs): /GPU=NVIDIA|AMD  /NVIDIANR=1|0 (NVIDIA NR's extra on RTX 20/30/40; 1 is the
+; default).
 
 #ifndef AppVersion
   #define AppVersion "0.0.0-dev"
@@ -105,7 +108,7 @@ SetupLogging=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-WelcomeLabel2=This installs [name/ver]: a capture card viewer with NVIDIA frame generation and NVIDIA NR, set up for an RTX 4070 SUPER, an i7-12700KF and a 144 Hz monitor.%n%nEverything Lucent needs on an NVIDIA graphics card is inside this setup: nothing is downloaded unless you choose the experimental extras. No administrator rights are needed.
+WelcomeLabel2=This installs [name/ver]: a capture card viewer with NVIDIA frame generation and NVIDIA NR, set up for an RTX 4070 SUPER, an i7-12700KF and a 144 Hz monitor.%n%nEverything Lucent needs is inside this setup, except the runtime file NVIDIA NR uses on RTX 20, 30 and 40 cards, which Setup downloads during the install (about {#ExtrasMb} MB). No administrator rights are needed.
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -137,7 +140,7 @@ const
 
 var
   GpuPage: TInputOptionWizardPage;
-  ExtrasPage: TInputOptionWizardPage;
+  NvidiaNr: Boolean;
   DownloadPage: TDownloadWizardPage;
   InstallFailed: Boolean;
   FailureText: String;
@@ -187,7 +190,7 @@ end;
 
 function WantExtras(): Boolean;
 begin
-  Result := (GpuName() = 'NVIDIA') and ExtrasPage.Values[0];
+  Result := (GpuName() = 'NVIDIA') and NvidiaNr;
 end;
 
 function RuntimeAsset(): String;
@@ -305,18 +308,6 @@ begin
   GpuPage.Add('NVIDIA GeForce RTX: NVIDIA VFG and DLSS frame generation, NVIDIA NR, RTX Video');
   GpuPage.Add('AMD Radeon or Intel Arc: FSR and XeSS frame generation');
 
-  ExtrasPage := CreateInputOptionPage(GpuPage.ID,
-    'NVIDIA NR on RTX 40 cards',
-    'An experimental extra, installed only if you choose it.',
-    'NVIDIA NR (AI enhancement) on GeForce RTX 40 cards such as the RTX 4070 SUPER needs a community build of ' +
-    'NVIDIA''s NR runtime: NVIDIA''s own NR runtime runs on RTX 50 cards only. That build is not an NVIDIA-signed ' +
-    'original, so it is outside the terms NVIDIA licenses its runtimes under. Lucent does not carry it: ticked, ' +
-    'Setup downloads just those files (about {#ExtrasMb} MB) from Veyra''s GitHub release and checks each one. ' +
-    'Frame generation (NVIDIA VFG) and everything else works without them.' + #13#10#13#10 +
-    'You can change this later by running Setup again.',
-    False, False);
-  ExtrasPage.Add('Install the experimental extras (NVIDIA NR on RTX 20, 30 and 40 cards)');
-
   { Defaults: the answer given last time; else the card found in this PC. The command line wins. }
   Nvidia := GetPreviousData('Gpu', '') <> 'AMD';
   if GetPreviousData('Gpu', '') = '' then Nvidia := DetectNvidia();
@@ -324,9 +315,8 @@ begin
   if Param = 'AMD' then Nvidia := False else if Param = 'NVIDIA' then Nvidia := True;
   if Nvidia then GpuPage.SelectedValueIndex := 0 else GpuPage.SelectedValueIndex := 1;
 
-  ExtrasPage.Values[0] := GetPreviousData('NvidiaNr', '0') = '1';
-  Param := ExpandConstant('{param:NVIDIANR|}');
-  if Param = '1' then ExtrasPage.Values[0] := True else if Param = '0' then ExtrasPage.Values[0] := False;
+  { NVIDIA NR's extra: installed quietly on an NVIDIA card, no question; /NVIDIANR=0 leaves it out. }
+  NvidiaNr := ExpandConstant('{param:NVIDIANR|1}') <> '0';
 
   DownloadPage := CreateDownloadPage('Downloading the runtime package',
     'Setup is downloading Lucent''s AMD runtime package and checking its SHA-256.', @OnDownloadProgress);
@@ -338,10 +328,6 @@ begin
   if WantExtras() then SetPreviousData(PreviousDataKey, 'NvidiaNr', '1') else SetPreviousData(PreviousDataKey, 'NvidiaNr', '0');
 end;
 
-function ShouldSkipPage(PageID: Integer): Boolean;
-begin
-  Result := (PageID = ExtrasPage.ID) and (GpuName() <> 'NVIDIA');
-end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
 var
@@ -356,8 +342,8 @@ begin
   end;
   S := S + NewLine + NewLine;
   if IsNvidia() then begin
-    S := S + 'Experimental extras (NVIDIA NR on RTX 40):' + NewLine + Space;
-    if WantExtras() then S := S + 'install (about {#ExtrasMb} MB from Veyra''s GitHub release)' else S := S + 'leave out';
+    S := S + 'NVIDIA NR on RTX 20 / 30 / 40:' + NewLine + Space;
+    if WantExtras() then S := S + 'its runtime file is downloaded during the install (about {#ExtrasMb} MB)' else S := S + 'left out (/NVIDIANR=0)';
     S := S + NewLine + NewLine;
   end;
   if MemoTasksInfo <> '' then S := S + MemoTasksInfo;
@@ -465,7 +451,7 @@ begin
     ' -ExperimentalExtras ' + Extras + ' -Native No -RuntimeZip "' + RuntimeFile() + '" < NUL > "' + SetupLogFile() + '" 2>&1"';
   Log('Running: ' + Params);
   if WantExtras() then
-    WizardForm.StatusLabel.Caption := 'Installing Lucent (unpacking its runtime package and downloading the experimental extras)...'
+    WizardForm.StatusLabel.Caption := 'Installing Lucent (unpacking its runtime package and downloading NVIDIA NR''s runtime file)...'
   else
     WizardForm.StatusLabel.Caption := 'Installing Lucent (unpacking its runtime package)...';
   WizardForm.FilenameLabel.Caption := '';

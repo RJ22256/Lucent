@@ -45,8 +45,9 @@ NVIDIA, AMD and Intel SDKs applies to Lucent's own code in the same way.
   with the licence texts the package ships in its `licenses` folder), repackaged by the release build without Veyra's
   launcher and updater and without the experimental extras. The corresponding-source archives Veyra's release
   publishes for that package are attached to Lucent's release unchanged. The experimental extras (community builds
-  of NVIDIA files, outside NVIDIA's licence) are not redistributed by Lucent: the installer fetches them from Veyra's
-  release only when the user asks, each file checked against a pinned SHA-256.
+  of NVIDIA files, outside NVIDIA's licence) are not redistributed by Lucent: on an NVIDIA card the installer fetches
+  them from Veyra's release during the install (as PushFPS's installer brought Veyra's whole package), each file
+  checked against a pinned SHA-256; `/NVIDIANR=0` (Setup) or `-ExperimentalExtras No` leaves them out.
 - No PushFPS, PushFlow or Veyra names in the interface (from 1.1; `tools/lucent/debrand.py`); the licence statement
   and the credits in Settings → About stay. Only the PS5-style design is offered.
 - Game tiles (from 2026-12-07): `qml/Veyra/LucentGames.js`, `LucentGameDialog.qml`, changes to `LucentSourceRow.qml`,

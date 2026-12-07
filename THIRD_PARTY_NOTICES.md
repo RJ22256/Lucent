@@ -10,8 +10,8 @@ Lucent's own release (`Lucent-Runtime-NVIDIA-<version>.zip`, `Lucent-Runtime-AMD
 redistributable runtimes, with every licence text and notice the package ships (its `licenses` folder and these
 notices). The corresponding-source archives Veyra's release publishes for the package are attached unchanged to
 each Lucent release whose runtime they are. Left out: Veyra's own launcher and updater, and the experimental extras
-(community builds of NVIDIA's runtime outside NVIDIA's licence), which Lucent does not redistribute; the installer
-downloads those from Veyra's release only when the user chooses them.
+(community builds of NVIDIA's runtime outside NVIDIA's licence), which Lucent does not redistribute; on an NVIDIA
+card the installer downloads those from Veyra's release during the install, unless told not to.
 
 ## Live subtitle translation (2026-11-20)
 
