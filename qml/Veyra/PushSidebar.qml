@@ -24,6 +24,8 @@ Rectangle {
     // (Not read-only: the Linux and macOS preview, which shares this file, has fewer pages.)
     property var entries: [
         { id: "home",  icon: "home",     label: qsTr("首页") },
+        // Lucent: screenshots and recordings (LucentGallery.qml).
+        { id: "gallery", icon: "image",  label: qsTr("媒体库") },
         { id: "pro",   icon: "sliders",  label: qsTr("专业模式") },
         { id: "live",  icon: "cast",     label: qsTr("直播模式") },
         { id: "watch", icon: "play",     label: qsTr("视频播放模式") },

@@ -71,27 +71,65 @@ VPage {
     readonly property real paneGap: 14
     readonly property real leftWidth: Math.round(Math.max(236, Math.min(290, width * 0.21)))
     readonly property real rightWidth: Math.round(Math.max(336, Math.min(410, width * 0.30)))
+    // Lucent's PS5 design: the sources are a row of tiles across the top (LucentSourceRow.qml) instead of the left
+    // pane; the picture and quick setup stand under the row.
+    readonly property bool ps5Layout: threePane && Theme.ps5
+    readonly property real deskTop: ps5Layout ? ps5Row.implicitHeight + paneGap : 0
+    readonly property real leftRoom: ps5Layout ? 0 : leftWidth + paneGap
+    // The row's tiles: which there are changes only with what this PC offers (their words are asked separately,
+    // so a live subtitle never rebuilds the row under the pointer; see srcGrid.cardSub).
+    readonly property bool ps5Resume: veyra.lastSource !== undefined && veyra.lastSource.kind !== undefined
+    readonly property var ps5Tiles: {
+        const list = [{ id: "capture", glyph: "video", title: qsTr("采集卡") }]
+        if (root.ps5Resume) list.push({ id: "resume", glyph: "refresh", title: qsTr("继续上次") })
+        for (const c of otherSources.shown)
+            if (srcGrid.available(c.act)) list.push({ id: c.act, glyph: c.glyph, title: c.title })
+        list.push({ id: "gallery", glyph: "image", title: qsTr("媒体库") })
+        return list
+    }
+    function ps5Sub(id) {
+        switch (id) {
+        case "resume": return String(veyra.lastSource.summary || "")
+        case "gallery": return qsTr("截图与录像，最新的在前")
+        default: return srcGrid.cardSub(id)
+        }
+    }
+    function ps5Live(id) { return id === "capture" && veyra.hasSource === true && veyra.hasCaptureSession === true }
+    function ps5Open(id) {
+        veyra.logUi("ui-source", "ps5 tile act=" + id)
+        switch (id) {
+        case "capture": captureCard.open(); break
+        case "resume": veyra.resumeLastSource(); break
+        case "gallery": root.requestPage("gallery"); break
+        case "file": veyra.openFileDialog(); break
+        case "ps5": veyra.openPs5Dialog(); break
+        case "moonlight": veyra.openMoonlightDialog(); break
+        case "xbox": veyra.openXboxDialog(); break
+        case "screen": veyra.openScreenCaptureDialog(); break
+        case "frameinput": veyra.navigate("frameinput"); break
+        }
+    }
     // (4.3.1) The settings side hidden with the title bar's button: the picture's column takes its
     // room. Quick setup is still the same item; whatever asks to be shown a row of it brings the
     // side back first (showSide).
     readonly property bool sideCollapsed: threePane && veyra.preferences.pushSideCollapsed === true
     function showSide() { if (sideCollapsed) veyra.setPreference("pushSideCollapsed", false) }
-    readonly property real midX: paneMargin + leftWidth + paneGap
-    readonly property real midWidth: Math.max(1, width - 2 * paneMargin - leftWidth - paneGap - (sideCollapsed ? 0 : rightWidth + paneGap))
+    readonly property real midX: paneMargin + leftRoom
+    readonly property real midWidth: Math.max(1, width - 2 * paneMargin - leftRoom - (sideCollapsed ? 0 : rightWidth + paneGap))
     readonly property real actionHeight: 44
     // The picture: 16:9 in the middle column, never taller than leaves room for its own row of actions
     // and a strip of picture and sound under it.
-    readonly property real previewHeight: Math.round(Math.max(120, Math.min(midWidth * 9 / 16, height - 2 * paneMargin - actionHeight - 2 * paneGap - 60)))
+    readonly property real previewHeight: Math.round(Math.max(120, Math.min(midWidth * 9 / 16, height - 2 * paneMargin - deskTop - actionHeight - 2 * paneGap - 60)))
     // Where the native picture window stands on this page (Main.qml videoRect): inside the preview
     // card's outline. No rectangle without the three panes: the legacy home page shows no picture.
-    readonly property rect videoViewport: threePane ? Qt.rect(midX + 1, paneMargin + 1, midWidth - 2, previewHeight - 2) : Qt.rect(0, 0, 0, 0)
+    readonly property rect videoViewport: threePane ? Qt.rect(midX + 1, paneMargin + deskTop + 1, midWidth - 2, previewHeight - 2) : Qt.rect(0, 0, 0, 0)
     readonly property Item onboardingEntry: tourEntry
     readonly property alias sourceViewport: content
     // Whether this PC offers what a step is about (a step for something that is not there is left out).
     function tourOffers(what) { return quickSetup.tourItem(what) !== null }
     function tourTarget(key) {
-        const item = key === "capture" ? captureCard : quickSetup.tourItem(key)
-        return item ? { item: item, viewport: root.threePane ? (key === "capture" ? leftFlick : key === "tools" ? midFlick : rightFlick) : content } : null
+        const item = key === "capture" ? (root.ps5Layout ? ps5Row : captureCard) : quickSetup.tourItem(key)
+        return item ? { item: item, viewport: root.threePane ? (key === "capture" ? (root.ps5Layout ? desk : leftFlick) : key === "tools" ? midFlick : rightFlick) : content } : null
     }
     function showTourStep(key) { if (key !== "capture" && key !== "tools") root.showSide(); quickSetup.showTourStep(key) }
     // Opens 画面与声音 and scrolls it into view (the screenshot run's `--tab tuning`).
@@ -704,10 +742,22 @@ VPage {
         opacity: root.introHold ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.d(420); easing.type: Easing.OutCubic } }
 
+        // Lucent's PS5 design: the sources as a row of tiles across the top.
+        LucentSourceRow {
+            id: ps5Row
+            visible: root.ps5Layout
+            x: root.paneMargin; y: root.paneMargin
+            width: desk.width - 2 * root.paneMargin
+            tiles: root.ps5Tiles
+            provider: root
+            onActivated: id => root.ps5Open(id)
+        }
+
         // Left: where the picture comes from.
         Rectangle {
             id: leftPane
             objectName: "home-desk-sources"
+            visible: !root.ps5Layout
             x: root.paneMargin; y: root.paneMargin
             width: root.leftWidth
             height: desk.height - 2 * root.paneMargin
@@ -762,7 +812,7 @@ VPage {
         Rectangle {
             id: previewCard
             objectName: "home-desk-preview"
-            x: root.midX; y: root.paneMargin
+            x: root.midX; y: root.paneMargin + root.deskTop
             width: root.midWidth
             height: root.previewHeight
             radius: 4
@@ -827,7 +877,7 @@ VPage {
             id: previewActions
             objectName: "home-desk-actions"
             x: root.midX
-            y: root.paneMargin + root.previewHeight + root.paneGap
+            y: root.paneMargin + root.deskTop + root.previewHeight + root.paneGap
             width: root.midWidth
             height: root.actionHeight
             spacing: 8
@@ -887,9 +937,9 @@ VPage {
             objectName: "home-desk-settings"
             visible: !root.sideCollapsed
             x: desk.width - root.paneMargin - root.rightWidth
-            y: root.paneMargin
+            y: root.paneMargin + root.deskTop
             width: root.rightWidth
-            height: desk.height - 2 * root.paneMargin
+            height: desk.height - 2 * root.paneMargin - root.deskTop
             radius: Theme.rCard
             color: Theme.card2
             border.width: 1

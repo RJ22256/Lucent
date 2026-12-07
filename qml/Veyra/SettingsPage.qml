@@ -15,6 +15,8 @@ import "PushCompareClip.js" as CompareClip
 
 VPage {
     id: root
+    // Lucent: Lucent's own parts (main.cpp's `lucent`: ReShade); null in the interface tests.
+    readonly property var lx: typeof lucent !== "undefined" ? lucent : null
     signal requestPage(string page)
 
     property string section: "look"
@@ -205,13 +207,26 @@ VPage {
                         VRow {
                             objectName: "set-design-row"
                             label: qsTr("设计")
-                            hint: qsTr("新版把导航、预览和全部快速设置放在同一个窗口里；旧版是 4.2 及更早版本的界面。两种设计的功能完全相同")
+                            hint: qsTr("PS5 风格是 Lucent 的设计：顶部是页面和控制中心，首页是一排片源图块；新版把导航放在左侧；旧版是 4.2 及更早版本的界面。三种设计的功能完全相同")
                             hintBelow: true
                             VSeg {
                                 objectName: "set-design"
-                                options: [{ id: "new", label: qsTr("新版") }, { id: "legacy", label: qsTr("旧版") }]
-                                current: Theme.modern ? "new" : "legacy"
+                                options: [{ id: "ps5", label: qsTr("PS5 风格") }, { id: "new", label: qsTr("新版") }, { id: "legacy", label: qsTr("旧版") }]
+                                current: Theme.ps5 ? "ps5" : Theme.modern ? "new" : "legacy"
                                 onPicked: id => veyra.setPreference("pushDesign", id)
+                            }
+                        }
+                        // Lucent: the PS5 design's moving ribbons of light (LucentWaves.qml).
+                        VRow {
+                            objectName: "lucent-dynamic-backdrop-row"
+                            visible: Theme.ps5 && Theme.mode === "default"
+                            label: qsTr("动态背景")
+                            hint: qsTr("PS5 风格的背景里流动的光带。界面每秒多画 30 次；全屏和最小化时停止。用 OBS 游戏捕获或想最省电时可以关闭")
+                            hintBelow: true
+                            VSwitch {
+                                objectName: "lucent-dynamic-backdrop"
+                                checked: veyra.preferences.lucentDynamicBackdrop !== false
+                                onToggled: on => veyra.setPreference("lucentDynamicBackdrop", on)
                             }
                         }
                         // PushFPS appearance: six backgrounds, each drawn as it looks with the chosen accent, and
@@ -353,6 +368,51 @@ VPage {
                                 options: [{ id: "0", label: qsTr("无") }, { id: "1", label: qsTr("轻") }, { id: "2", label: qsTr("中") }]
                                 current: String(veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 1)
                                 onPicked: id => veyra.setPreference("backdrop", Number(id))
+                            }
+                        }
+                    }
+                    // Lucent: ReShade (veyra/LucentReShade.h). It is loaded when Lucent starts, so a switch takes a
+                    // restart; its effects stay on the picture, never on Lucent's menus.
+                    VH3 { text: "ReShade"; Layout.topMargin: 6 }
+                    VGroup {
+                        objectName: "lucent-reshade-group"
+                        VRow {
+                            objectName: "lucent-reshade-row"
+                            label: qsTr("ReShade 特效")
+                            hint: root.lx === null || root.lx.reshadeAvailable !== true
+                                  ? qsTr("这个 Lucent 没有附带 ReShade（它随正式版的安装程序和压缩包一起提供）")
+                                  : qsTr("把 ReShade 的特效用在游戏画面上：锐化、色彩、胶片、CRT，或你放入的任何 ReShade 特效。Lucent 的菜单不受影响。按 %1 打开 ReShade 的菜单").arg(root.lx.reshadeKey)
+                            hintBelow: true
+                            VSwitch {
+                                objectName: "lucent-reshade-switch"
+                                enabled: root.lx !== null && root.lx.reshadeAvailable === true
+                                checked: root.lx !== null && root.lx.reshadeEnabled === true
+                                onToggled: on => root.lx.setReshadeEnabled(on)
+                            }
+                        }
+                        VRow {
+                            objectName: "lucent-reshade-restart-row"
+                            visible: root.lx !== null && root.lx.reshadeRestartNeeded === true
+                            label: qsTr("重新启动 Lucent 后生效")
+                            VButton {
+                                objectName: "lucent-reshade-restart"
+                                text: qsTr("立即重新启动")
+                                iconName: "refresh"
+                                primary: true
+                                onClicked: if (root.shell) root.shell.restartLucent()
+                            }
+                        }
+                        VRow {
+                            objectName: "lucent-reshade-folder-row"
+                            visible: root.lx !== null && root.lx.reshadeAvailable === true
+                            label: qsTr("特效与预设")
+                            hint: qsTr("ReShade %1：Lucent 的四个特效在这个文件夹里，其他 ReShade 特效包也可以放进去").arg(root.lx !== null ? root.lx.reshadeVersion : "")
+                            hintBelow: true
+                            VButton {
+                                objectName: "lucent-reshade-folder"
+                                text: qsTr("打开文件夹")
+                                iconName: "folder"
+                                onClicked: root.lx.openReshadeFolder()
                             }
                         }
                     }

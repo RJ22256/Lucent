@@ -1,4 +1,4 @@
-// Lucent: the media gallery (Ps5Gallery.qml). Screenshots and recordings, newest first, from the folders Lucent
+// Lucent: the media gallery (LucentGallery.qml). Screenshots and recordings, newest first, from the folders Lucent
 // saves them to. The choice of files and their order are pure (tests/unit/LucentMediaTests.cpp, also g++);
 // the listing itself is LucentBridge::listMedia.
 #pragma once

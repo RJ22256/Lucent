@@ -36,8 +36,8 @@ DialogLayer {
             label: qsTr("设计")
             VSeg {
                 objectName: "pushfps-appearance-design"
-                options: [{ id: "new", label: qsTr("新版") }, { id: "legacy", label: qsTr("旧版") }]
-                current: Theme.modern ? "new" : "legacy"
+                options: [{ id: "ps5", label: qsTr("PS5 风格") }, { id: "new", label: qsTr("新版") }, { id: "legacy", label: qsTr("旧版") }]
+                current: Theme.ps5 ? "ps5" : Theme.modern ? "new" : "legacy"
                 onPicked: id => veyra.setPreference("pushDesign", id)
             }
         }

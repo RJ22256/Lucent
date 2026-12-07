@@ -49,6 +49,17 @@ QtObject {
     // was unless the test asks for the new design.
     property string design: "legacy"
     readonly property bool modern: design !== "legacy"
+    // Lucent: "ps5", Lucent's own design and its default (Main.qml), is the new design with a console's home: a
+    // top bar of pages instead of the side navigation, a row of source tiles with a white focus ring, a deep
+    // blue backdrop, larger corners, and the Control Center (F1). Everything else is the new design's.
+    readonly property bool ps5: design === "ps5"
+    readonly property color focusRing: "#FFFFFF"
+    // The tiles of the source row, one colour pair each (LucentSourceRow.qml).
+    readonly property var ps5TileColours: ({
+        "capture": ["#2F6BFF", "#7B4DFF"], "resume": ["#1E88E5", "#26C6DA"], "ps5": ["#0050D0", "#1C7BFF"],
+        "moonlight": ["#00897B", "#26A69A"], "xbox": ["#2E7D32", "#43A047"], "screen": ["#37474F", "#607D8B"],
+        "file": ["#E65100", "#FFA726"], "frameinput": ["#6A1B9A", "#AB47BC"], "gallery": ["#C2185B", "#F06292"]
+    })
     // Lucent: the new design's own surfaces are tinted navy (dark) and ice blue (light), Lucent's blue
     // interface; the contrast demands of tst_push_appearance.qml hold for every accent on them.
     readonly property var surfacesModern: ({
@@ -138,7 +149,7 @@ QtObject {
     readonly property color accentFrom: accent
     readonly property color accentTo: accent
     readonly property color accentFar: accent
-    readonly property string backdropImage: "backdrop" + (backdropLevel === 2 ? "-strong" : "") + ".png"
+    readonly property string backdropImage: ps5 ? "ps5-backdrop.png" : "backdrop" + (backdropLevel === 2 ? "-strong" : "") + ".png"
     // PushFPS logo (the chevrons, scripts/brand/make_icon.py) in every mode.
     readonly property string logoImage: "logo.png"
     readonly property color warnGlow: Qt.rgba(0.961, 0.784, 0.294, 0.16)
@@ -152,13 +163,13 @@ QtObject {
     // The video surface is NEVER rounded: .video in the prototype carries
     // border-radius:0!important because rounding crops the picture.
     readonly property int rWindow: 8
-    readonly property int rCard: modern ? 12 : 14
-    readonly property int rCtl: modern ? 8 : 10
+    readonly property int rCard: ps5 ? 16 : modern ? 12 : 14
+    readonly property int rCtl: ps5 ? 10 : modern ? 8 : 10
     // The new design's shell (Main.qml): the navigation's width with labels and as icons, the title
     // bar and the status strip.
     readonly property int shellNav: 208
     readonly property int shellNavSlim: 60
-    readonly property int shellHeader: 46
+    readonly property int shellHeader: ps5 ? 64 : 46
     readonly property int shellStatus: 34
 
     // --- motion (--spring / --spring-soft / --out) ------------------------
@@ -216,10 +227,12 @@ QtObject {
     // Per interface language (Qt.uiLanguage, set by the bridge): Japanese kana and kanji
     // and Traditional characters read best in their own Windows UI fonts.
     // Korean uses Windows' Hangul UI font instead of Simplified Chinese glyph fallback.
+    // Lucent: the default is Noto Sans, which Lucent ships (qml/Veyra/fonts, SIL OFL 1.1; Main.qml and main.cpp
+    // load it): Latin, Greek and Cyrillic in it, Chinese characters from Windows' own fonts.
     readonly property string fontUi: Qt.uiLanguage === "ja" ? "Yu Gothic UI"
                                    : Qt.uiLanguage === "ko" ? "Malgun Gothic"
                                    : Qt.uiLanguage === "zh-TW" ? "Microsoft JhengHei UI"
-                                   : Qt.uiLanguage === "ar" ? "Segoe UI" : "Noto Sans SC"
+                                   : Qt.uiLanguage === "ar" ? "Segoe UI" : "Noto Sans"
     readonly property var axesDemiBold: ({ "wght": 600 })
     // 500: the design's .seek .peek time strip is `font: 500 11px/1 var(--f-mono)`.
     // Same reason as DemiBold - 600 lands on a thin instance, so the axis is set

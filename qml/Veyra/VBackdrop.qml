@@ -18,6 +18,8 @@ Item {
         anchors.fill: parent
         sourceComponent: backdrop.softwareRendering ? softwareBackground : gpuBackground
     }
+    // Lucent's PS5 design: the ribbons of light that move over its backdrop (LucentWaves.qml).
+    LucentWaves { anchors.fill: parent }
     Component {
         id: softwareBackground
         Rectangle {
@@ -25,7 +27,8 @@ Item {
             radius: backdrop.radius
             Image {
                 anchors.fill: parent
-                visible: Theme.backdropLevel !== 0 && Theme.mode === "default" && !Theme.modern   // the new design is flat
+                // The new design is flat; Lucent's PS5 design has its deep blue backdrop (ps5-backdrop.png).
+                visible: Theme.mode === "default" && (Theme.ps5 || (Theme.backdropLevel !== 0 && !Theme.modern))
                 source: Theme.backdropImage
                 smooth: true
             }
@@ -65,7 +68,8 @@ Item {
                 strokeColor: backdrop.strokeColor
                 // PushFPS: the gradient image is dark; the black and light modes use a flat colour.
                 fillColor: Theme.mode === "default" ? Theme.bgOuter : Theme.bgMid
-                fillItem: Theme.backdropLevel === 0 || Theme.mode !== "default" || Theme.modern ? null : fill   // the new design is flat
+                // The new design is flat; Lucent's PS5 design has its deep blue backdrop (ps5-backdrop.png).
+                fillItem: Theme.mode === "default" && (Theme.ps5 || (Theme.backdropLevel !== 0 && !Theme.modern)) ? fill : null
                 PathRectangle {
                     x: 0.5; y: 0.5
                     width: backdrop.width - 1; height: backdrop.height - 1

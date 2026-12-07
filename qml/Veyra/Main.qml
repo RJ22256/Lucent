@@ -43,6 +43,35 @@ Window {
     // app screenshot can be compared under the same name.
     property string page: "home"
     readonly property bool onboardingActive: onboarding.visible
+    // Lucent: the interface's font, Noto Sans (fonts/, SIL OFL 1.1; main.cpp registers the same files for Qt's own
+    // controls). Loaded before anything draws text.
+    FontLoader { source: "fonts/NotoSans-Regular.ttf" }
+    FontLoader { source: "fonts/NotoSans-Medium.ttf" }
+    FontLoader { source: "fonts/NotoSans-SemiBold.ttf" }
+    FontLoader { source: "fonts/NotoSans-Bold.ttf" }
+    FontLoader { source: "fonts/NotoSans-Light.ttf" }
+    // Lucent: Lucent's own parts (main.cpp's `lucent`: ReShade, the gallery); null in the interface tests.
+    readonly property var lx: typeof lucent !== "undefined" ? lucent : null
+    // Lucent: the Control Center (F1, the PS5 top bar's button; LucentControlCenter.qml).
+    property bool controlCenterOpen: false
+    property real controlCenterClosedAt: 0
+    function toggleControlCenter() {
+        // A press on the top bar's button that also took the panel's focus away just closed it: not open again.
+        if (!controlCenterOpen && Date.now() - controlCenterClosedAt < 300) return
+        controlCenterOpen = !controlCenterOpen
+        veyra.logUi("ui-control-center", "open=" + controlCenterOpen)
+    }
+    function closeControlCenter() {
+        if (!controlCenterOpen) return
+        controlCenterOpen = false
+        controlCenterClosedAt = Date.now()
+    }
+    // Lucent: ReShade is loaded when Lucent starts, so switching it takes a restart: a helper waits for this
+    // process to end and starts Lucent again; the window then closes as on any close.
+    function restartLucent() {
+        closeControlCenter()
+        if (lx !== null && lx.restart()) root.close()
+    }
     // The node page splitter: height of its video card (picture + 40px bar).
     property real nodeVideoHeight: 330
     // Every navigation goes through here: "专业" means the node page while the
@@ -92,7 +121,8 @@ Window {
     Binding { target: Theme; property: "mode"; value: root.test.theme !== undefined ? root.test.theme : (veyra.preferences.pushTheme || "default") }
     // PushFPS redesign: the new design unless Legacy was chosen (the palette button's Appearance panel,
     // preference pushDesign; --pref pushDesign=legacy for screenshots).
-    Binding { target: Theme; property: "design"; value: veyra.preferences.pushDesign === "legacy" ? "legacy" : "new" }
+    // Lucent: no choice means Lucent's PS5 design; "new" is PushFPS's new design, "legacy" the interface up to 4.2.1.
+    Binding { target: Theme; property: "design"; value: veyra.preferences.pushDesign === "legacy" ? "legacy" : veyra.preferences.pushDesign === "new" ? "new" : "ps5" }
     // The new design's shell: a title bar, the named navigation and a status strip stand around the
     // pages, which keep their ids, their contents and their own picture rectangles (videoRect adds
     // where the pages stand). Not in cinema, where the picture is the window, and not in full screen:
@@ -113,7 +143,8 @@ Window {
     // goes full screen with its panel over the picture), and not where a user asked for Professional
     // mode. Legacy and a window too narrow for the three panes have no picture on the home page.
     readonly property bool staysHomeOnConnect: PushShell.staysHomeOnConnect(Theme.modern, homePage.threePane, veyra.preferences)
-    readonly property real shellLeft: shellShown ? (navSlim ? Theme.shellNavSlim : Theme.shellNav) : 0
+    // (Lucent's PS5 design has its pages in the top bar: no side navigation.)
+    readonly property real shellLeft: shellShown && !Theme.ps5 ? (navSlim ? Theme.shellNavSlim : Theme.shellNav) : 0
     readonly property real shellTop: shellShown ? Theme.shellHeader : 0
     readonly property real shellBottom: shellShown ? Theme.shellStatus : 0
     onShellShownChanged: Qt.callLater(videoHost.syncRect)
@@ -128,6 +159,7 @@ Window {
         case "native": return qsTr("Native 模式")
         case "exp": return qsTr("导出")
         case "set": return qsTr("设置")
+        case "gallery": return qsTr("媒体库")
         default: return ""
         }
     }
@@ -237,7 +269,7 @@ Window {
     }
     // The page on screen (entering or settled) and the one sinking out.
     property string shownPage: "home"
-    readonly property var pageItems: [homePage, minPage, proPage, nodePage, exportPage, settingsPage]
+    readonly property var pageItems: [homePage, minPage, proPage, nodePage, exportPage, settingsPage, galleryPage]
     property string leavingPage: ""
     function showPage(animated) {
         shownPage = page
@@ -391,6 +423,8 @@ Window {
             }
         }
         ExportPage { id: exportPage; pageId: "exp"; home: pages; onRequestPage: p => root.goPage(p) }
+        // Lucent: screenshots and recordings (the PS5 top bar's 媒体库, the home page's last tile).
+        LucentGallery { id: galleryPage; pageId: "gallery"; home: pages }
         WatchPage {
             id: watchPage
             pageId: "watch"
@@ -430,9 +464,30 @@ Window {
     }
 
     // PushFPS redesign: the shell. None of it lies over a page or over the picture.
+    // Lucent's PS5 design: the top bar holds the pages, the Control Center, the clock and the window's buttons.
+    LucentTopBar {
+        id: ps5Bar
+        visible: root.shellShown && Theme.ps5
+        x: 1; y: 1
+        width: parent.width - 2
+        height: Theme.shellHeader - 1
+        currentPage: root.page
+        maximized: root.maximized
+        nativeShown: root.nativeInstalled
+        sideCollapsed: root.sideCollapsed
+        sideToggleShown: root.sideOffered
+        controlCenterOpen: root.controlCenterOpen
+        onRequestPage: p => root.goPage(p)
+        onRequestControlCenter: root.toggleControlCenter()
+        onRequestMinimize: root.showMinimized()
+        onRequestMaximize: root.toggleMaximized()
+        onRequestClose: root.close()
+        onRequestMove: root.startSystemMove()
+        onRequestToggleSide: veyra.setPreference("pushSideCollapsed", !root.sideCollapsed)
+    }
     PushTitleBar {
         id: shellBar
-        visible: root.shellShown
+        visible: root.shellShown && !Theme.ps5
         x: 1; y: 1
         width: parent.width - 2
         height: Theme.shellHeader - 1
@@ -451,7 +506,7 @@ Window {
     }
     PushSidebar {
         id: shellNav
-        visible: root.shellShown
+        visible: root.shellShown && !Theme.ps5
         x: 1; y: Theme.shellHeader
         width: root.shellLeft - 1
         height: parent.height - Theme.shellHeader - 1
@@ -1044,6 +1099,14 @@ Window {
         onAddFiles: veyra.addPlaylistFilesDialog()
         onAddFolder: veyra.addPlaylistFolderDialog()
     }
+    // Lucent: the Control Center's own window, over the picture like the full screen bar.
+    LucentControlCenter {
+        id: controlCenter
+        owner: root
+        shell: root
+        shown: root.controlCenterOpen && root.visibility !== Window.Minimized && root.visibility !== Window.Hidden
+        onRequestClose: root.closeControlCenter()
+    }
     FullscreenBar {
         id: fullBar
         owner: root
@@ -1167,6 +1230,8 @@ Window {
         onActivated: root.goPage(root.page === "min" ? "pro" : "min")
     }
     Shortcut { sequences: ["F11", "Alt+Return", "Alt+Enter"]; onActivated: root.toggleFullscreen() }
+    // Lucent: the Control Center, in any design and in full screen.
+    Shortcut { objectName: "lucent-key-control-center"; sequence: "F1"; autoRepeat: false; onActivated: root.toggleControlCenter() }
     // In 游戏模式 Esc closes the adjust panel and gives the input back to the game.
     Shortcut {
         sequence: "Esc"

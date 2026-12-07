@@ -343,6 +343,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
                                    "introMusic", "exclusionOverlay",
                                    // PushFPS: on-screen latency readout, fullscreen on connect, window on top.
                                    "pushLatencyOverlay", "pushHudStill", "pushCrosshairHold", "pushSubtitleHold", "pushRecordAsk", "pushAutoFullscreen", "pushAlwaysOnTop", "pushSunset",
+                                   // Lucent: the PS5 design's moving backdrop (LucentWaves.qml); unset = on.
+                                   "lucentDynamicBackdrop",
                                    // PushFPS ambient fill (engine/PushAmbient.h): the bars beside the picture.
                                    "pushAmbientFill",
                                    // PushFPS: the picture resized to the window with the fine path (engine/PushPresentScaling.h).

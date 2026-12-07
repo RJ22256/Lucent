@@ -134,3 +134,8 @@ PushFlow2Row 1.0 PushFlow2Row.qml
 PushFrameInputDialog 1.0 PushFrameInputDialog.qml
 PushQualityTestDialog 1.0 PushQualityTestDialog.qml
 PushLatencyTestDialog 1.0 PushLatencyTestDialog.qml
+LucentTopBar 1.0 LucentTopBar.qml
+LucentSourceRow 1.0 LucentSourceRow.qml
+LucentControlCenter 1.0 LucentControlCenter.qml
+LucentGallery 1.0 LucentGallery.qml
+LucentWaves 1.0 LucentWaves.qml

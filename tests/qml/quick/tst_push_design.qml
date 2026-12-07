@@ -91,7 +91,7 @@ Item {
         // Every mode by name, always on screen; the palette at the bottom.
         function test_navigation_lists_every_mode_by_name() {
             nav.visible = true
-            const ids = ["home", "pro", "live", "watch", "exp", "min", "set"]
+            const ids = ["home", "gallery", "pro", "live", "watch", "exp", "min", "set"]
             compare(nav.entries.length, ids.length)
             for (let i = 0; i < ids.length; ++i) {
                 compare(nav.entries[i].id, ids[i])
