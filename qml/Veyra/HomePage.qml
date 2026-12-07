@@ -103,6 +103,14 @@ VPage {
         list.push({ id: "gallery", glyph: "image", title: qsTr("媒体库") })
         return list
     }
+    // The row's selection on the game in use, when there is one (once, when the page is made; nothing moves it after).
+    function selectActiveGame() {
+        if (quickSetup.activeGame.length === 0) return false
+        const i = root.ps5Tiles.findIndex(t => t.id === "game:" + quickSetup.activeGame)
+        if (i < 0) return false
+        ps5Row.selected = i
+        return true
+    }
     function gameSub(name) {
         const g = quickSetup.games.find(x => x.name === name)
         if (!g) return ""
@@ -790,6 +798,8 @@ VPage {
             provider: root
             onActivated: id => root.ps5Open(id)
             onOptionsRequested: id => { if (id.startsWith("game:")) root.requestGameDialog(id.slice(5)) }
+            // As a console's home: the row starts on the game being played (quick setup's chosen game profile).
+            Component.onCompleted: Qt.callLater(root.selectActiveGame)
         }
 
         // Left: where the picture comes from.

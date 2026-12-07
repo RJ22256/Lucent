@@ -225,10 +225,15 @@ Item {
             sources.optionsRequested("game:Elden Ring")
             compare(gameAsks.count, 2)
             compare(gameAsks.signalArguments[1][0], "Elden Ring")
+            verify(!home.selectActiveGame(), "no game in use: the row stays where it is")
             // Choosing a game applies it.
             home.ps5Open("game:Gran Turismo 7")
             compare(JSON.parse(veyra.preferences.pushProfiles).game, "Gran Turismo 7")
             compare(home.ps5Sub("game:Gran Turismo 7"), "正在使用 · 60 FPS 游戏 · 补帧到显示器刷新率")
+            // A console's home starts on the game being played.
+            verify(home.selectActiveGame())
+            compare(sources.selected, gt)
+            compare(control(sources, "lucent-ps5-sources-title").text, "Gran Turismo 7")
             home.quickSetupItem.keepsProfiles = true
         }
 

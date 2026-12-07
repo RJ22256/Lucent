@@ -171,7 +171,7 @@ jobs:
             @{ name = 'L6-game-tiles-en'; args = (@('--page', 'home', '--lang', 'en') + $lucentGames) },
             @{ name = 'L7-game-editor-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', '"lucent-game:Neon Drift"') + $lucentGames) },
             @{ name = 'L9-game-add-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', 'lucent-game') + $lucentGames) },
-            @{ name = 'L8-game-tiles-zh'; args = (@('--page', 'home') + $lucentGames) },
+            @{ name = 'L8-game-tiles-zh'; args = (@('--page', 'home', '--lang', 'zh') + $lucentGames) },
             @{ name = '40-pc-streaming';  args = @('--page', 'home', '--dialog', 'moonlight') },
             @{ name = '41-xbox-streaming'; args = @('--page', 'home', '--dialog', 'xbox') },
             @{ name = '42-latency-guide'; args = @('--page', 'home', '--dialog', 'latencyguide') },

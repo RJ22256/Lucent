@@ -122,8 +122,6 @@ DialogLayer {
                 GradientStop { position: 0.0; color: editor.previewColours[0] }
                 GradientStop { position: 1.0; color: editor.previewColours[1] }
             }
-            border.width: 3
-            border.color: Theme.focusRing
             Text {
                 visible: editor.pendingIcon.length === 0
                 anchors.centerIn: parent
@@ -140,6 +138,14 @@ DialogLayer {
                 sourceSize.width: 224; sourceSize.height: 224
                 fillMode: Image.PreserveAspectCrop
                 smooth: true; mipmap: true
+            }
+            // The selected tile's white ring, over the picture too.
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: 3
+                border.color: Theme.focusRing
             }
         }
         ColumnLayout {
