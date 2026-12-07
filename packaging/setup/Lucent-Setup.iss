@@ -130,7 +130,8 @@ var
 function DetectNvidia(): Boolean;
 var
   Locator, Service, Items, Item: Variant;
-  I: Integer;
+  I, Count: Integer;
+  CardName: String;
 begin
   { No answer (WMI unavailable) counts as NVIDIA: Lucent is set up for an RTX card. }
   Result := True;
@@ -138,12 +139,18 @@ begin
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
     Items := Service.ExecQuery('SELECT Name FROM Win32_VideoController');
-    if Items.Count > 0 then begin
+    Count := Items.Count;
+    if Count > 0 then begin
       Result := False;
-      for I := 0 to Items.Count - 1 do begin
+      for I := 0 to Count - 1 do begin
         Item := Items.ItemIndex(I);
-        Log('Graphics card: ' + Item.Name);
-        if Pos('NVIDIA', Uppercase(Item.Name)) > 0 then Result := True;
+        CardName := '';
+        try
+          CardName := Item.Name;
+        except
+        end;
+        Log('Graphics card: ' + CardName);
+        if Pos('NVIDIA', Uppercase(CardName)) > 0 then Result := True;
       end;
     end;
   except
@@ -196,7 +203,7 @@ end;
 function LucentRunningIn(Dir: String): Boolean;
 var
   Locator, Service, Items, Item: Variant;
-  I: Integer;
+  I, Count: Integer;
   Root, ExePath: String;
 begin
   Result := False;
@@ -205,13 +212,15 @@ begin
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
     Items := Service.ExecQuery('SELECT ExecutablePath FROM Win32_Process WHERE Name = ''Lucent.exe''');
-    for I := 0 to Items.Count - 1 do begin
+    Count := Items.Count;
+    for I := 0 to Count - 1 do begin
       Item := Items.ItemIndex(I);
       ExePath := '';
       try
-        ExePath := Lowercase(Item.ExecutablePath);
+        ExePath := Item.ExecutablePath;
       except
       end;
+      ExePath := Lowercase(ExePath);
       if (ExePath <> '') and (Pos(Root, ExePath) = 1) then Result := True;
     end;
   except
