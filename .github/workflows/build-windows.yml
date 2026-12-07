@@ -1055,10 +1055,13 @@ jobs:
         run: |
           $zip = Get-ChildItem art -Recurse -Filter 'Lucent-*-win64.zip' | Where-Object Name -notmatch 'OBS-Plugin' | Select-Object -First 1
           $obsZip = Get-ChildItem art -Recurse -Filter 'Lucent-OBS-Plugin-*.zip' | Select-Object -First 1
+          # The build's own runtime package: this job runs beside the release job, before anything is published.
+          $rt = Get-ChildItem art -Recurse -Filter 'Lucent-Runtime-NVIDIA-*.zip' | Select-Object -First 1
+          if (-not $rt) { throw 'the build has no Lucent-Runtime-NVIDIA package' }
           Expand-Archive $zip.FullName D:\pf-zip
           # The folder is named: a build that is not a release would otherwise go to its own folder (PushFPS-test),
           # and the OBS plugin looks for PushFPS where a release installs it.
-          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir "$env:LOCALAPPDATA\Programs\Lucent" -NoShortcuts -NoLaunch -ExperimentalExtras No
+          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir "$env:LOCALAPPDATA\Programs\Lucent" -NoShortcuts -NoLaunch -ExperimentalExtras No -RuntimeZip $rt.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Lucent\Lucent.exe")) { throw 'Lucent.exe not in the default folder' }
           Expand-Archive $obsZip.FullName D:\obs-pkg

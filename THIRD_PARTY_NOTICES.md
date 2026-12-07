@@ -8,8 +8,10 @@ Lucent's own release (`Lucent-Runtime-NVIDIA-<version>.zip`, `Lucent-Runtime-AMD
 `UPSTREAM_TAG` in `.github/workflows/build-windows.yml`, checked against that release's `SHA256SUMS.txt`
 (`packaging/runtime/`). Its files are Veyra's unchanged: Qt, FFmpeg and its libraries, and the graphics vendors'
 redistributable runtimes, with every licence text and notice the package ships (its `licenses` folder and these
-notices). The corresponding-source archives Veyra's release publishes for the package are attached unchanged to
-each Lucent release whose runtime they are. Left out: Veyra's own launcher and updater, and the experimental extras
+notices). Any corresponding-source archive Veyra's release publishes for the package is attached unchanged to each
+Lucent release whose runtime it is (Veyra 2.2.1 publishes none); the sources and build recipes of its (L)GPL parts
+are the ones listed in these notices (FFmpeg below: the vcpkg build at the pinned commit and the patches in
+`scripts/ffmpeg/`). Left out: Veyra's own launcher and updater, and the experimental extras
 (community builds of NVIDIA's runtime outside NVIDIA's licence), which Lucent does not redistribute; on an NVIDIA
 card the installer downloads those from Veyra's release during the install, unless told not to.
 

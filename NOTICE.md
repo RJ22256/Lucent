@@ -43,8 +43,10 @@ NVIDIA, AMD and Intel SDKs applies to Lucent's own code in the same way.
 - Lucent's runtime packages (from 1.1, 2026-12-07; `packaging/runtime/`): Lucent's release and Lucent-Setup.exe carry
   the files of Veyra's official runtime package (Qt, FFmpeg and the graphics vendors' redistributable runtimes, each
   with the licence texts the package ships in its `licenses` folder), repackaged by the release build without Veyra's
-  launcher and updater and without the experimental extras. The corresponding-source archives Veyra's release
-  publishes for that package are attached to Lucent's release unchanged. The experimental extras (community builds
+  launcher and updater and without the experimental extras. Any corresponding-source archive Veyra's release publishes
+  for that package is attached to Lucent's release unchanged; Veyra 2.2.1's release publishes none, and the sources
+  and build recipes of the package's (L)GPL parts are the ones THIRD_PARTY_NOTICES.md lists (FFmpeg: the vcpkg port
+  at the pinned commit with the patches in `scripts/ffmpeg/`). The experimental extras (community builds
   of NVIDIA files, outside NVIDIA's licence) are not redistributed by Lucent: on an NVIDIA card the installer fetches
   them from Veyra's release during the install (as PushFPS's installer brought Veyra's whole package), each file
   checked against a pinned SHA-256; `/NVIDIANR=0` (Setup) or `-ExperimentalExtras No` leaves them out.
