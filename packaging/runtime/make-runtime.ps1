@@ -72,8 +72,8 @@ foreach ($gpu in $Gpus) {
         $sig = Get-AuthenticodeSignature -FilePath $f.FullName
         $signer = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '' }
         if ($sig.Status -eq 'Valid' -and $signer -match 'NVIDIA') { continue }
-        $why = if ($rel -match 'nr-ampere') { 'AI enhancement on RTX 30 (community-modified NVIDIA file)' }
-               elseif ($rel -match 'dlssnr') { 'NVIDIA NR (AI enhancement) on RTX 20 / 30 / 40: a community build of NVIDIA''s NR runtime' }
+        $why = if ($rel -match 'dlssnr') { 'NVIDIA NR (AI enhancement) on RTX 20 / 30 / 40: a community build of NVIDIA''s NR runtime' }
+               elseif ($rel -match 'nr-ampere') { 'AI enhancement on RTX 30 (community-modified NVIDIA file)' }
                else { 'community-modified NVIDIA file' }
         $extras += "$rel`t$why"
     }

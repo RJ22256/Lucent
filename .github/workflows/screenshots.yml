@@ -121,7 +121,8 @@ jobs:
             '{"name":"Neon Drift","console":"ps5","fps":60,"target":"120","enhance":true},' +
             '{"name":"Skyline Rally","console":"ps5","fps":60,"target":"monitor","enhance":false}]}'
           $tiles = '{"v":1,"icons":{"Neon Drift":"' + (& $iconUrl 'neon-drift') + '","Skyline Rally":"' + (& $iconUrl 'skyline-rally') +
-            '","Moonlit Isles":"' + (& $iconUrl 'moonlit-isles') + '"},"colours":{"Iron Harbour":1}}'
+            '","Moonlit Isles":"' + (& $iconUrl 'moonlit-isles') + '"},"colours":{"Iron Harbour":1},' +
+            '"presets":{"Neon Drift":"racing","Skyline Rally":"racing","Moonlit Isles":"open-world-bl","Iron Harbour":"shooter"}}'
           # Start-Process neither quotes nor escapes: the values (names with spaces) go in quotes, their own quotes as \".
           $lucentGames = @('--pref', ('"pushProfiles=' + $games.Replace('"', '\"') + '"'), '--pref', ('"lucentGameTiles=' + $tiles.Replace('"', '\"') + '"'))
           # 1-6 and 10 are the README screens; 7-9 and 11 check the layout at small window sizes and other pages.

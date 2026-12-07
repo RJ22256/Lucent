@@ -93,7 +93,7 @@ def main():
     small, big, gap = 112 * SCALE, 140 * SCALE, 16 * SCALE
     tx = 952 * SCALE
     ty = 196 * SCALE
-    order = [1, 0, 2, 3, 4, 5]  # a game is the selected tile
+    order = [1, 2, 3, 4, 0, 5]  # as on the home page: the games first (one selected), the add tile, then the capture card
     for n, idx in enumerate(order):
         name, colours = tiles[idx]
         size = big if n == 0 else small
