@@ -21,7 +21,10 @@ DialogLayer {
 
     signal requestSettings()
 
-    readonly property var themes: [{ id: "default", tip: Theme.modern ? qsTr("Lucent 深蓝") : qsTr("石墨") }, { id: "light", tip: qsTr("浅色") }, { id: "black", tip: qsTr("纯黑") },
+    // (The list itself never changes: a list that followed the design was made anew on every switch, and the
+    // tiles with it. Lucent: the default theme is Lucent's navy in the new designs, graphite in Legacy.)
+    function themeTip(t) { return t.id === "default" && Theme.modern ? qsTr("Lucent 深蓝") : t.tip }
+    readonly property var themes: [{ id: "default", tip: qsTr("石墨") }, { id: "light", tip: qsTr("浅色") }, { id: "black", tip: qsTr("纯黑") },
                                    { id: "midnight", tip: qsTr("午夜蓝") }, { id: "plum", tip: qsTr("深紫") }, { id: "forest", tip: qsTr("墨绿") },
                                    { id: "contrast", tip: qsTr("高对比度") }]
     readonly property var accentList: [{ id: "blue", tip: qsTr("Lucent 蓝") }, { id: "white", tip: qsTr("白色光晕") }, { id: "ice", tip: qsTr("冰蓝") },
@@ -46,7 +49,7 @@ DialogLayer {
         VRow {
             objectName: "pushfps-appearance-theme-row"
             label: qsTr("主题")
-            hint: (look.themes.find(t => t.id === look.themeShown) || look.themes[0]).tip
+            hint: look.themeTip(look.themes.find(t => t.id === look.themeShown) || look.themes[0])
             hintBelow: true
             Row {
                 objectName: "pushfps-appearance-theme"
@@ -82,9 +85,9 @@ DialogLayer {
                         TapHandler { onTapped: veyra.setPreference("pushTheme", tile.modelData.id) }
                         ToolTip.visible: tileHover.hovered
                         ToolTip.delay: 300
-                        ToolTip.text: modelData.tip
+                        ToolTip.text: look.themeTip(modelData)
                         Accessible.role: Accessible.RadioButton
-                        Accessible.name: modelData.tip
+                        Accessible.name: look.themeTip(modelData)
                         Accessible.checked: on
                     }
                 }

@@ -238,14 +238,16 @@ VPage {
                             RowLayout {
                                 id: themePicker
                                 spacing: 12
-                                readonly property var themes: [{ id: "default", tip: Theme.modern ? qsTr("Lucent 深蓝") : qsTr("石墨") }, { id: "black", tip: qsTr("纯黑") }, { id: "midnight", tip: qsTr("午夜蓝") },
+                                // (A list that never changes; Lucent: the default theme's name follows the design.)
+                                function themeTip(t) { return t.id === "default" && Theme.modern ? qsTr("Lucent 深蓝") : t.tip }
+                                readonly property var themes: [{ id: "default", tip: qsTr("石墨") }, { id: "black", tip: qsTr("纯黑") }, { id: "midnight", tip: qsTr("午夜蓝") },
                                                                { id: "plum", tip: qsTr("深紫") }, { id: "forest", tip: qsTr("墨绿") }, { id: "light", tip: qsTr("浅色") },
                                                                { id: "contrast", tip: qsTr("高对比度") }]
                                 // The theme on screen (an unknown name shows the dark grey).
                                 readonly property string shown: Theme.surfaces[Theme.mode] ? Theme.mode : "default"
                                 Text {
                                     objectName: "set-theme-name"
-                                    text: (themePicker.themes.find(t => t.id === themePicker.shown) || themePicker.themes[0]).tip
+                                    text: themePicker.themeTip(themePicker.themes.find(t => t.id === themePicker.shown) || themePicker.themes[0])
                                     color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12
                                 }
                             Row {
@@ -284,9 +286,9 @@ VPage {
                                         HoverHandler { id: tileHover; cursorShape: Qt.PointingHandCursor }
                                         TapHandler { onTapped: veyra.setPreference("pushTheme", themeTile.modelData.id) }
                                         ToolTip.visible: tileHover.hovered
-                                        ToolTip.text: modelData.tip
+                                        ToolTip.text: themePicker.themeTip(modelData)
                                         Accessible.role: Accessible.RadioButton
-                                        Accessible.name: modelData.tip
+                                        Accessible.name: themePicker.themeTip(modelData)
                                         Accessible.checked: on
                                     }
                                 }
