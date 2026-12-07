@@ -780,15 +780,16 @@ jobs:
             Where-Object { $sig = Get-AuthenticodeSignature $_.FullName; -not ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'NVIDIA') }
           if ($nv) { throw 'AMD install has modified NVIDIA files' }
           Get-Content D:\pf-install-amd\Lucent-VERSION.txt | Out-Host
-          } else { Write-Host 'A test build has no AMD runtime package: the AMD install is tested by the release build' }
-          # Nothing is lost: with -ExperimentalExtras Yes the AMD extras are installed (cached download, no new fetch).
-          & D:\pf-zip\Install-Lucent.ps1 -Gpu AMD -InstallDir D:\pf-install-amd -NoShortcuts -NoLaunch -ExperimentalExtras Yes
+          # Nothing is lost: with -ExperimentalExtras Yes the AMD extras are fetched from Veyra's release and installed.
+          & D:\pf-zip\Install-Lucent.ps1 -Gpu AMD -InstallDir D:\pf-install-amd -NoShortcuts -NoLaunch -ExperimentalExtras Yes -RuntimeZip (Resolve-Path $rtAmd).Path
           if ($LASTEXITCODE -ne 0) { throw "AMD install with extras exit $LASTEXITCODE" }
           if (-not (Test-Path D:\pf-install-amd\runtime\amd-nr)) { throw 'opt-in extras were not installed' }
           Remove-Item D:\pf-install-amd -Recurse -Force
-          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf-install-nvx -NoShortcuts -NoLaunch -ExperimentalExtras Yes
+          } else { Write-Host 'A test build has no AMD runtime package: the AMD install is tested by the release build' }
+          # The NVIDIA extra on request: fetched from Veyra's release by byte range and checked by the installer.
+          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf-install-nvx -NoShortcuts -NoLaunch -ExperimentalExtras Yes -RuntimeZip $rtNvidia
           if ($LASTEXITCODE -ne 0) { throw "NVIDIA install with extras exit $LASTEXITCODE" }
-          if (-not (Test-Path D:\pf-install-nvx\runtime\experimental\nr-ampere\nvngx_dlssnr.dll)) { throw 'opt-in RTX 30 extra was not installed' }
+          if (-not (Test-Path D:\pf-install-nvx\runtime\experimental\nr-ampere\nvngx_dlssnr.dll)) { throw 'opt-in NR extra was not installed' }
           Remove-Item D:\pf-install-nvx -Recurse -Force
           Write-Host 'Default installs carry only licensed files; the experimental extras install on request.' 
           # Start it and make sure Windows resolves every DLL and the program reaches its QML session.
