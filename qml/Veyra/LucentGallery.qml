@@ -63,33 +63,35 @@ VPage {
             }
         }
 
-        // Nothing yet: how to make some.
-        ColumnLayout {
+        // Nothing yet: how to make some, in the middle of the page. (An Item, not a layout: a layout of
+        // fixed-width texts cannot be wider than its widest text, and would sit at the left.)
+        Item {
             objectName: "lucent-gallery-empty"
             visible: page.items.length === 0
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 10
-            Item { Layout.fillHeight: true }
-            VIcon { Layout.alignment: Qt.AlignHCenter; name: page.tab === "shots" ? "camera" : "film"; size: 44; color: Theme.t3 }
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: page.tab === "shots" ? qsTr("还没有截图") : qsTr("还没有录像")
-                color: Theme.t1
-                font.family: Theme.fontUi
-                font.pixelSize: 18
-                font.weight: Font.DemiBold
+            Column {
+                anchors.centerIn: parent
+                spacing: 10
+                VIcon { anchors.horizontalCenter: parent.horizontalCenter; name: page.tab === "shots" ? "camera" : "film"; size: 44; color: Theme.t3 }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: page.tab === "shots" ? qsTr("还没有截图") : qsTr("还没有录像")
+                    color: Theme.t1
+                    font.family: Theme.fontUi
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    readonly property var keys: veyra.shortcuts || ({})
+                    text: page.tab === "shots" ? qsTr("游戏中按 %1 截图，它们会出现在这里").arg(String(keys.screenshot || "F7"))
+                                               : qsTr("游戏中按 %1 录像，按 %2 保存刚才的精彩回放").arg(String(keys.record || "F8")).arg(String(keys.replay || "F9"))
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: 14
+                }
             }
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                readonly property var keys: veyra.shortcuts || ({})
-                text: page.tab === "shots" ? qsTr("游戏中按 %1 截图，它们会出现在这里").arg(String(keys.screenshot || "F7"))
-                                           : qsTr("游戏中按 %1 录像，按 %2 保存刚才的精彩回放").arg(String(keys.record || "F8")).arg(String(keys.replay || "F9"))
-                color: Theme.t2
-                font.family: Theme.fontUi
-                font.pixelSize: 14
-            }
-            Item { Layout.fillHeight: true }
         }
 
         GridView {

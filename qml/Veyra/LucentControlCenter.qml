@@ -28,7 +28,7 @@ Window {
     color: "transparent"
     title: qsTr("控制中心")
     width: Math.min(owner ? owner.width - 48 : 960, 1000)
-    height: 250
+    height: 262
     x: owner ? owner.x + Math.round((owner.width - width) / 2) : 0
     y: owner ? owner.y + owner.height - height - 26 : 0
     visible: shown
@@ -80,7 +80,7 @@ Window {
         objectName: "lucent-control-center-panel"
         anchors.fill: parent
         radius: 24
-        color: Qt.rgba(0.035, 0.06, 0.13, 0.96)
+        color: "#0A1022"
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.14)
         opacity: cc.shown ? 1 : 0
@@ -190,9 +190,12 @@ Window {
                                         text: card.modelData.label
                                         color: Theme.t1
                                         font.family: Theme.fontUi
-                                        font.pixelSize: 13
+                                        font.pixelSize: 12
                                         font.weight: Font.Medium
+                                        wrapMode: Text.WordWrap
+                                        maximumLineCount: 2
                                         elide: Text.ElideRight
+                                        lineHeight: 0.95
                                     }
                                     Text {
                                         Layout.fillWidth: true
