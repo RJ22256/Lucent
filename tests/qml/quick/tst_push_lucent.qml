@@ -44,7 +44,7 @@ Item {
     // The game editor works on a quick setup of its own here (HomePage's in the app), in a stand-in dialog host.
     PushQuickSetup { id: quick; width: 560; x: 1700; visible: false; keepsProfiles: false }
     Item { id: host; anchors.fill: parent; z: 10; property string dialog: ""; property real motionScale: 1; function close() { dialog = "" } }
-    LucentGameDialog { id: gameEditor; dialogHost: host; quick: quick }
+    LucentGameDialog { id: gameEditor; dialogHost: host; quick: quick; home: home }
     SignalSpy { id: optionAsks; target: row; signalName: "optionsRequested" }
     SignalSpy { id: gameAsks; target: home; signalName: "requestGameDialog" }
 
@@ -147,7 +147,8 @@ Item {
             verify(preview.y >= sources.y + sources.implicitHeight, "the picture stands under the tiles")
             compare(home.videoViewport.y, preview.y + 1, "and the native picture window follows it")
             compare(home.videoViewport.x, home.paneMargin + 1, "from the left edge: no left pane")
-            verify(home.ps5Tiles.length >= 3 && home.ps5Tiles[0].id === "capture" && home.ps5Tiles[home.ps5Tiles.length - 1].id === "gallery")
+            verify(home.ps5Tiles.length >= 3 && home.ps5Tiles[0].id === "addgame" && home.ps5Tiles[1].id === "capture"
+                   && home.ps5Tiles[home.ps5Tiles.length - 1].id === "gallery", "no games yet: the tile that adds one, then the capture card")
             // PushFPS's new design is as it was.
             Theme.design = "new"
             verify(!home.ps5Layout)
@@ -201,12 +202,13 @@ Item {
                     { name: "Gran Turismo 7", console: "ps5", fps: 60, target: "monitor" }] }),
                 lucentGameTiles: JSON.stringify({ v: 1, icons: { "Gran Turismo 7": icon,
                                                                "Not a game": "file:///C:/x.png", "Bad": "https://example.com/x.png" },
-                                                  colours: { "Elden Ring": 3 } })
+                                                  colours: { "Elden Ring": 3 }, presets: { "Elden Ring": "open-world-bl" } })
             })
             home.visible = true
             const ids = home.ps5Tiles.map(t => t.id)
             const er = ids.indexOf("game:Elden Ring"), gt = ids.indexOf("game:Gran Turismo 7"), add = ids.indexOf("addgame")
-            verify(er > 0 && gt === er + 1 && add === gt + 1, "the games after the capture card, then the tile that adds one: " + ids.join(","))
+            verify(er === 0 && gt === 1 && add === 2 && ids[3] === "capture",
+                   "as a console's home: the games first, the tile that adds one, then the capture card: " + ids.join(","))
             compare(ids[ids.length - 1], "gallery")
             const erTile = home.ps5Tiles[er], gtTile = home.ps5Tiles[gt]
             compare(erTile.image, "")
@@ -216,7 +218,7 @@ Item {
             verify(home.gameTiles.icons["Bad"] === undefined, "only pictures on this PC")
             compare(gtTile.initials, "GT")
             verify(erTile.editable && gtTile.editable && home.ps5Tiles[add].editable !== true)
-            compare(home.ps5Sub("game:Elden Ring"), "60 FPS 游戏 · 补帧到 120 FPS · AI 画面增强")
+            compare(home.ps5Sub("game:Elden Ring"), "开放世界 · 小地图在左下 · 60 FPS 游戏 · 补帧到 120 FPS · AI 画面增强", "a game names its preset")
             compare(home.ps5Sub("game:Gran Turismo 7"), "60 FPS 游戏 · 补帧到显示器刷新率")
             home.ps5Open("addgame")
             compare(gameAsks.count, 1)
@@ -225,7 +227,8 @@ Item {
             sources.optionsRequested("game:Elden Ring")
             compare(gameAsks.count, 2)
             compare(gameAsks.signalArguments[1][0], "Elden Ring")
-            verify(!home.selectActiveGame(), "no game in use: the row stays where it is")
+            verify(!home.selectActiveGame(), "no game in use")
+            compare(sources.selected, ids.indexOf("capture"), "the row starts on the capture card")
             // Choosing a game applies it.
             home.ps5Open("game:Gran Turismo 7")
             compare(JSON.parse(veyra.preferences.pushProfiles).game, "Gran Turismo 7")
@@ -234,10 +237,28 @@ Item {
             verify(home.selectActiveGame())
             compare(sources.selected, gt)
             compare(control(sources, "lucent-ps5-sources-title").text, "Gran Turismo 7")
+            // A game with a preset starts on the preset's HUD areas; areas changed while playing it are kept with it.
+            veyra.pushSetExclusionRegions([], 6)
+            home.ps5Open("game:Elden Ring")
+            compare(veyra.exclusionState.regions.length, 1, "the preset's minimap area")
+            verify(Math.abs(veyra.exclusionState.regions[0].left - 0.012) < 0.001)
+            const moved = [{ left: 0.02, top: 0.70, right: 0.25, bottom: 0.97, ellipse: true }, { left: 0.8, top: 0.02, right: 0.98, bottom: 0.1, ellipse: false }]
+            veyra.pushSetExclusionRegions(moved, 8)
+            tryVerify(function() { return home.gameTiles.hud["Elden Ring"] !== undefined }, 4000, "the moved areas are kept with the game")
+            compare(home.gameTiles.hud["Elden Ring"].regions.length, 2)
+            home.ps5Open("game:Gran Turismo 7")
+            compare(veyra.exclusionState.regions.length, 2, "a game without a preset leaves the areas as they are")
+            veyra.pushSetExclusionRegions([], 6)
+            home.ps5Open("game:Elden Ring")
+            compare(veyra.exclusionState.regions.length, 2, "the game comes back with the areas it was left with")
+            compare(veyra.exclusionState.feather, 8)
+            wait(1800)
+            verify(home.gameTiles.hud["Gran Turismo 7"] === undefined, "starting a game is not a change to keep")
             home.quickSetupItem.keepsProfiles = true
         }
 
         function test_the_game_editor_adds_renames_and_deletes_a_game() {
+            home.quickSetupItem.keepsProfiles = false
             gameEditor.gameName = ""
             host.dialog = "lucent-game"
             tryVerify(function() { return gameEditor.shown && gameEditor.visible })
@@ -295,6 +316,49 @@ Item {
             compare(host.dialog, "")
             compare(JSON.parse(veyra.preferences.pushProfiles).games.length, 0)
             compare(JSON.stringify(JSON.parse(veyra.preferences.lucentGameTiles).colours), "{}")
+            home.quickSetupItem.keepsProfiles = true
+        }
+
+        // Adding a game from its preset: the name comes from the preset, its settings and HUD areas start from it.
+        function test_a_game_added_from_its_preset_starts_on_it() {
+            home.quickSetupItem.keepsProfiles = false
+            veyra.pushSetExclusionRegions([], 6)
+            gameEditor.gameName = ""
+            host.dialog = "lucent-game"
+            tryVerify(function() { return gameEditor.shown && gameEditor.visible })
+            const select = control(gameEditor, "lucent-game-preset")
+            tryVerify(function() { return drawn(select) })
+            compare(select.value, "不用预设：用现在的设置", "no preset unless one is chosen")
+            verify(select.options.some(o => o.id === "gta6"), "the built-in presets are offered")
+            verify(select.options.some(o => o.id === "racing"))
+            const name = control(gameEditor, "lucent-game-name")
+            select.picked("gta6")
+            compare(name.text, "GTA VI", "a game's preset names the game")
+            select.picked("racing")
+            compare(name.text, "GTA VI", "a kind of game does not change the name")
+            select.picked("gta6")
+            gameEditor.save()
+            compare(host.dialog, "")
+            const p = JSON.parse(veyra.preferences.pushProfiles)
+            const g = p.games.find(x => x.name === "GTA VI")
+            compare(g.fps, 30, "the preset's game frame rate")
+            compare(g.target, "120", "its target for this screen (240 Hz: 120 FPS)")
+            compare(g.adaptive, true, "and its adaptive multiplier")
+            compare(JSON.parse(veyra.preferences.lucentGameTiles).presets["GTA VI"], "gta6")
+            compare(veyra.exclusionState.regions.length, 3, "and it starts at once with the preset's three HUD areas")
+            compare(home.ps5Tiles[0].id, "game:GTA VI", "its tile leads the row")
+            verify(home.ps5Sub("game:GTA VI").indexOf("GTA VI") >= 0, "and names its preset")
+            // Another preset for it: its areas start from that one.
+            gameEditor.gameName = "GTA VI"
+            host.dialog = "lucent-game"
+            tryVerify(function() { return gameEditor.shown })
+            compare(gameEditor.pendingPreset, "gta6")
+            control(gameEditor, "lucent-game-preset").picked("racing")
+            compare(name.text, "GTA VI", "a name is never replaced once the game has one")
+            gameEditor.save()
+            compare(JSON.parse(veyra.preferences.lucentGameTiles).presets["GTA VI"], "racing")
+            compare(veyra.exclusionState.regions.length, 1, "the racing preset's one area")
+            home.quickSetupItem.keepsProfiles = true
         }
 
         function test_the_gallery_says_how_to_fill_it() {

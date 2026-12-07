@@ -121,8 +121,9 @@ Window {
     Binding { target: Theme; property: "mode"; value: root.test.theme !== undefined ? root.test.theme : (veyra.preferences.pushTheme || "default") }
     // PushFPS redesign: the new design unless Legacy was chosen (the palette button's Appearance panel,
     // preference pushDesign; --pref pushDesign=legacy for screenshots).
-    // Lucent: no choice means Lucent's PS5 design; "new" is PushFPS's new design, "legacy" the interface up to 4.2.1.
-    Binding { target: Theme; property: "design"; value: veyra.preferences.pushDesign === "legacy" ? "legacy" : veyra.preferences.pushDesign === "new" ? "new" : "ps5" }
+    // Lucent has one design, its PS5 style: a pushDesign saved by an earlier version is not read. (Theme still draws
+    // PushFPS's two designs for the component tests that set Theme.design themselves.)
+    Binding { target: Theme; property: "design"; value: "ps5" }
     // The new design's shell: a title bar, the named navigation and a status strip stand around the
     // pages, which keep their ids, their contents and their own picture rectangles (videoRect adds
     // where the pages stand). Not in cinema, where the picture is the window, and not in full screen:
@@ -532,6 +533,7 @@ Window {
         id: dialogs
         anchors.fill: parent
         lucentQuick: homePage.quickSetupItem
+        lucentHome: homePage
         // PushFPS redesign: the Appearance panel's way to the full settings.
         onRequestAppearanceSettings: { dialogs.close(); settingsPage.section = "look"; root.goPage("set") }
         onboardingActive: root.onboardingActive

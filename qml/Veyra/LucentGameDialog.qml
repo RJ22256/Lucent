@@ -4,7 +4,9 @@
 // Lucent's game tile editor (dialog key "lucent-game"): add a game, or change one, with its own icon. A game is one
 // of PushFPS's game profiles (quick setup keeps its settings: game frame rate, frame generation, AI enhancement, HUD
 // protection, crop); its tile's icon and colour are Lucent's (LucentGames.js, preference lucentGameTiles).
-// Adding saves the settings in use now. Changing one keeps the settings it has unless asked to take the current ones.
+// A game is started from its game preset (the built-in ones or the user's own): adding one with a preset gives it
+// the preset's game frame rate, target and HUD areas and starts it; without one it keeps the settings in use now.
+// Changing one keeps its settings unless asked to take the current ones or given another preset.
 import QtQuick
 import QtQuick.Layouts
 import "LucentGames.js" as Games
@@ -18,11 +20,13 @@ DialogLayer {
     property string gameName: ""
     // HomePage's quick setup (PushQuickSetup.qml): games, saveGame, deleteGame, copyProfiles, writeProfiles.
     property var quick: null
+    // The home page: its game presets (gamePresets, presetLabel) and startGame.
+    property var home: null
     readonly property var lx: typeof lucent !== "undefined" ? lucent : null
     readonly property bool adding: gameName.length === 0
     title: adding ? qsTr("添加游戏") : qsTr("编辑游戏")
-    sub: adding ? qsTr("游戏图块会记住现在的设置：游戏帧率、补帧、AI 画面增强、HUD 保护和裁剪。之后在首页选中它，就会切换到这些设置")
-                : qsTr("名称、图标和颜色随时可改；它的设置在你选中它之后的更改中自动更新")
+    sub: adding ? qsTr("选一个游戏预设（或者用现在的设置），起个名字，配上图标。之后在首页按下它，就从这些设置开始")
+                : qsTr("名称、预设、图标和颜色随时可改；玩的时候做的更改会跟着这款游戏保存")
     dialogWidth: 560
     actions: adding ? [{ label: qsTr("取消") }, { label: qsTr("保存"), primary: true, icon: "check" }]
                     : [{ label: qsTr("删除"), icon: "trash" }, { label: qsTr("取消") }, { label: qsTr("保存"), primary: true, icon: "check" }]
@@ -32,6 +36,23 @@ DialogLayer {
     property int pendingColour: -1
     property bool takeSettings: false
     property string problem: ""
+    property string pendingPreset: ""
+    // The name the preset filled in, so choosing another preset may change it (a typed name is never replaced).
+    property string autoName: ""
+    readonly property var presets: home ? home.gamePresets : []
+    function presetText(key) {
+        const p = Games.findPreset(editor.presets, key)
+        return p && home ? home.presetLabel(p) : qsTr("不用预设：用现在的设置")
+    }
+    function pickPreset(key) {
+        editor.pendingPreset = key
+        const suggested = Games.suggestedName(Games.findPreset(editor.presets, key))
+        if (editor.adding && (editor.typedName.length === 0 || editor.typedName === editor.autoName) && suggested.length > 0) {
+            nameField.text = suggested
+            editor.autoName = suggested
+        }
+        editor.problem = ""
+    }
     readonly property var tiles: Games.parse(String(veyra.preferences.lucentGameTiles || ""))
     readonly property var games: quick ? quick.games : []
     readonly property string typedName: nameField.text.trim()
@@ -44,6 +65,8 @@ DialogLayer {
         pendingColour = adding || tiles.colours[gameName] === undefined ? -1 : tiles.colours[gameName]
         takeSettings = false
         problem = ""
+        pendingPreset = adding ? "" : (tiles.presets[gameName] || "")
+        autoName = ""
     }
     // A picture chosen and not saved is not kept.
     function dropUnsavedIcon() {
@@ -84,14 +107,32 @@ DialogLayer {
             }
             if (takeSettings && !quick.saveGame(name)) { problem = problemText("failed"); return }
         }
+        // A new preset (or a new game with one): the preset's frame rate, target and console go into its profile.
+        const presetChanged = pendingPreset !== (t.presets[name] || "")
+        if (pendingPreset.length > 0 && (adding || presetChanged) && !editor.presetIntoProfile(name, pendingPreset)) {
+            problem = problemText("failed"); return
+        }
         const oldIcon = t.icons[name] || ""
         if (oldIcon !== pendingIcon && oldIcon.length > 0 && lx) lx.removeGameIcon(oldIcon)
         t = Games.withIcon(t, name, pendingIcon)
         t = Games.withColour(t, name, pendingColour)
+        t = Games.withPreset(t, name, pendingPreset)
         t = Games.pruned(t, quick.games)
         veyra.setPreference("lucentGameTiles", Games.serialise(t))
-        veyra.logUi("game-tiles", (adding ? "added" : "changed") + " icon=" + (pendingIcon.length > 0) + " settings=" + (adding || takeSettings))
+        veyra.logUi("game-tiles", (adding ? "added" : "changed") + " icon=" + (pendingIcon.length > 0) + " preset=" + (pendingPreset || "none")
+                    + " settings=" + (adding || takeSettings))
         dialogHost.close()
+        // The game in use (a new one is) starts on its preset now, so what plays is what its tile says.
+        if (pendingPreset.length > 0 && (adding || presetChanged) && quick.activeGame === name && home) home.startGame(name, false)
+    }
+    function presetIntoProfile(name, key) {
+        const preset = Games.findPreset(editor.presets, key)
+        if (!preset) return true
+        const p = quick.copyProfiles()
+        const g = Array.isArray(p.games) ? p.games.find(x => x && x.name === name) : null
+        if (!g) return false
+        Object.assign(g, Games.profileFromPreset(preset, veyra.displayRefreshHz > 0 ? veyra.displayRefreshHz : 60))
+        return quick.writeProfiles(p)
     }
     function remove() {
         if (!quick || adding) return
@@ -172,6 +213,19 @@ DialogLayer {
     }
 
     DialogGroup {
+        VRow {
+            objectName: "lucent-game-preset-row"
+            label: qsTr("游戏预设")
+            hint: qsTr("按下图块时从这个预设开始：游戏帧率、补帧目标和 HUD 保护区域。玩的时候做的更改会跟着这款游戏保存")
+            hintBelow: true
+            VSelect {
+                objectName: "lucent-game-preset"
+                implicitWidth: 280
+                options: [{ id: "", label: qsTr("不用预设：用现在的设置") }].concat(editor.presets.map(p => ({ id: Games.presetKey(p), label: editor.home.presetLabel(p) })))
+                value: editor.presetText(editor.pendingPreset)
+                onPicked: id => editor.pickPreset(id)
+            }
+        }
         VRow {
             label: qsTr("名称")
             DialogTextField {

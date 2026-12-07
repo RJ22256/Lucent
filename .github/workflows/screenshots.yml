@@ -166,7 +166,6 @@ jobs:
             @{ name = 'L2-control-center'; args = @('--page', 'home', '--dialog', 'control-center') },
             @{ name = 'L3-settings-reshade'; args = @('--page', 'set', '--tab', 'look', '--scroll-to', 'lucent-reshade-group') },
             @{ name = 'L4-home-en'; args = @('--page', 'home', '--lang', 'en') },
-            @{ name = 'L5-pushfps-new-design'; args = @('--page', 'home', '--pref', 'pushDesign=new') },
             # Game tiles (made-up games; their icons are tools/lucent/demo-icons, drawn by make_demo_icons.py).
             @{ name = 'L6-game-tiles-en'; args = (@('--page', 'home', '--lang', 'en') + $lucentGames) },
             @{ name = 'L7-game-editor-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', '"lucent-game:Neon Drift"') + $lucentGames) },

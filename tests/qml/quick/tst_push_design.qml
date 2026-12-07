@@ -367,15 +367,9 @@ Item {
         function test_appearance_panel_switches_the_design_and_the_colours() {
             host.dialog = "appearance"
             verify(look.shown)
-            const design = control(look, "pushfps-appearance-design")
-            tryVerify(function() { return drawn(design) }, 3000)
-            compare(design.current, "new")
-            design.picked("legacy")
-            compare(veyra.preferences.pushDesign, "legacy")
-            design.picked("new")
-            compare(veyra.preferences.pushDesign, "new")
+            tryVerify(function() { return drawn(control(look, "pushfps-appearance-theme-row")) }, 3000)
+            verify(findChild(look, "pushfps-appearance-design") === null, "Lucent has one design: the panel offers no choice of design")
             Theme.design = "legacy"
-            compare(design.current, "legacy", "it shows the design on screen")
             tryVerify(function() { return drawn(control(look, "pushfps-appearance-sunset")) }, 3000, "the Sunset City logo is the legacy home page's")
             Theme.design = "new"
             // Seven themes in one row, none over another, all inside the dialog.

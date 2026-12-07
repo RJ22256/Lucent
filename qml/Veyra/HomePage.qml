@@ -8,6 +8,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
 import "LucentGames.js" as Games
+import "PushGamePresets.js" as Presets
 
 VPage {
     id: root
@@ -90,26 +91,88 @@ VPage {
     readonly property string gameNames: quickSetup.games.map(g => g.name).join("\n")
     readonly property string gameTilesText: String(veyra.preferences.lucentGameTiles || "")
     readonly property var gameTiles: Games.parse(root.gameTilesText)
+    // As a console's home: your games first, then the tile that adds one, then where the picture comes from.
     readonly property var ps5Tiles: {
-        const list = [{ id: "capture", glyph: "video", title: qsTr("采集卡") }]
-        if (root.ps5Resume) list.push({ id: "resume", glyph: "refresh", title: qsTr("继续上次") })
+        const list = []
         const tiles = Games.parse(root.gameTilesText)
         for (const name of root.gameNames.length > 0 ? root.gameNames.split("\n") : [])
             list.push({ id: "game:" + name, glyph: "gamepad", title: name, image: tiles.icons[name] || "",
                         initials: Games.initials(name), colours: Games.colours(tiles, name), editable: true })
         list.push({ id: "addgame", glyph: "plus", title: qsTr("添加游戏") })
+        list.push({ id: "capture", glyph: "video", title: qsTr("采集卡") })
+        if (root.ps5Resume) list.push({ id: "resume", glyph: "refresh", title: qsTr("继续上次") })
         for (const c of otherSources.shown)
             if (srcGrid.available(c.act)) list.push({ id: c.act, glyph: c.glyph, title: c.title })
         list.push({ id: "gallery", glyph: "image", title: qsTr("媒体库") })
         return list
     }
-    // The row's selection on the game in use, when there is one (once, when the page is made; nothing moves it after).
+    // Where the row starts (once, when the page is made; nothing moves it after): on the game being played, as a
+    // console's home does, else on the capture card. True when that was a game.
     function selectActiveGame() {
-        if (quickSetup.activeGame.length === 0) return false
-        const i = root.ps5Tiles.findIndex(t => t.id === "game:" + quickSetup.activeGame)
-        if (i < 0) return false
-        ps5Row.selected = i
-        return true
+        const game = quickSetup.activeGame.length > 0 ? root.ps5Tiles.findIndex(t => t.id === "game:" + quickSetup.activeGame) : -1
+        ps5Row.selected = game >= 0 ? game : Math.max(0, root.ps5Tiles.findIndex(t => t.id === "capture"))
+        return game >= 0
+    }
+
+    // --- game presets: a game starts from its preset (LucentGames.js) ----------------------------------------
+    // Every game preset there is: the built-in ones (PushGamePresets.js) and the user's own (preference
+    // pushGamePresets, written by the game presets dialog).
+    readonly property var gamePresets: {
+        let mine = []
+        try {
+            const list = JSON.parse(veyra.preferences.pushGamePresets || "[]")
+            mine = Array.isArray(list) ? list.map(Presets.sanitize).filter(p => p !== null).map(p => Object.assign({}, p, { mine: true })) : []
+        } catch (e) { mine = [] }
+        return Presets.builtIn.map(Presets.sanitize).filter(p => p !== null).concat(mine)
+    }
+    // A preset's name in the interface language (the game presets dialog names them the same way).
+    function presetLabel(p) {
+        if (!p) return ""
+        if (p.mine) return p.name + " · " + qsTr("我的")
+        if (p.console === "switch") return p.name + " · Switch"
+        if (p.console === "switch2") return p.name + " · Switch 2"
+        switch (p.id) {
+        case "open-world-bl": return qsTr("开放世界 · 小地图在左下")
+        case "open-world-tr": return qsTr("开放世界 · 小地图在右上")
+        case "action-corners": return qsTr("动作 · HUD 在下方两角")
+        case "racing": return qsTr("赛车 · 速度表在右下")
+        case "shooter": return qsTr("射击 · HUD 在四个角")
+        case "cinematic": return qsTr("电影感 · 不保护 HUD")
+        }
+        return p.name
+    }
+    function presetOf(name) { return Games.findPreset(root.gamePresets, root.gameTiles.presets[name] || "") }
+    // Starting a game: its settings (the preset's to begin with, then as they were last left), its HUD areas
+    // (the same), then its picture (the capture card it was last played on).
+    property string startedGame: ""
+    function startGame(name, resume) {
+        quickSetup.applyGame(name)
+        const areas = Games.startHud(Games.parse(root.gameTilesText), name, root.presetOf(name))
+        root.startedGame = ""
+        if (areas !== null && !veyra.pushSetExclusionRegions(areas.regions, areas.feather))
+            veyra.logUi("game-tiles", "HUD areas not applied")
+        root.startedGame = name
+        hudKeep.stop()
+        veyra.logUi("game-tiles", "start preset=" + (root.gameTiles.presets[name] || "none") + " areas=" + (areas ? areas.regions.length : "kept"))
+        if (resume !== false && veyra.hasSource !== true && root.ps5Resume && veyra.lastSource.kind === "capture") veyra.resumeLastSource()
+    }
+    // HUD areas changed while a game started from its tile is played are kept with it (a moment after the last
+    // change: drawing an area changes it many times).
+    readonly property string hudNow: JSON.stringify(veyra.exclusionState || ({}))
+    onHudNowChanged: if (root.startedGame.length > 0) hudKeep.restart()
+    Timer {
+        id: hudKeep
+        interval: 1500
+        onTriggered: root.keepGameHud()
+    }
+    function keepGameHud() {
+        const name = root.startedGame
+        if (name.length === 0 || quickSetup.activeGame !== name) { root.startedGame = ""; return false }
+        const ex = veyra.exclusionState || {}
+        const now = { feather: ex.feather, regions: ex.enabled ? (ex.regions || []) : [] }
+        const tiles = Games.parse(root.gameTilesText)
+        if (Games.sameHud(Games.startHud(tiles, name, root.presetOf(name)), now)) return false
+        return veyra.setPreference("lucentGameTiles", Games.serialise(Games.withHud(tiles, name, now)))
     }
     function gameSub(name) {
         const g = quickSetup.games.find(x => x.name === name)
@@ -117,6 +180,8 @@ VPage {
         const s = Games.summary(g)
         const parts = []
         if (quickSetup.activeGame === name) parts.push(qsTr("正在使用"))
+        const preset = root.presetOf(name)
+        if (preset) parts.push(root.presetLabel(preset))
         parts.push(qsTr("%1 FPS 游戏").arg(s.fps))
         if (s.target === "off") parts.push(qsTr("不补帧"))
         else if (s.target === "monitor") parts.push(qsTr("补帧到显示器刷新率"))
@@ -127,7 +192,7 @@ VPage {
     function ps5Sub(id) {
         if (id.startsWith("game:")) return root.gameSub(id.slice(5))
         switch (id) {
-        case "addgame": return qsTr("把现在的设置存成一款游戏，用你自己的图标")
+        case "addgame": return qsTr("选一个游戏预设，起个名字，配上你自己的图标")
         case "resume": return String(veyra.lastSource.summary || "")
         case "gallery": return qsTr("截图与录像，最新的在前")
         default: return srcGrid.cardSub(id)
@@ -136,12 +201,7 @@ VPage {
     function ps5Live(id) { return id === "capture" && veyra.hasSource === true && veyra.hasCaptureSession === true }
     function ps5Open(id) {
         veyra.logUi("ui-source", "ps5 tile act=" + id)
-        if (id.startsWith("game:")) {
-            // A game: its settings, then its picture (the capture card it was last played on).
-            quickSetup.applyGame(id.slice(5))
-            if (veyra.hasSource !== true && root.ps5Resume && veyra.lastSource.kind === "capture") veyra.resumeLastSource()
-            return
-        }
+        if (id.startsWith("game:")) { root.startGame(id.slice(5)); return }
         switch (id) {
         case "addgame": root.requestGameDialog(""); break
         case "capture": captureCard.open(); break

@@ -1478,7 +1478,7 @@
   },
   {
    "id": "F55",
-   "what": "Legacy is the interface as it was: the design is a choice (preference pushDesign, Theme.design), a component used without the main window is drawn as it always was, and in Legacy every colour, radius and page is what 4.2.1 had",
+   "what": "Legacy is the interface as it was: a component used without the main window is drawn as it always was, and in Legacy every colour, radius and page is what 4.2.1 had. (Lucent: the app itself draws only its PS5 design; the appearance panel offers no choice of design)",
    "guards": [
     {
      "file": "tests/qml/quick/tst_push_design.qml",
@@ -1493,7 +1493,7 @@
     {
      "file": "tests/qml/quick/tst_push_design.qml",
      "ci": "tst_push_design",
-     "contains": "compare(veyra.preferences.pushDesign, \"legacy\")"
+     "contains": "verify(findChild(look, \"pushfps-appearance-design\") === null, \"Lucent has one design: the panel offers no choice of design\")"
     },
     {
      "file": "tests/qml/quick/tst_push_pro_panel.qml",

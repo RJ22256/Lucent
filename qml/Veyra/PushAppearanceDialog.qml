@@ -33,18 +33,7 @@ DialogLayer {
     readonly property string themeShown: Theme.surfaces[Theme.mode] ? Theme.mode : "default"
     readonly property string accentShown: Theme.accents[Theme.accentName] ? Theme.accentName : "blue"
 
-    DialogGroup {
-        VRow {
-            objectName: "pushfps-appearance-design-row"
-            label: qsTr("设计")
-            VSeg {
-                objectName: "pushfps-appearance-design"
-                options: [{ id: "ps5", label: qsTr("PS5 风格") }, { id: "new", label: qsTr("新版") }, { id: "legacy", label: qsTr("旧版") }]
-                current: Theme.ps5 ? "ps5" : Theme.modern ? "new" : "legacy"
-                onPicked: id => veyra.setPreference("pushDesign", id)
-            }
-        }
-    }
+    // (Lucent has one design, the PS5 style: no choice of design here or in Settings.)
     DialogGroup {
         VRow {
             objectName: "pushfps-appearance-theme-row"

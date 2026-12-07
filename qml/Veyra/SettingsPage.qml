@@ -202,20 +202,7 @@ VPage {
                     }
                     VH3 { text: qsTr("颜色"); Layout.topMargin: 6 }
                     VGroup {
-                        // PushFPS redesign: the design itself. The palette button's panel has the same switch
-                        // (PushAppearanceDialog.qml); both write preference pushDesign.
-                        VRow {
-                            objectName: "set-design-row"
-                            label: qsTr("设计")
-                            hint: qsTr("PS5 风格是 Lucent 的设计：顶部是页面和控制中心，首页是一排片源图块；新版把导航放在左侧；旧版是 4.2 及更早版本的界面。三种设计的功能完全相同")
-                            hintBelow: true
-                            VSeg {
-                                objectName: "set-design"
-                                options: [{ id: "ps5", label: qsTr("PS5 风格") }, { id: "new", label: qsTr("新版") }, { id: "legacy", label: qsTr("旧版") }]
-                                current: Theme.ps5 ? "ps5" : Theme.modern ? "new" : "legacy"
-                                onPicked: id => veyra.setPreference("pushDesign", id)
-                            }
-                        }
+                        // (Lucent has one design, the PS5 style: no choice of design.)
                         // Lucent: the PS5 design's moving ribbons of light (LucentWaves.qml).
                         VRow {
                             objectName: "lucent-dynamic-backdrop-row"
