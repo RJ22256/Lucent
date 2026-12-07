@@ -2,11 +2,12 @@
 ; Lucent-Setup.exe: the Windows setup wizard around the release zip's own installer (Install-Lucent.ps1).
 ;
 ; Built by packaging/setup/build-setup.ps1 with Inno Setup 6.7.1 (build-windows.yml and setup-check.yml).
-; Nothing of NVIDIA's, AMD's or Veyra's runtime is inside this file. Setup downloads Veyra's official runtime
-; package (about 750 MB, NVIDIA or AMD) from Veyra's own GitHub release, as Install-Lucent.ps1 does. Its SHA-256 is
-; pinned here when the release is built, and Setup checks it. Setup puts it where Install-Lucent.ps1 looks for a
-; download from earlier, then runs that script to install Lucent. The script is the same one the zip and in-app
-; updates use. Per user, no administrator rights, like the script.
+; Lucent's NVIDIA runtime package (packaging/runtime: Qt, FFmpeg and NVIDIA's own runtimes, made by the release build
+; from Veyra's official package, without the experimental extras) is inside this file, so installing on an NVIDIA
+; card downloads nothing. For AMD or Intel graphics Setup downloads Lucent's AMD package from Lucent's own release.
+; Only if the experimental extras are ticked (NVIDIA NR on RTX 20 / 30 / 40) does Install-Lucent.ps1 fetch those files,
+; and only those, from Veyra's release. Setup then runs Install-Lucent.ps1, the same installer the zip and in-app
+; updates use, with the package it carries. Per user, no administrator rights, like the script.
 ;
 ; Command line (also for silent installs): /GPU=NVIDIA|AMD  /NVIDIANR=1|0 (the experimental extras, see below).
 
@@ -16,17 +17,23 @@
 #ifndef Payload
   #error Payload must name the unpacked release folder (the one with Install-Lucent.ps1 and Lucent-files)
 #endif
-#ifndef UpstreamRepo
-  #define UpstreamRepo "Likely7/Veyra-NRVideo"
+#ifndef RuntimeNvidia
+  #error RuntimeNvidia must name Lucent-Runtime-NVIDIA-<version>.zip, which Setup carries
 #endif
-#ifndef UpstreamTag
-  #error UpstreamTag must name Veyra's runtime release (for example v2.2.1)
+#ifndef RuntimeRepo
+  #define RuntimeRepo "RJ22256/Lucent"
+#endif
+#ifndef RuntimeTag
+  #error RuntimeTag must name the Lucent release that carries the runtime packages (for example v1.1.0)
 #endif
 #ifndef ShaNvidia
-  #error ShaNvidia must be the pinned SHA-256 of the NVIDIA runtime package
+  #error ShaNvidia must be the pinned SHA-256 of Lucent's NVIDIA runtime package
 #endif
 #ifndef ShaAmd
-  #error ShaAmd must be the pinned SHA-256 of the AMD runtime package
+  #error ShaAmd must be the pinned SHA-256 of Lucent's AMD runtime package (or none)
+#endif
+#ifndef ExtrasMb
+  #define ExtrasMb "?"
 #endif
 #ifndef SourceRepo
   #define SourceRepo "RJ22256/Lucent"
@@ -48,7 +55,6 @@
   #define DirName "Lucent"
   #define AppIdValue "{{2F6C1D84-93B7-4E0A-A5C2-8D17E4B9F360}"
 #endif
-#define RuntimeVersion Copy(UpstreamTag, 2, Len(UpstreamTag) - 1)
 ; ReShade is in the package when build-windows.yml built it (packaging/make-release.ps1 -ReShadeDir).
 #if FileExists(Payload + "\Lucent-files\reshade\ReShade64.dll")
   #define WithReShade 1
@@ -99,7 +105,7 @@ SetupLogging=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-WelcomeLabel2=This installs [name/ver]: a capture card viewer with NVIDIA frame generation and NVIDIA NR, set up for an RTX 4070 SUPER, an i7-12700KF and a 144 Hz monitor.%n%nSetup downloads Veyra's official runtime package (about 750 MB) from Veyra's GitHub release and checks it before installing. No administrator rights are needed.
+WelcomeLabel2=This installs [name/ver]: a capture card viewer with NVIDIA frame generation and NVIDIA NR, set up for an RTX 4070 SUPER, an i7-12700KF and a 144 Hz monitor.%n%nEverything Lucent needs on an NVIDIA graphics card is inside this setup: nothing is downloaded unless you choose the experimental extras. No administrator rights are needed.
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -110,6 +116,8 @@ Name: "reshade"; Description: "Switch &ReShade on: effects for the game picture 
 [Files]
 ; The release zip's contents. Install-Lucent.ps1 copies Lucent-files into the folder; this copy is deleted after.
 Source: "{#Payload}\*"; DestDir: "{tmp}\payload"; Flags: ignoreversion recursesubdirs createallsubdirs deleteafterinstall
+; Lucent's NVIDIA runtime package (already compressed: stored as it is). Install-Lucent.ps1 unpacks it into the folder.
+Source: "{#RuntimeNvidia}"; DestDir: "{tmp}"; Flags: ignoreversion nocompression deleteafterinstall; Check: IsNvidia
 
 [Icons]
 Name: "{userprograms}\{#AppTitle}"; Filename: "{app}\Lucent.exe"; WorkingDir: "{app}"; Comment: "Capture card viewer with NVIDIA frame generation and NVIDIA NR"
@@ -120,9 +128,9 @@ Filename: "{app}\Lucent.exe"; Description: "Start {#AppTitle}"; WorkingDir: "{ap
 
 [Code]
 const
-  RuntimeAssetPrefix = 'Veyra-{#RuntimeVersion}-';
-  RuntimeAssetSuffix = '-win64-portable.zip';
-  RuntimeBaseUrl = 'https://github.com/{#UpstreamRepo}/releases/download/{#UpstreamTag}/';
+  RuntimeAssetPrefix = 'Lucent-Runtime-';
+  RuntimeAssetSuffix = '-{#AppVersion}.zip';
+  RuntimeBaseUrl = 'https://github.com/{#RuntimeRepo}/releases/download/{#RuntimeTag}/';
   ShaNvidia = '{#ShaNvidia}';
   ShaAmd = '{#ShaAmd}';
   FailedExitCode = 10;
@@ -172,6 +180,11 @@ begin
   if GpuPage.SelectedValueIndex = 1 then Result := 'AMD' else Result := 'NVIDIA';
 end;
 
+function IsNvidia(): Boolean;
+begin
+  Result := GpuName() = 'NVIDIA';
+end;
+
 function WantExtras(): Boolean;
 begin
   Result := (GpuName() = 'NVIDIA') and ExtrasPage.Values[0];
@@ -200,6 +213,12 @@ end;
 function RuntimeIsCached(): Boolean;
 begin
   Result := FileExists(CachedRuntime()) and (Lowercase(GetSHA256OfFile(CachedRuntime())) = RuntimeSha());
+end;
+
+{ The package Install-Lucent.ps1 is given: the one inside Setup (NVIDIA), else the AMD download. }
+function RuntimeFile(): String;
+begin
+  if IsNvidia() then Result := ExpandConstant('{tmp}\') + RuntimeAsset() else Result := CachedRuntime();
 end;
 
 function SetupLogFile(): String;
@@ -278,9 +297,10 @@ var
 begin
   GpuPage := CreateInputOptionPage(wpSelectDir,
     'Graphics card',
-    'Which runtime package should Setup download?',
-    'Lucent runs on Veyra''s official runtime package: Qt, FFmpeg and the graphics vendor''s runtimes. ' +
-    'Setup downloads the package for your graphics card from Veyra''s GitHub release (about 750 MB) and checks its SHA-256.',
+    'Which graphics card is Lucent for?',
+    'Lucent runs on its runtime package: Qt, FFmpeg and the graphics vendor''s runtimes. The NVIDIA package is inside ' +
+    'this setup. For AMD or Intel graphics Setup downloads Lucent''s AMD package (about 750 MB) from Lucent''s GitHub ' +
+    'release and checks its SHA-256.',
     True, False);
   GpuPage.Add('NVIDIA GeForce RTX: NVIDIA VFG and DLSS frame generation, NVIDIA NR, RTX Video');
   GpuPage.Add('AMD Radeon or Intel Arc: FSR and XeSS frame generation');
@@ -289,9 +309,10 @@ begin
     'NVIDIA NR on RTX 40 cards',
     'An experimental extra, installed only if you choose it.',
     'NVIDIA NR (AI enhancement) on GeForce RTX 40 cards such as the RTX 4070 SUPER needs a community build of ' +
-    'NVIDIA''s NR runtime from Veyra''s package: NVIDIA''s own NR runtime runs on RTX 50 cards only. That build is ' +
-    'not an NVIDIA-signed original, so it is outside the terms NVIDIA licenses its runtimes under, and Setup leaves ' +
-    'it out unless you tick the box. Frame generation (NVIDIA VFG) and everything else works without it.' + #13#10#13#10 +
+    'NVIDIA''s NR runtime: NVIDIA''s own NR runtime runs on RTX 50 cards only. That build is not an NVIDIA-signed ' +
+    'original, so it is outside the terms NVIDIA licenses its runtimes under. Lucent does not carry it: ticked, ' +
+    'Setup downloads just those files (about {#ExtrasMb} MB) from Veyra''s GitHub release and checks each one. ' +
+    'Frame generation (NVIDIA VFG) and everything else works without them.' + #13#10#13#10 +
     'You can change this later by running Setup again.',
     False, False);
   ExtrasPage.Add('Install the experimental extras (NVIDIA NR on RTX 20, 30 and 40 cards)');
@@ -308,7 +329,7 @@ begin
   if Param = '1' then ExtrasPage.Values[0] := True else if Param = '0' then ExtrasPage.Values[0] := False;
 
   DownloadPage := CreateDownloadPage('Downloading the runtime package',
-    'Setup is downloading Veyra''s official runtime package and checking its SHA-256.', @OnDownloadProgress);
+    'Setup is downloading Lucent''s AMD runtime package and checking its SHA-256.', @OnDownloadProgress);
 end;
 
 procedure RegisterPreviousData(PreviousDataKey: Integer);
@@ -328,11 +349,15 @@ var
 begin
   S := MemoDirInfo + NewLine + NewLine;
   S := S + 'Runtime package:' + NewLine + Space + RuntimeAsset();
-  if RuntimeIsCached() then S := S + ' (downloaded earlier)' else S := S + ' (about 750 MB to download)';
-  S := S + NewLine + Space + 'from https://github.com/{#UpstreamRepo}/releases/tag/{#UpstreamTag}' + NewLine + NewLine;
-  if GpuName() = 'NVIDIA' then begin
+  if IsNvidia() then S := S + ' (inside this setup)'
+  else begin
+    if RuntimeIsCached() then S := S + ' (downloaded earlier)' else S := S + ' (about 750 MB to download)';
+    S := S + NewLine + Space + 'from https://github.com/{#RuntimeRepo}/releases/tag/{#RuntimeTag}';
+  end;
+  S := S + NewLine + NewLine;
+  if IsNvidia() then begin
     S := S + 'Experimental extras (NVIDIA NR on RTX 40):' + NewLine + Space;
-    if WantExtras() then S := S + 'install' else S := S + 'leave out';
+    if WantExtras() then S := S + 'install (about {#ExtrasMb} MB from Veyra''s GitHub release)' else S := S + 'leave out';
     S := S + NewLine + NewLine;
   end;
   if MemoTasksInfo <> '' then S := S + MemoTasksInfo;
@@ -369,6 +394,12 @@ begin
     end;
     if LucentRunningIn(WizardDirValue()) then begin
       SuppressibleMsgBox('Lucent is running from this folder. Close it, then click Install again.', mbError, MB_OK, IDOK);
+      Result := False;
+      Exit;
+    end;
+    if IsNvidia() then Exit;   { (inside Setup) }
+    if RuntimeSha() = 'none' then begin
+      SuppressibleMsgBox('This build of Lucent has no runtime package for AMD or Intel graphics.', mbError, MB_OK, IDOK);
       Result := False;
       Exit;
     end;
@@ -431,9 +462,12 @@ begin
     goes to %TEMP%\Lucent-setup.log. }
   Params := '/S /C ""' + PowerShell + '" -NoProfile -ExecutionPolicy Bypass -File "' + Script + '"' +
     ' -Gpu ' + GpuName() + ' -InstallDir "' + ExpandConstant('{app}') + '" -NoShortcuts -NoLaunch' +
-    ' -ExperimentalExtras ' + Extras + ' -Native No < NUL > "' + SetupLogFile() + '" 2>&1"';
+    ' -ExperimentalExtras ' + Extras + ' -Native No -RuntimeZip "' + RuntimeFile() + '" < NUL > "' + SetupLogFile() + '" 2>&1"';
   Log('Running: ' + Params);
-  WizardForm.StatusLabel.Caption := 'Installing Lucent on Veyra''s runtime package (unpacking about 750 MB)...';
+  if WantExtras() then
+    WizardForm.StatusLabel.Caption := 'Installing Lucent (unpacking its runtime package and downloading the experimental extras)...'
+  else
+    WizardForm.StatusLabel.Caption := 'Installing Lucent (unpacking its runtime package)...';
   WizardForm.FilenameLabel.Caption := '';
   WizardForm.ProgressGauge.Style := npbstMarquee;
   try

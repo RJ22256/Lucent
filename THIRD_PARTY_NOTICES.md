@@ -1,5 +1,18 @@
 # Third-party dependencies
 
+## Lucent: the runtime package Lucent's release carries (2026-12-07)
+
+From Lucent 1.1 the runtime that Veyra's and PushFPS's installers downloaded from Veyra's release is carried by
+Lucent's own release (`Lucent-Runtime-NVIDIA-<version>.zip`, `Lucent-Runtime-AMD-<version>.zip`, and inside
+`Lucent-Setup-<version>.exe`). The release build makes it from Veyra's official runtime package at the tag pinned as
+`UPSTREAM_TAG` in `.github/workflows/build-windows.yml`, checked against that release's `SHA256SUMS.txt`
+(`packaging/runtime/`). Its files are Veyra's unchanged: Qt, FFmpeg and its libraries, and the graphics vendors'
+redistributable runtimes, with every licence text and notice the package ships (its `licenses` folder and these
+notices). The corresponding-source archives Veyra's release publishes for the package are attached unchanged to
+each Lucent release whose runtime they are. Left out: Veyra's own launcher and updater, and the experimental extras
+(community builds of NVIDIA's runtime outside NVIDIA's licence), which Lucent does not redistribute; the installer
+downloads those from Veyra's release only when the user chooses them.
+
 ## Live subtitle translation (2026-11-20)
 
 Veyra's native subtitle translation adapts the Live Captions integration and

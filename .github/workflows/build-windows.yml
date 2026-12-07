@@ -646,6 +646,23 @@ jobs:
           $brand = Get-Content include/veyra/Brand.h -Raw
           if ($brand -notmatch ('kNativeVersion = "' + [regex]::Escape($env:NATIVE_TAG.TrimStart('v')) + '"')) { throw "NATIVE_TAG $env:NATIVE_TAG and brand::kNativeVersion differ" }
 
+      # Lucent's own runtime packages (packaging/runtime): Veyra's official package at the pinned release, checked
+      # against its SHA256SUMS.txt, made into Lucent-Runtime-<GPU>-<version>.zip without Veyra's launcher and without
+      # the experimental extras (whose places in Veyra's package go into Lucent-runtime-extras.json, for the installer
+      # to fetch them by byte range if a user asks). Lucent's release and Lucent-Setup.exe carry them: installing
+      # downloads nothing from Veyra. A release makes both; a test build only NVIDIA's (in its Setup).
+      - name: Lucent runtime packages
+        id: runtime
+        if: ${{ !cancelled() && steps.buildexe.outcome == 'success' }}
+        run: |
+          $release = $env:PUSHFPS_VERSION -match '^\d+\.\d+\.\d+$'
+          $gpus = if ($release) { @('NVIDIA', 'AMD') } else { @('NVIDIA') }
+          ./packaging/runtime/make-runtime.ps1 -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG `
+            -UpstreamSums upstream-sha256.txt -Version $env:PUSHFPS_VERSION -Gpus $gpus -OutDir dist -Work D:\runtime-work `
+            -WithSources:$release
+          Get-Content dist\Lucent-runtime-extras.json | Select-Object -First 30
+          Remove-Item D:\runtime-work -Recurse -Force -ErrorAction SilentlyContinue
+
       # Lucent: ReShade, from its source at the pinned tag (RESHADE_TAG / RESHADE_COMMIT above). Built once and
       # cached by commit; the release's reshade folder gets ReShade64.dll and ReShade's licence beside Lucent's shader
       # pack (reshade/ in this repository). ReShade's projects name VS 2017's toolset: VS 2022's is used.
@@ -683,7 +700,7 @@ jobs:
 
       - name: Package the Lucent release zip
         id: package
-        if: ${{ !cancelled() && steps.buildexe.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         run: |
           # The licences of the SDK code built into PushFPS.exe travel with it (licenses\sdk in the zip).
           $sdk = 'licenses\sdk'
@@ -696,28 +713,30 @@ jobs:
           Get-ChildItem $sdk | Format-Table Name, Length
           if (-not (Test-Path "$sdk\NVIDIA_RTX_SDKs_LICENSE_DLSS_310.7.0.txt")) { throw 'DLSS SDK licence missing' }
           ./packaging/make-release.ps1 -BuildDir $env:BUILD -Version $env:PUSHFPS_VERSION `
-            -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG -UpstreamSums upstream-sha256.txt -OutDir dist `
+            -RuntimeRepo $env:GITHUB_REPOSITORY -RuntimeTag "v$env:PUSHFPS_VERSION" -RuntimeSums dist\runtime-sha256.txt `
+            -RuntimeExtras dist\Lucent-runtime-extras.json -OutDir dist `
             -NativeRepo $env:NATIVE_REPO -NativeTag $env:NATIVE_TAG -NativeSums native-sha256.txt `
             -PushFlowDir "$env:DEPS\pushflow\runtime\pushflow" -ReShadeDir "$env:DEPS\reshade-out"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem dist | Format-Table Name, Length
 
-      # Lucent-Setup.exe: the setup wizard around the folder the zip was made from (packaging/setup). It downloads
-      # Veyra's runtime package itself, checks the pinned SHA-256 and runs the same Install-Lucent.ps1.
+      # Lucent-Setup.exe: the setup wizard around the folder the zip was made from (packaging/setup), with Lucent's
+      # NVIDIA runtime package inside. It runs the same Install-Lucent.ps1.
       - name: Build Lucent-Setup.exe (Inno Setup 6.7.1)
         id: setup
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: |
           ./packaging/setup/build-setup.ps1 -Stage "dist\Lucent-$env:PUSHFPS_VERSION-win64" -Version $env:PUSHFPS_VERSION `
-            -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG -OutDir dist
+            -RuntimeZip "dist\Lucent-Runtime-NVIDIA-$env:PUSHFPS_VERSION.zip" -OutDir dist
 
-      - name: Install test (download Veyra runtime, add Lucent, start it)
+      - name: Install test (Lucent's runtime package, add Lucent, start it)
         if: ${{ !cancelled() && steps.buildexe.outcome == 'success' }}
         timeout-minutes: 30
         run: |
-          $zip = (Get-ChildItem dist/Lucent-*.zip)[0].FullName
+          $zip = (Resolve-Path "dist/Lucent-$env:PUSHFPS_VERSION-win64.zip").Path
+          $rtNvidia = (Resolve-Path "dist/Lucent-Runtime-NVIDIA-$env:PUSHFPS_VERSION.zip").Path
           Expand-Archive $zip -DestinationPath D:\pf-zip
-          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf-install -NoShortcuts -NoLaunch -ExperimentalExtras No
+          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf-install -NoShortcuts -NoLaunch -ExperimentalExtras No -RuntimeZip $rtNvidia
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path D:\pf-install\Lucent.exe)) { throw "Lucent.exe missing after install" }
           # The runtime package's own launcher and updater update Veyra, not PushFPS: never left in the folder.
@@ -747,10 +766,13 @@ jobs:
           if ($j.schema -ne 1 -or -not $j.x64) { throw "PushFPS Native's check: $($j | ConvertTo-Json -Compress)" }
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\pf-install\Install-Lucent.ps1 -RemoveNative -InstallDir D:\pf-install
           if ($LASTEXITCODE -ne 0 -or (Test-Path D:\pf-install\native)) { throw '-RemoveNative did not take PushFPS Native out' }
-          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf-install -NoShortcuts -NoLaunch -ExperimentalExtras No -Native Yes
+          & D:\pf-zip\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf-install -NoShortcuts -NoLaunch -ExperimentalExtras No -Native Yes -RuntimeZip $rtNvidia
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path "D:\pf-install\native\PushFPS Native.exe")) { throw '-Native Yes did not install PushFPS Native' }
-          # AMD package: installs, and carries no NVIDIA AI-enhancement runtime (licensed for NVIDIA graphics only).
-          & D:\pf-zip\Install-Lucent.ps1 -Gpu AMD -InstallDir D:\pf-install-amd -NoShortcuts -NoLaunch -ExperimentalExtras No
+          # AMD package (a release makes it): installs, and carries no NVIDIA AI-enhancement runtime (licensed for NVIDIA
+          # graphics only).
+          $rtAmd = "dist/Lucent-Runtime-AMD-$env:PUSHFPS_VERSION.zip"
+          if (Test-Path $rtAmd) {
+          & D:\pf-zip\Install-Lucent.ps1 -Gpu AMD -InstallDir D:\pf-install-amd -NoShortcuts -NoLaunch -ExperimentalExtras No -RuntimeZip (Resolve-Path $rtAmd).Path
           if ($LASTEXITCODE -ne 0) { throw "AMD install exit $LASTEXITCODE" }
           if (-not (Test-Path D:\pf-install-amd\Lucent.exe)) { throw 'Lucent.exe missing after the AMD install' }
           foreach ($d in 'runtime\amd-nr-rdna3', 'runtime\amd-nr') { if (Test-Path "D:\pf-install-amd\$d") { throw "AMD install still has $d" } }
@@ -758,6 +780,7 @@ jobs:
             Where-Object { $sig = Get-AuthenticodeSignature $_.FullName; -not ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'NVIDIA') }
           if ($nv) { throw 'AMD install has modified NVIDIA files' }
           Get-Content D:\pf-install-amd\Lucent-VERSION.txt | Out-Host
+          } else { Write-Host 'A test build has no AMD runtime package: the AMD install is tested by the release build' }
           # Nothing is lost: with -ExperimentalExtras Yes the AMD extras are installed (cached download, no new fetch).
           & D:\pf-zip\Install-Lucent.ps1 -Gpu AMD -InstallDir D:\pf-install-amd -NoShortcuts -NoLaunch -ExperimentalExtras Yes
           if ($LASTEXITCODE -ne 0) { throw "AMD install with extras exit $LASTEXITCODE" }
@@ -871,7 +894,8 @@ jobs:
         timeout-minutes: 30
         run: |
           $withReShade = Test-Path "dist\Lucent-$env:PUSHFPS_VERSION-win64\Lucent-files\reshade\ReShade64.dll"
-          ./packaging/setup/test-setup.ps1 -Setup "dist\Lucent-Setup-$env:PUSHFPS_VERSION.exe" -Version $env:PUSHFPS_VERSION -Dir D:\setup-install -ReShade:$withReShade
+          ./packaging/setup/test-setup.ps1 -Setup "dist\Lucent-Setup-$env:PUSHFPS_VERSION.exe" -Version $env:PUSHFPS_VERSION -Dir D:\setup-install -ReShade:$withReShade `
+            -ExtrasManifest "dist\Lucent-runtime-extras.json"
 
       # Corresponding source of the streaming libraries compiled into PushFPS.exe: Chiaki-ng with
       # Veyra's patches applied (AGPL-3.0 with the OpenSSL exception), moonlight-common-c with ENet

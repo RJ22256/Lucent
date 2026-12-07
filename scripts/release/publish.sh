@@ -50,19 +50,23 @@ version=$(basename "$zip" | sed -E 's/^Lucent-(.*)-win64\.zip$/\1/')
   if [ -f .github/workflows/build-windows.yml ]; then
     sed -n '/^env:/,/^jobs:/p' .github/workflows/build-windows.yml | grep -E '^  [A-Z0-9_]+:' | sed -E 's/^  /  /; s/ +#.*$//'
   fi
-  echo "  Qt: 6.8.3 (from Veyra's runtime package, imports checked by the build)"
-  echo "  Veyra runtime package: downloaded by the installer from Veyra's own release, SHA-256 pinned"
+  echo "  Qt: 6.8.3 (in Lucent's runtime package, imports checked by the build)"
+  echo "  Lucent-Runtime-NVIDIA/AMD: made by this build from the runtime package of UPSTREAM_REPO at UPSTREAM_TAG"
+  echo "    (checked against its SHA256SUMS.txt), without its launcher and without the experimental extras; the"
+  echo "    installer fetches those from that release only if asked, each file checked against its pinned SHA-256"
 } > "dist/Lucent-$version-components.txt"
 cat > notes.md <<NOTES
 ## Install
 
 Download **$(basename "$setup")** below and run it.
 
-Setup asks which graphics card you have (it picks the one it finds) and whether to add the experimental
-extras that NVIDIA NR needs on RTX 40 cards (left out unless you tick the box: they are a community build of
-NVIDIA's NR runtime, outside NVIDIA's licence). It then downloads Veyra's official runtime package (about
-750 MB) from Veyra's GitHub release, checks its SHA-256 and installs Lucent with a Start menu shortcut (and a
-desktop one if you want it). No administrator rights needed. Remove it from Windows Settings > Apps.
+Everything Lucent needs on an NVIDIA graphics card is inside Setup: it downloads nothing. It asks which
+graphics card you have (it picks the one it finds) and whether to add the experimental extras that NVIDIA NR
+needs on RTX 40 cards. Those are left out unless you tick the box: they are a community build of NVIDIA's NR
+runtime, outside NVIDIA's licence, so Lucent does not carry them, and ticking the box downloads just those
+files from where they are published and checks each one. Setup installs Lucent with a Start menu shortcut (and
+a desktop one if you want it). No administrator rights needed. Remove it from Windows Settings > Apps.
+For AMD or Intel graphics, Setup downloads Lucent's AMD runtime package from this page.
 
 Windows may say it protected your PC: Lucent is not code signed. Choose **More info** and **Run anyway** if
 you downloaded Setup from this page.
@@ -70,7 +74,8 @@ you downloaded Setup from this page.
 SHA-256: \`$setupsum\`
 
 **Or the zip:** download **$(basename "$zip")**, extract it and double-click **Install-Lucent.cmd**. It
-installs the same thing in a console window. SHA-256: \`$sum\`
+installs the same thing in a console window, downloading the runtime package for your graphics card
+(**Lucent-Runtime-NVIDIA/AMD**, below) from this page. SHA-256: \`$sum\`
 
 $STATUS_LINE
 

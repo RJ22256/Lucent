@@ -101,6 +101,14 @@ private slots:
         QCOMPARE(rec->gpu, QStringLiteral("AMD"));
         QVERIFY(!rec->extras);
         QVERIFY(!parseInstalledVersionFile("hello").has_value());
+        // Lucent 1.1 and later name their own runtime package.
+        rec = parseInstalledVersionFile("Lucent 1.1.0\r\nRuntime: Lucent-Runtime-NVIDIA-1.1.0.zip from https://github.com/RJ22256/Lucent/releases/tag/v1.1.0\r\n");
+        QVERIFY(rec.has_value());
+        QCOMPARE(rec->gpu, QStringLiteral("NVIDIA"));
+        QCOMPARE(rec->version, QVersionNumber(1, 1, 0));
+        rec = parseInstalledVersionFile("Lucent 1.1.0\nRuntime: Lucent-Runtime-AMD-1.1.0.zip from x\nNot installed: runtime\\amd-nr (...)\n");
+        QCOMPARE(rec->gpu, QStringLiteral("AMD"));
+        QVERIFY(!rec->extras);
         QCOMPARE(parseInstalledVersionFile("Lucent 3.1.4\nRuntime: Veyra-2.1.9-NVIDIA-win64-portable.zip from x\n")->version, QVersionNumber(3, 1, 4));
     }
     // 3.1.3 and 3.1.4 report "2.1.9" (Veyra's version) as their own: the installer's record decides, so an

@@ -40,6 +40,15 @@ NVIDIA, AMD and Intel SDKs applies to Lucent's own code in the same way.
   `reshade/`, the build step in `.github/workflows/build-windows.yml`; the gallery listing and the interface's `lucent`
   object: `include/veyra/LucentMedia.h`, `include/veyra/ui/LucentBridge.h`, `src/lucent/LucentBridge.cpp`; `main.cpp`.
 - Lucent-Setup.exe: `packaging/setup/`.
+- Lucent's runtime packages (from 1.1, 2026-12-07; `packaging/runtime/`): Lucent's release and Lucent-Setup.exe carry
+  the files of Veyra's official runtime package (Qt, FFmpeg and the graphics vendors' redistributable runtimes, each
+  with the licence texts the package ships in its `licenses` folder), repackaged by the release build without Veyra's
+  launcher and updater and without the experimental extras. The corresponding-source archives Veyra's release
+  publishes for that package are attached to Lucent's release unchanged. The experimental extras (community builds
+  of NVIDIA files, outside NVIDIA's licence) are not redistributed by Lucent: the installer fetches them from Veyra's
+  release only when the user asks, each file checked against a pinned SHA-256.
+- No PushFPS, PushFlow or Veyra names in the interface (from 1.1; `tools/lucent/debrand.py`); the licence statement
+  and the credits in Settings → About stay. Only the PS5-style design is offered.
 - Game tiles (from 2026-12-07): `qml/Veyra/LucentGames.js`, `LucentGameDialog.qml`, changes to `LucentSourceRow.qml`,
   `HomePage.qml`, `DialogHost.qml`, `Main.qml`, `Theme.qml`, `LucentBridge` (icon import) and `Preferences.cpp`
   (preference `lucentGameTiles`); tests `tests/js/lucent_games_test.js`, `tests/qml/quick/tst_push_lucent.qml`; the

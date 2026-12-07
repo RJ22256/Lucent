@@ -11,7 +11,10 @@ param(
     [ValidateSet('NVIDIA', 'AMD')][string]$Gpu = 'NVIDIA',
     [string]$LogDir = 'D:\setup-logs',
     # The package has ReShade (its Setup then offers the "reshade" task).
-    [switch]$ReShade
+    [switch]$ReShade,
+    # Lucent-runtime-extras.json of the package: also installs with the experimental extras (fetched from Veyra's
+    # release by byte range) and checks every one of them, then takes them out again.
+    [string]$ExtrasManifest = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -43,8 +46,9 @@ function Assert-Installed([string]$what) {
     if ($line -ne "Lucent $Version") { throw "$what`: the version record says '$line'" }
     foreach ($n in 'veyra_qml_ui.exe', 'veyra_update_worker.exe') { if (Test-Path (Join-Path $Dir $n)) { throw "$what`: $n was left in the install" } }
     # The licensing rule of the zip's installer holds for Setup too: NVIDIA's files only as NVIDIA signs them
-    # (the experimental extras were not asked for).
+    # (unless the experimental extras were asked for: then those files, and only those).
     $bad = Get-ChildItem $Dir -Recurse -File -Include *.dll, *.exe | Where-Object { $_.VersionInfo.CompanyName -match 'NVIDIA' } |
+        Where-Object { $script:allowed -notcontains $_.FullName.Substring($Dir.Length).TrimStart('\').ToLowerInvariant() } |
         Where-Object { $sig = Get-AuthenticodeSignature $_.FullName; -not ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'NVIDIA') }
     if ($bad) { $bad | ForEach-Object { Write-Host "::error::not an NVIDIA-signed original: $($_.FullName)" }; throw "$what`: modified NVIDIA files were installed" }
     foreach ($link in $menu, $desktop) {
@@ -58,6 +62,7 @@ function Assert-Installed([string]$what) {
     return $entry
 }
 
+$script:allowed = @()
 $marker = Join-Path $Dir 'reshade\Lucent-ReShade-on.txt'
 $tasks = if ($ReShade) { 'desktopicon,reshade' } else { 'desktopicon' }
 Invoke-Setup 'install' @("/DIR=""$Dir""", "/GPU=$Gpu", '/NVIDIANR=0', "/TASKS=$tasks")
@@ -81,6 +86,31 @@ Assert-Installed 'reinstall' | Out-Null
 if ((Get-Content (Join-Path $settings 'ci-settings.txt') -Raw) -notmatch 'kept') { throw 'running Setup again replaced the settings' }
 if ($ReShade -and (Test-Path $marker)) { throw 'ReShade was left unticked the second time, but it is still switched on' }
 Write-Host 'Ran again over the install: same folder, settings kept'
+
+# The experimental extras: ticked, exactly the pinned files arrive (from Veyra's release, by byte range); unticked
+# again, they are taken out.
+if ($ExtrasManifest) {
+    $extras = @((Get-Content $ExtrasManifest -Raw | ConvertFrom-Json).$Gpu.files)
+    if (-not $extras.Count) { throw "$ExtrasManifest lists no extras for $Gpu" }
+    $script:allowed = @($extras | ForEach-Object { $_.rel.ToLowerInvariant() })
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    Invoke-Setup 'extras' @("/GPU=$Gpu", '/NVIDIANR=1', '/TASKS=desktopicon')
+    Assert-Installed 'extras' | Out-Null
+    foreach ($f in $extras) {
+        $path = Join-Path $Dir $f.rel
+        if (-not (Test-Path $path)) { throw "extras: $($f.rel) was not installed" }
+        if ((Get-FileHash $path -Algorithm SHA256).Hash -ne $f.sha256) { throw "extras: $($f.rel) is not the pinned file" }
+    }
+    $mb = [Math]::Round((($extras | Measure-Object -Property csize -Sum).Sum) / 1MB, 1)
+    Write-Host "Experimental extras: $($extras.Count) files ($mb MB fetched) installed and checked in $([int]$sw.Elapsed.TotalSeconds) s"
+    $report = Join-Path $LogDir 'extras-installer.log'
+    if ((Test-Path $report) -and (Select-String -Path $report -Pattern 'whole package instead' -Quiet)) { Write-Host '::warning::the extras came from the whole package, not by byte range' }
+    $script:allowed = @()
+    Invoke-Setup 'no-extras' @("/GPU=$Gpu", '/NVIDIANR=0', '/TASKS=desktopicon')
+    Assert-Installed 'no-extras' | Out-Null
+    foreach ($f in $extras) { if (Test-Path (Join-Path $Dir $f.rel)) { throw "no-extras: $($f.rel) was left in the install" } }
+    Write-Host 'Unticked again: the extras were taken out'
+}
 
 # A folder with other files in it is refused (uninstall removes Lucent's folder).
 $other = "$Dir-other"

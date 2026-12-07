@@ -28,7 +28,7 @@ my PC" can measure and replace it with the game on screen.
                            NVIDIA's own video frame generation for RTX 40/50: the least ghosting and
                            wobble on 30 FPS games. High costs about 20 ms per generated 4K frame, and
                            4X needs three of them in every 33 ms, so Medium is the start. If VFG's
-                           files are missing: DLSS frame generation, then PushFlow (RIFE).
+                           files are missing: DLSS frame generation, then Lucent Flow (RIFE).
   Game frame rate ........ 30
   Target ................. 120 FPS (4X from a 30 FPS game, 2X from a 60 FPS one)
                            120 and not 144: 144 is not a whole multiple of 30, so frames would be shown
@@ -56,17 +56,19 @@ environment variable LUCENT_PCORE_PIN=0. On a CPU without efficiency cores nothi
      it. Lucent is not code signed, so Windows may say it protected your PC: More info > Run anyway.
   2. Setup picks your graphics card (NVIDIA), then asks about the experimental extras:
        ticked   = NVIDIA NR works on your RTX 4070 SUPER. NVIDIA's own NR runtime only runs on RTX 50,
-                  so on an RTX 40 card NR uses a community build of NVIDIA's runtime that Veyra
-                  ships. Those files are outside the terms NVIDIA licenses its files under, which is
-                  why Setup asks instead of deciding for you.
+                  so on an RTX 40 card NR uses a community build of NVIDIA's runtime. Those files are
+                  outside the terms NVIDIA licenses its files under, so Lucent does not carry them:
+                  ticked, Setup downloads just those files from where they are published (Veyra's
+                  GitHub release) and checks each one. That is why Setup asks instead of deciding.
        unticked = everything else works, NVIDIA VFG included; NR (AI enhancement) is greyed out.
   3. Tasks: a desktop shortcut, and ReShade (effects for the game picture; section 8).
-  4. Setup downloads Veyra's official runtime package (about 750 MB: Qt, FFmpeg and the NVIDIA
-     components) with a progress bar, checks its SHA-256, and installs Lucent to
-     %LOCALAPPDATA%\Programs\Lucent. No admin rights needed. Uninstall it from Windows Settings >
-     Apps. Changed your mind about the extras or ReShade later? Run Setup again.
+  4. Everything else is inside Setup (Lucent's runtime package: Qt, FFmpeg and the NVIDIA
+     components): it installs Lucent to %LOCALAPPDATA%\Programs\Lucent without downloading
+     anything. No admin rights needed. Uninstall it from Windows Settings > Apps. Changed your mind
+     about the extras or ReShade later? Run Setup again.
   (The zip, Lucent-<version>-win64.zip, installs the same with Install-Lucent.cmd in a console
-   window; it asks "Install the experimental extras too? [y/N]".)
+   window, downloading Lucent-Runtime-NVIDIA from the same release; it asks "Install the
+   experimental extras too? [y/N]".)
 
 Lucent installs beside PushFPS or Veyra without touching them: its own folder, settings, shortcuts
 and virtual camera.
@@ -83,7 +85,7 @@ Picture (Capture card in Lucent)
   Resolution ..... 3840 x 2160, 60 FPS (also for a 30 FPS game: each picture arrives sooner)
   Format ......... NV12 for SDR, P010 for HDR. Avoid MJPEG: it is compressed and has to be decoded.
   Colour ......... match the console: SDR or HDR, Limited or Full range
-  Lower delay .... 1440p60 NV12 has about 10-20 ms less capture delay than 4K60 (measured by Veyra's
+  Lower delay .... 1440p60 NV12 has about 10-20 ms less capture delay than 4K60 (measured by the engine's
                    developer) and halves the work of every step after it; on a 1440p monitor it
                    loses nothing you can see. Turn on "Upscale to my screen" if your monitor is 4K.
   Plug a 10 Gbps USB card into a real 10 Gbps port (USB 3.2 Gen 2) on the PC, not a hub.
@@ -185,7 +187,6 @@ graphics card. Change one thing at a time.
   Control Center .. F1 (or the slider button top right): frame generation, AI enhancement, ReShade,
                     latency readout, record, screenshot, full screen, gallery, settings, volume.
   Gallery ......... screenshots (F7) and recordings (F8, replay F9), newest first.
-  Designs ......... Settings > Appearance > Design: PS5 style (Lucent's), New or Legacy (PushFPS's).
                     Moving backdrop: Settings > Appearance (it stops in full screen anyway).
 
   ReShade puts its effects on the game picture, never on Lucent's menus. Switch it on in Setup,

@@ -1,8 +1,9 @@
-# Lucent-Setup.exe on its own, in minutes rather than the hour of a full build: a release folder made by
-# packaging/make-release.ps1 around a stand-in Lucent.exe, the setup built from it (packaging/setup), then run the
-# way a person runs it, silently: Veyra's runtime package downloaded by Setup and checked against its pinned
-# SHA-256, the install, a second run over it, a refused folder, and the uninstall. The release build (build-windows.yml)
-# makes and tests the same setup around the real Lucent.exe.
+# Lucent-Setup.exe on its own, in minutes rather than the hour of a full build: Lucent's NVIDIA runtime package made
+# from Veyra's (packaging/runtime), a release folder made by packaging/make-release.ps1 around a stand-in Lucent.exe,
+# the setup built from them (packaging/setup), then run the way a person runs it, silently: the install from the
+# package inside Setup, a second run over it, the experimental extras fetched from Veyra's release by byte range and
+# checked (then taken out again), a refused folder, and the uninstall. The release build (build-windows.yml) makes
+# and tests the same setup around the real Lucent.exe.
 name: setup-check
 
 on:
@@ -45,30 +46,36 @@ jobs:
         run: |
           gh release download $env:UPSTREAM_TAG -R $env:UPSTREAM_REPO -p SHA256SUMS.txt -O upstream-sha256.txt
           gh release download $env:NATIVE_TAG -R $env:NATIVE_REPO -p SHA256SUMS.txt -O native-sha256.txt
+          ./packaging/runtime/make-runtime.ps1 -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG `
+            -UpstreamSums upstream-sha256.txt -Version $env:SETUP_VERSION -Gpus NVIDIA -OutDir dist -Work D:\runtime-work
           $build = 'D:\standin-build'
           New-Item -ItemType Directory -Force "$build\shaders" | Out-Null
           Set-Content "$build\shaders\stand-in.txt" 'setup-check: no shaders'
           Copy-Item "$env:SystemRoot\System32\whoami.exe" "$build\Lucent.exe"
           ./packaging/make-release.ps1 -BuildDir $build -Version $env:SETUP_VERSION `
-            -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG -UpstreamSums upstream-sha256.txt -OutDir dist `
+            -RuntimeRepo $env:GITHUB_REPOSITORY -RuntimeTag "v$env:SETUP_VERSION" -RuntimeSums dist\runtime-sha256.txt `
+            -RuntimeExtras dist\Lucent-runtime-extras.json -OutDir dist `
             -NativeRepo $env:NATIVE_REPO -NativeTag $env:NATIVE_TAG -NativeSums native-sha256.txt
           Get-ChildItem dist | Format-Table Name, Length
 
       - name: Build Lucent-Setup.exe
         run: |
           ./packaging/setup/build-setup.ps1 -Stage "dist\Lucent-$env:SETUP_VERSION-win64" -Version $env:SETUP_VERSION `
-            -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG -OutDir dist
+            -RuntimeZip "dist\Lucent-Runtime-NVIDIA-$env:SETUP_VERSION.zip" -OutDir dist
           # A release version takes the other branch of the script (its own name, folder and uninstall entry):
           # it has to compile as well. Built from a copy of the folder filled for that version.
           $rel = 'D:\release-stage'
           Copy-Item "dist\Lucent-$env:SETUP_VERSION-win64" $rel -Recurse
           $ps1 = Join-Path $rel 'Install-Lucent.ps1'
           [IO.File]::WriteAllText($ps1, (Get-Content $ps1 -Raw).Replace("'$env:SETUP_VERSION'", "'9.9.9'"), (New-Object Text.UTF8Encoding $true))
-          ./packaging/setup/build-setup.ps1 -Stage $rel -Version 9.9.9 -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG -OutDir D:\release-setup
+          Copy-Item "dist\Lucent-Runtime-NVIDIA-$env:SETUP_VERSION.zip" D:\Lucent-Runtime-NVIDIA-9.9.9.zip
+          ./packaging/setup/build-setup.ps1 -Stage $rel -Version 9.9.9 -RuntimeZip D:\Lucent-Runtime-NVIDIA-9.9.9.zip -OutDir D:\release-setup
 
-      - name: Install, run again, refuse a used folder, uninstall
+      - name: Install, run again, the extras, refuse a used folder, uninstall
         timeout-minutes: 30
-        run: ./packaging/setup/test-setup.ps1 -Setup "dist\Lucent-Setup-$env:SETUP_VERSION.exe" -Version $env:SETUP_VERSION -Dir D:\setup-install
+        run: |
+          ./packaging/setup/test-setup.ps1 -Setup "dist\Lucent-Setup-$env:SETUP_VERSION.exe" -Version $env:SETUP_VERSION -Dir D:\setup-install `
+            -ExtrasManifest dist\Lucent-runtime-extras.json
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

@@ -72,9 +72,14 @@ jobs:
             Write-Host "Using build run $run ($(if ($env:RUN_ID) { 'given' } else { $env:BUILD_BRANCH }))"
             gh run download $run -R $env:GITHUB_REPOSITORY -p 'Lucent-*' -D art
             Move-Item (Get-ChildItem art -Recurse -Filter 'Lucent-*-win64.zip' | Where-Object Name -notlike '*OBS*' | Select-Object -First 1).FullName pf.zip
+            # Lucent 1.1 and later: the build's own runtime package (older builds downloaded Veyra's).
+            $rt = Get-ChildItem art -Recurse -Filter 'Lucent-Runtime-NVIDIA-*.zip' | Select-Object -First 1
+            if ($rt) { Move-Item $rt.FullName runtime.zip }
           }
           Expand-Archive pf.zip -DestinationPath pf
-          & .\pf\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf -NoShortcuts -NoLaunch
+          $runtimeArgs = @()
+          if (Test-Path runtime.zip) { $runtimeArgs = @('-RuntimeZip', (Resolve-Path runtime.zip).Path) }
+          & .\pf\Install-Lucent.ps1 -Gpu NVIDIA -InstallDir D:\pf -NoShortcuts -NoLaunch @runtimeArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The interface is loaded from disk next to the program, so another commit's qml/ can be laid over it.

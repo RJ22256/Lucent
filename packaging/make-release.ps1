@@ -3,7 +3,8 @@
 
   Zip layout:
     Install-Lucent.cmd        double-click to install
-    Install-Lucent.ps1        the installer (Veyra runtime package hashes pinned in it)
+    Install-Lucent.ps1        the installer (Lucent's runtime package hashes pinned in it)
+    Lucent-runtime-extras.json  where the installer finds the experimental extras, if asked for
     READ ME FIRST.txt
     Lucent-files\             Lucent.exe, its QML interface, shaders and licence files
     Lucent-files\runtime\experimental\pushflow\   PushFlow: ONNX Runtime + DirectML and the RIFE models
@@ -12,9 +13,12 @@
 param(
     [Parameter(Mandatory)][string]$BuildDir,
     [Parameter(Mandatory)][string]$Version,
-    [Parameter(Mandatory)][string]$UpstreamRepo,
-    [Parameter(Mandatory)][string]$UpstreamTag,
-    [Parameter(Mandatory)][string]$UpstreamSums,
+    # Lucent's runtime packages (packaging/runtime/make-runtime.ps1): the release that carries them (repository and
+    # tag), their SHA-256 (runtime-sha256.txt) and where the experimental extras are (Lucent-runtime-extras.json).
+    [Parameter(Mandatory)][string]$RuntimeRepo,
+    [Parameter(Mandatory)][string]$RuntimeTag,
+    [Parameter(Mandatory)][string]$RuntimeSums,
+    [Parameter(Mandatory)][string]$RuntimeExtras,
     # PushFPS Native, the optional package the installer can add (the repository, its release tag and that
     # release's SHA256SUMS.txt).
     [Parameter(Mandatory)][string]$NativeRepo,
@@ -30,18 +34,20 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 
-# SHA-256 of Veyra's runtime packages, from the release's own SHA256SUMS.txt.
-$upstreamVersion = $UpstreamTag.TrimStart('v')
+# SHA-256 of Lucent's runtime packages. NVIDIA's is always there; a release has AMD's too (a quick check may
+# leave it out: its installer then says it has no package for AMD).
 $sums = @{}
-foreach ($line in Get-Content $UpstreamSums) {
+foreach ($line in Get-Content $RuntimeSums) {
     if ($line -match '^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$') { $sums[$Matches[2]] = $Matches[1].ToUpperInvariant() }
 }
 $hash = @{}
 foreach ($gpu in 'NVIDIA', 'AMD') {
-    $name = "Veyra-$upstreamVersion-$gpu-win64-portable.zip"
-    if (-not $sums.ContainsKey($name)) { throw "SHA256SUMS.txt has no entry for $name" }
-    $hash[$gpu] = $sums[$name]
+    $name = "Lucent-Runtime-$gpu-$Version.zip"
+    if ($sums.ContainsKey($name)) { $hash[$gpu] = $sums[$name] }
+    elseif ($gpu -eq 'NVIDIA' -or $Version -match '^\d+\.\d+\.\d+$') { throw "$RuntimeSums has no entry for $name" }
+    else { $hash[$gpu] = 'none'; Write-Warning "No $name`: this test build cannot install on $gpu graphics cards" }
 }
+if (-not (Test-Path $RuntimeExtras)) { throw "$RuntimeExtras is missing" }
 
 # SHA-256 of PushFPS Native's package, from its release's own SHA256SUMS.txt.
 $nativeName = "PushFPS-Native-$($NativeTag.TrimStart('v'))-win64.zip"
@@ -117,10 +123,10 @@ if ($ReShadeDir -and (Test-Path (Join-Path $ReShadeDir 'ReShade64.dll')) -and (T
 # Installer with the pinned values filled in.
 $installer = Get-Content (Join-Path $PSScriptRoot 'Install-Lucent.ps1') -Raw
 $installer = $installer.Replace('@PUSHFPS_VERSION@', $Version)
-$installer = $installer.Replace('@UPSTREAM_REPO@', $UpstreamRepo)
-$installer = $installer.Replace('@UPSTREAM_TAG@', $UpstreamTag)
-$installer = $installer.Replace('@SHA256_NVIDIA@', $hash['NVIDIA'])
-$installer = $installer.Replace('@SHA256_AMD@', $hash['AMD'])
+$installer = $installer.Replace('@RUNTIME_REPO@', $RuntimeRepo)
+$installer = $installer.Replace('@RUNTIME_TAG@', $RuntimeTag)
+$installer = $installer.Replace('@RUNTIME_SHA256_NVIDIA@', $hash['NVIDIA'])
+$installer = $installer.Replace('@RUNTIME_SHA256_AMD@', $hash['AMD'])
 $installer = $installer.Replace('@NATIVE_REPO@', $NativeRepo)
 $installer = $installer.Replace('@NATIVE_TAG@', $NativeTag)
 $installer = $installer.Replace('@NATIVE_SHA256@', $nativeHash)
@@ -128,6 +134,7 @@ if ($installer -match '@[A-Z0-9_]+@') { throw "Unfilled placeholder in installer
 # UTF-8 with BOM so Windows PowerShell 5.1 reads non-ASCII text correctly.
 [IO.File]::WriteAllText((Join-Path $stage 'Install-Lucent.ps1'), $installer, (New-Object Text.UTF8Encoding $true))
 Copy-Item (Join-Path $PSScriptRoot 'Install-Lucent.cmd') $stage
+Copy-Item $RuntimeExtras (Join-Path $stage 'Lucent-runtime-extras.json')
 
 # Lucent: the repository this release comes from (GitHub Actions sets GITHUB_REPOSITORY).
 $ownRepo = if ($env:GITHUB_REPOSITORY) { $env:GITHUB_REPOSITORY } else { 'RJ22256/Lucent' }
@@ -147,9 +154,10 @@ Install
   1. Extract this whole zip to a folder (right-click, Extract All).
   2. Double-click Install-Lucent.cmd.
 
-  The installer downloads Veyra's official runtime package (about 750 MB, NVIDIA or AMD to match your
-  graphics card) from https://github.com/$UpstreamRepo/releases/tag/$UpstreamTag , checks its SHA-256,
+  The installer downloads Lucent's runtime package (about 750 MB, NVIDIA or AMD to match your graphics
+  card) from https://github.com/$RuntimeRepo/releases/tag/$RuntimeTag , checks its SHA-256,
   and $installsTo
+  Lucent-Setup.exe from the same release has the NVIDIA package inside and downloads nothing.
   No administrator rights are needed.
 
   Windows may warn that the file comes from the internet or an unknown publisher (Lucent is not code
