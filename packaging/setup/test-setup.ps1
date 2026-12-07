@@ -9,7 +9,9 @@ param(
     [Parameter(Mandatory)][string]$Version,
     [string]$Dir = 'D:\setup-install',
     [ValidateSet('NVIDIA', 'AMD')][string]$Gpu = 'NVIDIA',
-    [string]$LogDir = 'D:\setup-logs'
+    [string]$LogDir = 'D:\setup-logs',
+    # The package has ReShade (its Setup then offers the "reshade" task).
+    [switch]$ReShade
 )
 $ErrorActionPreference = 'Stop'
 
@@ -56,9 +58,18 @@ function Assert-Installed([string]$what) {
     return $entry
 }
 
-Invoke-Setup 'install' @("/DIR=""$Dir""", "/GPU=$Gpu", '/NVIDIANR=0', '/TASKS=desktopicon')
+$marker = Join-Path $Dir 'reshade\Lucent-ReShade-on.txt'
+$tasks = if ($ReShade) { 'desktopicon,reshade' } else { 'desktopicon' }
+Invoke-Setup 'install' @("/DIR=""$Dir""", "/GPU=$Gpu", '/NVIDIANR=0', "/TASKS=$tasks")
 $entry = Assert-Installed 'install'
 Write-Host "Installed: $Dir, shortcuts and the uninstall entry ($($entry.PSChildName))"
+if ($ReShade) {
+    foreach ($f in 'ReShade64.dll', 'ReShade-LICENSE.md', 'ReShade.default.ini', 'LucentPreset.default.ini', 'Shaders\LucentSharpen.fx') {
+        if (-not (Test-Path (Join-Path $Dir "reshade\$f"))) { throw "ReShade: reshade\$f is not installed" }
+    }
+    if (-not (Test-Path $marker)) { throw 'ReShade was ticked, but its switch file is not there' }
+    Write-Host 'ReShade: installed and switched on'
+}
 
 # Running Setup again over the install (how a person updates with a newer Setup): the runtime package from the
 # first run is reused, the folder is accepted as Lucent's own, and the settings folder stays.
@@ -68,6 +79,7 @@ Set-Content (Join-Path $settings 'ci-settings.txt') 'kept'
 Invoke-Setup 'reinstall' @("/GPU=$Gpu", '/NVIDIANR=0', '/TASKS=desktopicon')
 Assert-Installed 'reinstall' | Out-Null
 if ((Get-Content (Join-Path $settings 'ci-settings.txt') -Raw) -notmatch 'kept') { throw 'running Setup again replaced the settings' }
+if ($ReShade -and (Test-Path $marker)) { throw 'ReShade was left unticked the second time, but it is still switched on' }
 Write-Host 'Ran again over the install: same folder, settings kept'
 
 # A folder with other files in it is refused (uninstall removes Lucent's folder).

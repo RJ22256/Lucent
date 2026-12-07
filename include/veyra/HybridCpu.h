@@ -133,6 +133,18 @@ inline const std::vector<uint32_t>& systemPerformanceSetIds() {
     }();
     return ids;
 }
+// Windows 11 runs a thread it judges to be background work (EcoQoS: a window behind others, a minimised
+// window) slower and on the efficiency cores. The picture's threads are never background work while a source
+// plays, so they opt out: ThreadPowerThrottling with EXECUTION_SPEED controlled and off. Asked by name (Windows
+// 10 1709 and later have it); the values are the documented ones, so an older SDK still compiles this.
+inline bool keepThreadAtFullSpeed() {
+    struct ThrottlingState { ULONG Version; ULONG ControlMask; ULONG StateMask; };
+    using SetInfoFn = BOOL(WINAPI*)(HANDLE, int, LPVOID, DWORD);
+    static const auto set = reinterpret_cast<SetInfoFn>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "SetThreadInformation"));
+    if (!set) return false;
+    ThrottlingState state{1 /* THREAD_POWER_THROTTLING_CURRENT_VERSION */, 0x1 /* EXECUTION_SPEED */, 0 /* not throttled */};
+    return set(GetCurrentThread(), 3 /* ThreadPowerThrottling */, &state, DWORD(sizeof(state))) != FALSE;
+}
 }  // namespace detail
 
 // Asks Windows to run the calling thread on the performance cores. False (and nothing changed) on a
@@ -141,12 +153,17 @@ inline const std::vector<uint32_t>& systemPerformanceSetIds() {
 inline bool preferPerformanceCores(const char* what) {
     static const bool off = detail::switchedOff();
     if (off) return false;
+    // Also on a CPU with one class of core: EcoQoS slows any core down.
+    const bool fullSpeed = detail::keepThreadAtFullSpeed();
     const auto& ids = detail::systemPerformanceSetIds();
-    if (ids.empty()) return false;
+    if (ids.empty()) {
+        veyra::log::info("hybrid-cpu", std::format("{} thread: power throttling off={}", what ? what : "a", fullSpeed));
+        return false;
+    }
     static_assert(sizeof(ULONG) == sizeof(uint32_t), "CPU set ids are 32-bit");
     const bool ok = detail::selectSets()(GetCurrentThread(), reinterpret_cast<const ULONG*>(ids.data()), ULONG(ids.size())) != FALSE;
-    veyra::log::info("hybrid-cpu", std::format("{} thread on performance cores: {} (win32={})", what ? what : "a",
-        ok ? "yes" : "no", ok ? 0ul : GetLastError()));
+    veyra::log::info("hybrid-cpu", std::format("{} thread on performance cores: {} (win32={}), power throttling off={}", what ? what : "a",
+        ok ? "yes" : "no", ok ? 0ul : GetLastError(), fullSpeed));
     return ok;
 }
 }  // namespace veyra::cpu

@@ -49,6 +49,12 @@
   #define AppIdValue "{{2F6C1D84-93B7-4E0A-A5C2-8D17E4B9F360}"
 #endif
 #define RuntimeVersion Copy(UpstreamTag, 2, Len(UpstreamTag) - 1)
+; ReShade is in the package when build-windows.yml built it (packaging/make-release.ps1 -ReShadeDir).
+#if FileExists(Payload + "\Lucent-files\reshade\ReShade64.dll")
+  #define WithReShade 1
+#else
+  #define WithReShade 0
+#endif
 
 [Setup]
 AppId={#AppIdValue}
@@ -97,6 +103,9 @@ WelcomeLabel2=This installs [name/ver]: a capture card viewer with NVIDIA frame 
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
+#if WithReShade
+Name: "reshade"; Description: "Switch &ReShade on: effects for the game picture (End opens its overlay). You can switch it off in Lucent's Settings."; GroupDescription: "ReShade:"
+#endif
 
 [Files]
 ; The release zip's contents. Install-Lucent.ps1 copies Lucent-files into the folder; this copy is deleted after.
@@ -330,20 +339,34 @@ begin
   Result := S;
 end;
 
+{ Uninstall removes Lucent's folder, so it has to be Lucent's own: new, empty, or a Lucent already. Asked on the
+  folder page and again before installing: the folder page is skipped when Lucent is installed already, and a
+  silent install names its folder on the command line (/DIR=). }
+function FolderIsUsable(): Boolean;
+var
+  Dir: String;
+begin
+  Dir := WizardDirValue();
+  Result := not (DirExists(Dir) and (not IsEmptyFolder(Dir)) and (not IsLucentFolder(Dir)));
+  if not Result then begin
+    Log('Refused folder with other files in it: ' + Dir);
+    SuppressibleMsgBox('This folder already has other files in it. Choose a new or empty folder for Lucent ' +
+      '(uninstalling Lucent removes its folder).', mbError, MB_OK, IDOK);
+  end;
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
-  Dir, Downloaded: String;
+  Downloaded: String;
 begin
   Result := True;
   if CurPageID = wpSelectDir then begin
-    { Uninstall removes this folder, so it has to be Lucent's own: new, empty, or a Lucent already. }
-    Dir := WizardDirValue();
-    if DirExists(Dir) and (not IsEmptyFolder(Dir)) and (not IsLucentFolder(Dir)) then begin
-      SuppressibleMsgBox('This folder already has other files in it. Choose a new or empty folder for Lucent ' +
-        '(uninstalling Lucent removes its folder).', mbError, MB_OK, IDOK);
-      Result := False;
-    end;
+    Result := FolderIsUsable();
   end else if CurPageID = wpReady then begin
+    if not FolderIsUsable() then begin
+      Result := False;
+      Exit;
+    end;
     if LucentRunningIn(WizardDirValue()) then begin
       SuppressibleMsgBox('Lucent is running from this folder. Close it, then click Install again.', mbError, MB_OK, IDOK);
       Result := False;
@@ -435,9 +458,31 @@ begin
   end;
 end;
 
+{ ReShade's switch is a file in Lucent's reshade folder (include/veyra/LucentReShade.h), the same one Lucent's
+  Settings make and remove. }
+procedure ApplyReShadeChoice();
+var
+  Marker: String;
+begin
+#if WithReShade
+  Marker := ExpandConstant('{app}\reshade\Lucent-ReShade-on.txt');
+  if WizardIsTaskSelected('reshade') then begin
+    if not FileExists(Marker) then
+      SaveStringToFile(Marker, 'ReShade is switched on for Lucent (Settings, Control Center or Setup). Delete this file to switch it off.' + #13#10, False);
+    Log('ReShade: on');
+  end else begin
+    DeleteFile(Marker);
+    Log('ReShade: off');
+  end;
+#endif
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssPostInstall then RunInstaller();
+  if CurStep = ssPostInstall then begin
+    RunInstaller();
+    if not InstallFailed then ApplyReShadeChoice();
+  end;
 end;
 
 procedure CurPageChanged(CurPageID: Integer);

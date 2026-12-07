@@ -1233,6 +1233,15 @@ target_compile_features(veyra_lucent_hybrid_cpu_tests PRIVATE cxx_std_20)
 target_include_directories(veyra_lucent_hybrid_cpu_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(veyra_lucent_hybrid_cpu_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(veyra_lucent_hybrid_cpu_tests PRIVATE veyra_base)
+# Lucent: the pure parts of ReShade's switch and of the media gallery (also built with g++ on Linux).
+add_executable(veyra_lucent_reshade_tests tests/unit/LucentReShadeTests.cpp)
+add_executable(veyra_lucent_media_tests tests/unit/LucentMediaTests.cpp)
+foreach(lucent_test veyra_lucent_reshade_tests veyra_lucent_media_tests)
+  target_compile_features(${lucent_test} PRIVATE cxx_std_20)
+  target_include_directories(${lucent_test} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_compile_definitions(${lucent_test} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(${lucent_test} PRIVATE veyra_base version)
+endforeach()
 # PushFPS: the PS5 pairing fields as people type them, which controller is read, and the no-controller notice
 # (remoteplay/PushPairingInput.h, PushPadChoice.h; pure with Validation.cpp; also builds with g++).
 add_executable(veyra_push_pairing_input_tests tests/unit/PushPairingInputTests.cpp src/remoteplay/Validation.cpp)
@@ -1693,6 +1702,9 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   # generated. Without this the library links but every signal is unresolved.
   # Keep bridge domains explicit: no source glob or duplicate runtime state.
   target_sources(veyra_qml_bridge PRIVATE
+    # Lucent: the interface's `lucent` object, and ReShade (its add-on headers: third_party/reshade).
+    src/lucent/LucentBridge.cpp include/veyra/ui/LucentBridge.h
+    src/lucent/LucentReShade.cpp include/veyra/LucentReShade.h include/veyra/LucentMedia.h
     src/ui/bridge/PushFps.cpp
     src/ui/bridge/PushTools.cpp
     src/ui/bridge/PushStream.cpp
@@ -1774,11 +1786,11 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   endif()
   target_compile_features(veyra_qml_bridge PRIVATE cxx_std_20)
   target_include_directories(veyra_qml_bridge PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src ${FFMPEG_INCLUDE_DIRS}
-    ${CMAKE_CURRENT_SOURCE_DIR}/apps/veyra/ui)
+    ${CMAKE_CURRENT_SOURCE_DIR}/apps/veyra/ui ${CMAKE_CURRENT_SOURCE_DIR}/third_party/reshade/include)
   # Widgets is needed only for QFileDialog: the native file picker is the one
   # piece of the old shell worth keeping, and its own dialog is what users
   # expect from a desktop app. No QWidget UI is created.
-  target_link_libraries(veyra_qml_bridge PUBLIC veyra_engine Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network PRIVATE shell32 ole32 oleaut32 uiautomationcore iphlpapi ws2_32)
+  target_link_libraries(veyra_qml_bridge PUBLIC veyra_engine Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network PRIVATE shell32 ole32 oleaut32 uiautomationcore iphlpapi ws2_32 version)
   add_executable(veyra_playlist_tests tests/unit/PlaylistModelTests.cpp src/ui/PlaylistModel.cpp include/veyra/ui/PlaylistModel.h)
   set_target_properties(veyra_playlist_tests PROPERTIES AUTOMOC ON)
   target_compile_features(veyra_playlist_tests PRIVATE cxx_std_20)

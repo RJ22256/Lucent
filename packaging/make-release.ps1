@@ -22,7 +22,10 @@ param(
     [Parameter(Mandatory)][string]$NativeSums,
     [string]$OutDir = 'dist',
     # PushFlow's runtime (scripts/pushflow/prepare_runtime.py). Without it PushFlow reports itself unavailable.
-    [string]$PushFlowDir = ''
+    [string]$PushFlowDir = '',
+    # Lucent: ReShade64.dll and ReShade-LICENSE.md, built from source by build-windows.yml. With them the package
+    # has a reshade folder (with Lucent's shader pack from reshade/); without, Settings says ReShade is not included.
+    [string]$ReShadeDir = ''
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -97,6 +100,18 @@ if ($PushFlowDir) {
     Get-ChildItem $pushFlow -Recurse -File | Format-Table FullName, Length
 } else {
     Write-Warning 'No -PushFlowDir: this package has no PushFlow runtime (PushFlow will report itself unavailable).'
+}
+# Lucent: ReShade (veyra/LucentReShade.h). Shipped switched off: Settings, the Control Center or Setup switch it on.
+if ($ReShadeDir -and (Test-Path (Join-Path $ReShadeDir 'ReShade64.dll')) -and (Test-Path (Join-Path $ReShadeDir 'ReShade-LICENSE.md'))) {
+    $reshadeOut = Join-Path $files 'reshade'
+    Copy-Item (Join-Path $repo 'reshade') $reshadeOut -Recurse
+    Copy-Item (Join-Path $ReShadeDir 'ReShade64.dll'), (Join-Path $ReShadeDir 'ReShade-LICENSE.md') $reshadeOut
+    foreach ($user in 'ReShade.ini', 'LucentPreset.ini', 'Lucent-ReShade-on.txt') {
+        if (Test-Path (Join-Path $reshadeOut $user)) { throw "reshade\$user is the user's own file and must not be in the package" }
+    }
+    Get-ChildItem $reshadeOut -Recurse -File | Format-Table FullName, Length
+} else {
+    Write-Warning "No ReShade in $ReShadeDir`: this package has no reshade folder (Settings says ReShade is not included)."
 }
 
 # Installer with the pinned values filled in.

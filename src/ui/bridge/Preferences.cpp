@@ -1000,8 +1000,9 @@ bool QmlPlayerBridge::setShortcut(const QString& action, const QString& sequence
         emit notice(tr("%1 已被固定功能占用").arg(text),true); return false;
     }
     // Keys the shell already owns cannot be taken over.
+    // Lucent: End opens ReShade's overlay (veyra/LucentReShade.h), F1 the Control Center (Main.qml).
     static const QStringList reserved{"Esc", "F11", "Left", "Right", "Up", "Down", "Ctrl+O", "Ctrl+E",
-                                      "B", "Z", "X", "T", "Y", "Shift+Z", "Shift+X", "Alt+Return"};
+                                      "B", "Z", "X", "T", "Y", "Shift+Z", "Shift+X", "Alt+Return", "End", "F1"};
     if (reserved.contains(text)) { emit notice(tr("%1 已被固定功能占用").arg(text), true); return false; }
     const auto current = shortcuts();
     for (auto it = current.begin(); it != current.end(); ++it)

@@ -37,6 +37,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
+#include <QFontDatabase>
+#include <QFileInfo>
 
 #include <windows.h>
 #include <cstdio>
@@ -46,6 +48,7 @@
 #include <d3d12.h>
 
 #include <chrono>
+#include <filesystem>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -69,8 +72,17 @@
 #include "veyra/ui/StartupMusic.h"
 #include "veyra/ui/ThumbnailProvider.h"
 #include "veyra/ui/PushSourceImageProvider.h"
+#include "veyra/ui/LucentBridge.h"   // Lucent
+#include "veyra/LucentReShade.h"     // Lucent
 
 using namespace veyra;
+
+// Lucent: on a PC with two graphics processors (a laptop's integrated and discrete GPU), the NVIDIA and AMD drivers
+// read these two exports and run the program on the discrete one. A desktop with one GPU is unaffected.
+extern "C" {
+__declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
 
 namespace {
 HWND g_video = nullptr;
@@ -757,6 +769,27 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     };
     static NoKeyMenuFilter noKeyMenu;
     app.installNativeEventFilter(&noKeyMenu);
+    // Lucent: the interface's font is Noto Sans (SIL OFL 1.1, qml/Veyra/fonts with its licence), shipped with the
+    // program so it looks the same on every PC. Characters it has no glyph for (Chinese, Japanese, Korean, Arabic)
+    // come from Windows' own fonts as before. Qt Quick's FontLoader in Main.qml loads the same files.
+    QString lucentFont;
+    {
+        const QDir fonts(QCoreApplication::applicationDirPath() + QStringLiteral("/qml/Veyra/fonts"));
+        int loaded = 0;
+        for (const QString& file : fonts.entryList({QStringLiteral("*.ttf")}, QDir::Files)) {
+            const int id = QFontDatabase::addApplicationFont(fonts.filePath(file));
+            if (id < 0) continue;
+            ++loaded;
+            if (lucentFont.isEmpty() && !QFontDatabase::applicationFontFamilies(id).isEmpty())
+                lucentFont = QFontDatabase::applicationFontFamilies(id).first();
+        }
+        if (!lucentFont.isEmpty()) {
+            QFont font = app.font();
+            font.setFamilies({lucentFont, font.family()});
+            app.setFont(font);
+        }
+        veyra::log::info("app", std::format("interface font: {} ({} files)", lucentFont.isEmpty() ? std::string("system") : lucentFont.toStdString(), loaded));
+    }
     app.setApplicationName(QString::fromLatin1(veyra::brand::kProductName));
     app.setOrganizationName(QString::fromLatin1(veyra::brand::kProductName));
     app.setApplicationDisplayName(QString::fromLatin1(veyra::brand::kProductName));
@@ -1073,15 +1106,28 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
                                             testSize.width(), testSize.height()));
     veyra::log::info("qml-window", std::format("probe mode={}", videoProbeName()));
     engine.rootContext()->setContextProperty(QStringLiteral("vyTest"), testOptions);
-    if (openPath.startsWith(QLatin1String("frameinput:"))) {
-        // PushFPS: "frameinput:<channel>" opens a Frame Input channel (docs/FRAME-INPUT-API.md), so a
-        // sending app, or a test, can start PushFPS on its own picture.
-        QTimer::singleShot(600, &bridge, [&bridge, openPath] { bridge.pushStartFrameInput(openPath.mid(11)); });
-    } else if (!openPath.isEmpty()) {
-        QTimer::singleShot(600, &bridge, [&bridge, openPath] { bridge.openPath(openPath); });
-    } else if (!updateProbe) {
-        QTimer::singleShot(600, &bridge, [&bridge] { bridge.autoResumeLastSource(); });
-    }
+    // Lucent: the interface's `lucent` object (ReShade, the gallery, the font).
+    static ui::LucentBridge lucentBridge(QCoreApplication::applicationDirPath(), lucentFont);
+    engine.rootContext()->setContextProperty(QStringLiteral("lucent"), &lucentBridge);
+    // Lucent: with ReShade switched on, the first source waits until ReShade is loaded (after the window's first
+    // frame, veyra/LucentReShade.h): a picture session that made its device before would have no effects.
+    const bool lucentSafeMode = QCoreApplication::arguments().contains(QStringLiteral("--safe-mode"));
+    const bool reshadeFirst = !updateProbe && lucent::reshade_setup::decide(
+        QFileInfo::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/reshade/ReShade64.dll")),
+        QFileInfo::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/reshade/Lucent-ReShade-on.txt")),
+        lucentSafeMode) == lucent::reshade_setup::Decision::Load;
+    const auto startFirstSource = [&bridge, openPath, updateProbe](int delayMs) {
+        if (openPath.startsWith(QLatin1String("frameinput:"))) {
+            // PushFPS: "frameinput:<channel>" opens a Frame Input channel (docs/FRAME-INPUT-API.md), so a
+            // sending app, or a test, can start PushFPS on its own picture.
+            QTimer::singleShot(delayMs, &bridge, [&bridge, openPath] { bridge.pushStartFrameInput(openPath.mid(11)); });
+        } else if (!openPath.isEmpty()) {
+            QTimer::singleShot(delayMs, &bridge, [&bridge, openPath] { bridge.openPath(openPath); });
+        } else if (!updateProbe) {
+            QTimer::singleShot(delayMs, &bridge, [&bridge] { bridge.autoResumeLastSource(); });
+        }
+    };
+    if (!reshadeFirst) startFirstSource(600);
 
     engine.loadFromModule("Veyra", "Main");
 
@@ -1097,6 +1143,28 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     }
     if (testSize.isValid()) window->resize(testSize);
     bridge.attachMainWindow(static_cast<qulonglong>(window->winId()));
+
+    // Lucent: ReShade, when switched on, loads once the window has drawn its first frame (its device then predates
+    // ReShade, so only the picture gets effects; veyra/LucentReShade.h), then the first source opens. A window that
+    // draws nothing for five seconds (started minimised) gets the same, then.
+    if (reshadeFirst) {
+        auto done = std::make_shared<bool>(false);
+        auto firstFrame = std::make_shared<QMetaObject::Connection>();
+        const auto loadReShade = [done, firstFrame, startFirstSource, lucentSafeMode] {
+            if (*done) return;
+            *done = true;
+            QObject::disconnect(*firstFrame);
+            lucent::reshade_setup::loadIfEnabled(std::filesystem::path(QCoreApplication::applicationDirPath().toStdWString()),
+                                                 g_video, lucentSafeMode);
+            lucentBridge.refresh();
+            startFirstSource(0);
+        };
+        *firstFrame = QObject::connect(window, &QQuickWindow::frameSwapped, &app, loadReShade, Qt::QueuedConnection);
+        QTimer::singleShot(5000, &app, loadReShade);
+    } else {
+        lucent::reshade_setup::loadIfEnabled(std::filesystem::path(QCoreApplication::applicationDirPath().toStdWString()),
+                                             g_video, lucentSafeMode);   // logs why it stays off
+    }
 
     // Fullscreen must own the whole monitor. Without telling the shell, the taskbar
     // stayed above the fullscreen picture on some systems (field report with the
