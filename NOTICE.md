@@ -40,6 +40,10 @@ NVIDIA, AMD and Intel SDKs applies to Lucent's own code in the same way.
   `reshade/`, the build step in `.github/workflows/build-windows.yml`; the gallery listing and the interface's `lucent`
   object: `include/veyra/LucentMedia.h`, `include/veyra/ui/LucentBridge.h`, `src/lucent/LucentBridge.cpp`; `main.cpp`.
 - Lucent-Setup.exe: `packaging/setup/`.
+- Game tiles (from 2026-12-07): `qml/Veyra/LucentGames.js`, `LucentGameDialog.qml`, changes to `LucentSourceRow.qml`,
+  `HomePage.qml`, `DialogHost.qml`, `Main.qml`, `Theme.qml`, `LucentBridge` (icon import) and `Preferences.cpp`
+  (preference `lucentGameTiles`); tests `tests/js/lucent_games_test.js`, `tests/qml/quick/tst_push_lucent.qml`; the
+  screenshots' made-up icons (`tools/lucent/make_demo_icons.py`) and the README banner (`tools/lucent/make_readme_banner.py`).
 
 Third-party parts Lucent adds:
 

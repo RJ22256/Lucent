@@ -175,6 +175,13 @@ graphics card. Change one thing at a time.
 
   Home ............ a row of source tiles: arrow keys or the mouse to choose, Enter or a click to open.
                     The capture card is first; "Continue" reopens the last source.
+  Game tiles ...... the "+" tile (Add game) saves the settings in use now as a game: game frame rate,
+                    frame generation, AI enhancement, HUD protection and crop. Give it a name and your
+                    own icon (a PNG or JPEG: a cover, a screenshot; Lucent keeps a square copy) or a
+                    colour. Choosing its tile later switches to those settings and reopens the capture
+                    card. The "..." button on a selected game (or the Menu key) renames it, changes its
+                    icon or colour, takes the current settings, or deletes it. Changes made while a game
+                    is chosen are kept with it. They are the same game profiles as Quick setup's.
   Control Center .. F1 (or the slider button top right): frame generation, AI enhancement, ReShade,
                     latency readout, record, screenshot, full screen, gallery, settings, volume.
   Gallery ......... screenshots (F7) and recordings (F8, replay F9), newest first.

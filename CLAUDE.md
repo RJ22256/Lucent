@@ -27,6 +27,8 @@ are PushFPS's, not Lucent's.
 | Noto Sans | `qml/Veyra/fonts` (OFL.txt), loaded by `Main.qml` (FontLoader) and `main.cpp` (QFontDatabase) |
 | ReShade | `include/veyra/LucentReShade.h` (pure, `tests/unit/LucentReShadeTests.cpp`), `src/lucent/LucentReShade.cpp`, `reshade/` (shaders checked with ReShade's own FX parser), `third_party/reshade` (v6.8.0 headers), the build step and `RESHADE_TAG`/`RESHADE_COMMIT` in `build-windows.yml` |
 | The interface's `lucent` object, gallery listing | `include/veyra/ui/LucentBridge.h`, `src/lucent/LucentBridge.cpp`, `include/veyra/LucentMedia.h` (`tests/unit/LucentMediaTests.cpp`) |
+| Game tiles (a tile per quick setup game profile, own icon) | `qml/Veyra/LucentGames.js` (pure, `tests/js/lucent_games_test.js`), `LucentGameDialog.qml` (dialog key `lucent-game`), `LucentSourceRow.qml`, `HomePage.qml` (`ps5Tiles`, `gameSub`), `LucentBridge::importGameIcon`/`removeGameIcon` (data folder's `game-icons`), preference `lucentGameTiles`; tests in `tst_push_lucent.qml`; screenshots L6-L8 with `tools/lucent/demo-icons` |
+| README banner and screenshots | `tools/lucent/make_readme_banner.py`, `assets/readme/` (screenshots from `screenshots.yml`, made-up games only) |
 | Lucent-Setup.exe | `packaging/setup/` (Inno Setup 6.7.1: `Lucent-Setup.iss`, `build-setup.ps1`, `test-setup.ps1`), `.github/workflows/setup-check.yml` (minutes, a stand-in program) |
 
 ## Be honest about verification
