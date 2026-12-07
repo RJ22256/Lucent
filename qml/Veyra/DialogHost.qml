@@ -24,6 +24,9 @@ Item {
     property string dialog: ""
     // The game scene the layout editor opens on (StudioPage.requestLayout).
     property string layoutScene: ""
+    // Lucent: the game tile the editor opens on ("" adds one), and the home page's quick setup it works on.
+    property string lucentGameName: ""
+    property var lucentQuick: null
     property bool onboardingActive: false
     readonly property alias captureSettings: captureDialog
     readonly property bool captureGuideOpen: captureGuide.visible
@@ -195,6 +198,8 @@ Item {
     LazyDialog { dialogKey: "latencytest"; sourceComponent: Component { PushLatencyTestDialog { dialogHost: host } } }
     LazyDialog { dialogKey: "layout"; sourceComponent: Component { PushLayoutDialog { dialogHost: host; sceneId: host.layoutScene } } }
     LazyDialog { dialogKey: "crop"; sourceComponent: Component { PushCropDialog { dialogHost: host } } }
+    // Lucent: a game tile's editor (key "lucent-game").
+    LazyDialog { dialogKey: "lucent-game"; sourceComponent: Component { LucentGameDialog { dialogHost: host; gameName: host.lucentGameName; quick: host.lucentQuick } } }
 
     // --- small building blocks the design's dialogs use --------------------
 

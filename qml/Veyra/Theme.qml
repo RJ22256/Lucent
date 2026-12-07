@@ -58,7 +58,8 @@ QtObject {
     readonly property var ps5TileColours: ({
         "capture": ["#2F6BFF", "#7B4DFF"], "resume": ["#1E88E5", "#26C6DA"], "ps5": ["#0050D0", "#1C7BFF"],
         "moonlight": ["#00897B", "#26A69A"], "xbox": ["#2E7D32", "#43A047"], "screen": ["#37474F", "#607D8B"],
-        "file": ["#E65100", "#FFA726"], "frameinput": ["#6A1B9A", "#AB47BC"], "gallery": ["#C2185B", "#F06292"]
+        "file": ["#E65100", "#FFA726"], "frameinput": ["#6A1B9A", "#AB47BC"], "gallery": ["#C2185B", "#F06292"],
+        "addgame": ["#1C2B4A", "#2C4170"]
     })
     // Lucent: the new design's own surfaces are tinted navy (dark) and ice blue (light), Lucent's blue
     // interface; the contrast demands of tst_push_appearance.qml hold for every accent on them.

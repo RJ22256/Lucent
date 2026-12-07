@@ -1225,6 +1225,24 @@
    "ru": "%1 FPS Не делится %2 Hz Равномерно: кадры остаются на экране неравномерно. Выберите монитор матча или установите дисплей на несколько %1"
   },
   {
+   "zh": "%1 FPS 游戏",
+   "src": "qml/HomePage.qml",
+   "zh-TW": "%1 FPS 遊戲",
+   "en": "%1 FPS game",
+   "ja": "%1 FPS のゲーム",
+   "ko": "%1 FPS 게임",
+   "nl": "%1 FPS-game",
+   "de": "%1-FPS-Spiel",
+   "es": "Juego a %1 FPS",
+   "fr": "Jeu à %1 FPS",
+   "it": "Gioco a %1 FPS",
+   "pt-BR": "Jogo a %1 FPS",
+   "tr": "%1 FPS oyun",
+   "ar": "لعبة بمعدل %1 إطارًا",
+   "pl": "Gra w %1 FPS",
+   "ru": "Игра на %1 FPS"
+  },
+  {
    "zh": "%1 FPS 游戏将以 %2 FPS 运行（%3× 补帧）",
    "src": "qml/PushQuickSetup.qml",
    "zh-TW": "%1 FPS 遊戲將以 %2 FPS 執行（%3× 補幀）",
@@ -7093,6 +7111,24 @@
    "ru": "Изображение PNG (*.png); изображение JPEG (*.jpg)"
   },
   {
+   "zh": "PNG 或 JPEG，例如游戏的封面或你自己的截图",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "PNG 或 JPEG，例如遊戲的封面或你自己的截圖",
+   "en": "PNG or JPEG, such as the game's cover or a screenshot of your own",
+   "ja": "PNG・JPEG。ゲームのカバーや自分のスクリーンショットなど",
+   "ko": "PNG 또는 JPEG. 게임 커버나 직접 찍은 스크린샷 등",
+   "nl": "PNG of JPEG, zoals de hoes van het spel of een eigen screenshot",
+   "de": "PNG oder JPEG, etwa das Cover des Spiels oder ein eigener Screenshot",
+   "es": "PNG o JPEG, como la portada del juego o una captura tuya",
+   "fr": "PNG ou JPEG, comme la jaquette du jeu ou une capture à vous",
+   "it": "PNG o JPEG, come la copertina del gioco o un tuo screenshot",
+   "pt-BR": "PNG ou JPEG, como a capa do jogo ou uma captura sua",
+   "tr": "PNG ya da JPEG; örneğin oyunun kapağı ya da kendi ekran görüntün",
+   "ar": "PNG أو JPEG، مثل غلاف اللعبة أو لقطة شاشة خاصة بك",
+   "pl": "PNG lub JPEG, np. okładka gry albo własny zrzut ekranu",
+   "ru": "PNG или JPEG, например обложка игры или ваш снимок экрана"
+  },
+  {
    "zh": "PS 键",
    "src": "qml/PushKbmDialog.qml",
    "zh-TW": "PS 鍵",
@@ -12349,6 +12385,24 @@
    "ru": "Не действительный файл.vpcolor"
   },
   {
+   "zh": "不用图片",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "不用圖片",
+   "en": "No picture",
+   "ja": "画像を使わない",
+   "ko": "그림 사용 안 함",
+   "nl": "Geen afbeelding",
+   "de": "Kein Bild",
+   "es": "Sin imagen",
+   "fr": "Sans image",
+   "it": "Senza immagine",
+   "pt-BR": "Sem imagem",
+   "tr": "Resim kullanma",
+   "ar": "بدون صورة",
+   "pl": "Bez obrazu",
+   "ru": "Без картинки"
+  },
+  {
    "zh": "不确定就选「自动」。采集 HDR：采集格式选 P010，这里选「HDR · PQ」（游戏机、显卡的 HDR10 都是 PQ）。「HDR · HLG」用于广播信号。「SDR · 709」是普通画面。变更需重连",
    "src": "qml/CaptureSourceDialog.qml",
    "zh-TW": "不確定就選「自動」。擷取 HDR：擷取格式選 P010，這裡選「HDR · PQ」（遊戲機、顯示卡的 HDR10 都是 PQ）。「HDR · HLG」用於廣播信號。「SDR · 709」是普通畫面。變更需重連",
@@ -12422,7 +12476,7 @@
   },
   {
    "zh": "不补帧",
-   "src": "qml/PushGamePresetsDialog.qml",
+   "src": "qml/HomePage.qml",
    "zh-TW": "不補幀",
    "en": "No frame generation",
    "ja": "フレーム生成なし",
@@ -15695,6 +15749,24 @@
    "ar": "نسختك الخاصة: مضبوطة لبطاقة RTX 4070 SUPER ومعالج i7-12700KF وذاكرة 32 GB",
    "pl": "Twoja własna wersja: dostrojona do RTX 4070 SUPER, i7-12700KF i 32 GB pamięci",
    "ru": "Ваша личная версия: настроена под RTX 4070 SUPER, i7-12700KF и 32 ГБ памяти"
+  },
+  {
+   "zh": "你的图片会被裁成正方形，保存在 Lucent 的设置文件夹里；原图不会被改动",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "你的圖片會被裁成正方形，儲存在 Lucent 的設定資料夾裡；原圖不會被改動",
+   "en": "Your picture is cut to a square and kept in Lucent's settings folder; the original is not changed",
+   "ja": "画像は正方形に切り抜かれ、Lucent の設定フォルダーに保存されます。元の画像は変更されません",
+   "ko": "그림은 정사각형으로 잘려 Lucent 설정 폴더에 저장됩니다. 원본은 바뀌지 않습니다",
+   "nl": "Je afbeelding wordt vierkant bijgesneden en in de instellingenmap van Lucent bewaard; het origineel blijft ongewijzigd",
+   "de": "Dein Bild wird quadratisch zugeschnitten und in Lucents Einstellungsordner gespeichert; das Original bleibt unverändert",
+   "es": "Tu imagen se recorta en cuadrado y se guarda en la carpeta de ajustes de Lucent; la original no cambia",
+   "fr": "Votre image est recadrée en carré et gardée dans le dossier des réglages de Lucent ; l'originale n'est pas modifiée",
+   "it": "La tua immagine viene ritagliata quadrata e salvata nella cartella delle impostazioni di Lucent; l'originale non cambia",
+   "pt-BR": "Sua imagem é cortada em quadrado e guardada na pasta de configurações do Lucent; a original não muda",
+   "tr": "Resmin kare olarak kırpılır ve Lucent'in ayarlar klasöründe saklanır; asıl dosya değişmez",
+   "ar": "تُقص صورتك إلى مربع وتُحفظ في مجلد إعدادات Lucent، ولا تتغير الصورة الأصلية",
+   "pl": "Obraz zostanie przycięty do kwadratu i zapisany w folderze ustawień Lucent; oryginał się nie zmieni",
+   "ru": "Картинка обрезается до квадрата и хранится в папке настроек Lucent; оригинал не меняется"
   },
   {
    "zh": "使用",
@@ -20235,7 +20307,7 @@
   },
   {
    "zh": "删除",
-   "src": "qml/ManagePresetsDialog.qml",
+   "src": "qml/LucentGameDialog.qml",
    "zh-TW": "刪除",
    "en": "Delete",
    "ja": "削除",
@@ -24195,7 +24267,7 @@
   },
   {
    "zh": "名称",
-   "src": "qml/PushGamePresetsDialog.qml",
+   "src": "qml/LucentGameDialog.qml",
    "zh-TW": "名稱",
    "en": "Name",
    "ja": "名前",
@@ -24248,6 +24320,24 @@
    "ru": "Название Я → А"
   },
   {
+   "zh": "名称、图标和颜色随时可改；它的设置在你选中它之后的更改中自动更新",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "名稱、圖示和顏色隨時可改；它的設定會隨你選中它之後的更改自動更新",
+   "en": "Change the name, icon and colour any time; its settings follow the changes you make while it is chosen",
+   "ja": "名前・アイコン・色はいつでも変更できます。設定は選択中に行った変更で自動的に更新されます",
+   "ko": "이름, 아이콘, 색상은 언제든 바꿀 수 있습니다. 설정은 선택한 동안 바꾼 내용으로 자동 업데이트됩니다",
+   "nl": "Naam, pictogram en kleur kun je altijd wijzigen; de instellingen volgen wat je verandert terwijl het spel gekozen is",
+   "de": "Name, Symbol und Farbe lassen sich jederzeit ändern; die Einstellungen folgen deinen Änderungen, solange das Spiel gewählt ist",
+   "es": "Cambia el nombre, el icono y el color cuando quieras; sus ajustes siguen los cambios que hagas mientras está elegido",
+   "fr": "Changez le nom, l'icône et la couleur quand vous voulez ; ses réglages suivent les changements faits pendant qu'il est choisi",
+   "it": "Nome, icona e colore si cambiano quando vuoi; le impostazioni seguono le modifiche fatte mentre è selezionato",
+   "pt-BR": "Mude o nome, o ícone e a cor quando quiser; as configurações acompanham as mudanças feitas enquanto ele está escolhido",
+   "tr": "Adı, simgeyi ve rengi istediğin zaman değiştir; ayarları, seçiliyken yaptığın değişiklikleri izler",
+   "ar": "غيّر الاسم والأيقونة واللون متى شئت، وتتبع إعداداتها التغييرات التي تجريها أثناء اختيارها",
+   "pl": "Nazwę, ikonę i kolor zmienisz w każdej chwili; ustawienia podążają za zmianami, gdy gra jest wybrana",
+   "ru": "Имя, значок и цвет можно менять в любой момент; настройки обновляются по изменениям, пока игра выбрана"
+  },
+  {
    "zh": "名称会显示在极简模式和导出页的预设菜单里",
    "src": "qml/SavePresetDialog.qml",
    "zh-TW": "名稱會顯示在極簡模式和匯出頁的預設選單裡",
@@ -24282,6 +24372,24 @@
    "ar": "الاسم باطل أو مستعمل بالفعل",
    "pl": "Nazwa jest nieprawidłowa lub już użyta",
    "ru": "Имя недействительно или уже используется"
+  },
+  {
+   "zh": "名称最多 40 个字符",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "名稱最多 40 個字元",
+   "en": "Names can be up to 40 characters",
+   "ja": "名前は 40 文字まで",
+   "ko": "이름은 최대 40자입니다",
+   "nl": "Namen mogen hoogstens 40 tekens lang zijn",
+   "de": "Namen haben höchstens 40 Zeichen",
+   "es": "El nombre admite hasta 40 caracteres",
+   "fr": "Le nom ne peut dépasser 40 caractères",
+   "it": "Il nome può avere al massimo 40 caratteri",
+   "pt-BR": "O nome pode ter até 40 caracteres",
+   "tr": "Ad en fazla 40 karakter olabilir",
+   "ar": "يمكن أن يصل الاسم إلى 40 حرفًا",
+   "pl": "Nazwa może mieć najwyżej 40 znaków",
+   "ru": "Имя — не длиннее 40 символов"
   },
   {
    "zh": "后台也转发手柄",
@@ -25148,6 +25256,24 @@
    "ru": "Приглушенный, когда показана сцена"
   },
   {
+   "zh": "图块改回显示名称的首字母和颜色",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "圖塊改回顯示名稱的首字母和顏色",
+   "en": "The tile shows the name's initials and a colour again",
+   "ja": "タイルは名前の頭文字と色の表示に戻ります",
+   "ko": "타일이 다시 이름 머리글자와 색상을 표시합니다",
+   "nl": "De tegel toont weer de initialen van de naam en een kleur",
+   "de": "Die Kachel zeigt wieder die Initialen des Namens und eine Farbe",
+   "es": "El mosaico vuelve a mostrar las iniciales y un color",
+   "fr": "La tuile affiche de nouveau les initiales du nom et une couleur",
+   "it": "Il riquadro torna a mostrare le iniziali e un colore",
+   "pt-BR": "O bloco volta a mostrar as iniciais do nome e uma cor",
+   "tr": "Kutucuk yeniden adın baş harflerini ve bir rengi gösterir",
+   "ar": "يعود المربع إلى عرض الأحرف الأولى من الاسم ولون",
+   "pl": "Kafelek znów pokazuje inicjały nazwy i kolor",
+   "ru": "Плитка снова показывает инициалы и цвет"
+  },
+  {
    "zh": "图形字幕数据无效或超出缓存上限",
    "src": "src/engine/Subtitles.cpp",
    "zh-TW": "圖形字幕資料無效或超出快取上限",
@@ -25182,6 +25308,24 @@
    "ar": "الرسومات",
    "pl": "Grafika",
    "ru": "Графика"
+  },
+  {
+   "zh": "图标",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "圖示",
+   "en": "Icon",
+   "ja": "アイコン",
+   "ko": "아이콘",
+   "nl": "Pictogram",
+   "de": "Symbol",
+   "es": "Icono",
+   "fr": "Icône",
+   "it": "Icona",
+   "pt-BR": "Ícone",
+   "tr": "Simge",
+   "ar": "الأيقونة",
+   "pl": "Ikona",
+   "ru": "Значок"
   },
   {
    "zh": "图片",
@@ -34544,6 +34688,24 @@
    "ru": "Звук играет в тот момент, когда он приходит, поэтому раньше не имеет эффекта."
   },
   {
+   "zh": "已经有同名的游戏",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "已經有同名的遊戲",
+   "en": "There is already a game with this name",
+   "ja": "同じ名前のゲームがすでにあります",
+   "ko": "같은 이름의 게임이 이미 있습니다",
+   "nl": "Er is al een spel met deze naam",
+   "de": "Es gibt schon ein Spiel mit diesem Namen",
+   "es": "Ya hay un juego con este nombre",
+   "fr": "Un jeu porte déjà ce nom",
+   "it": "Esiste già un gioco con questo nome",
+   "pt-BR": "Já existe um jogo com este nome",
+   "tr": "Bu adla bir oyun zaten var",
+   "ar": "توجد لعبة بهذا الاسم بالفعل",
+   "pl": "Gra o tej nazwie już istnieje",
+   "ru": "Игра с таким названием уже есть"
+  },
+  {
    "zh": "已结束 PS5 手柄控制：PS5 同一时间只允许一个远程游玩连接",
    "src": "src/ui/bridge/RemotePlay.cpp",
    "zh-TW": "已結束 PS5 手把控制：PS5 同一時間只允許一個遠程遊玩連線",
@@ -41961,6 +42123,24 @@
    "ru": "Превращает обычное видео в HDR: ярче с более насыщенным цветом на мониторе HDR. потребности WindowsHDR на"
   },
   {
+   "zh": "把现在的设置存成一款游戏，用你自己的图标",
+   "src": "qml/HomePage.qml",
+   "zh-TW": "把現在的設定存成一款遊戲，用你自己的圖示",
+   "en": "Save the settings in use as a game, with an icon of your own",
+   "ja": "今の設定をゲームとして保存し、自分のアイコンを付けます",
+   "ko": "현재 설정을 게임으로 저장하고 직접 고른 아이콘을 붙입니다",
+   "nl": "Bewaar de huidige instellingen als een spel, met een eigen pictogram",
+   "de": "Speichere die aktuellen Einstellungen als Spiel, mit eigenem Symbol",
+   "es": "Guarda los ajustes actuales como un juego, con tu propio icono",
+   "fr": "Enregistrez les réglages actuels comme un jeu, avec votre propre icône",
+   "it": "Salva le impostazioni attuali come un gioco, con una tua icona",
+   "pt-BR": "Salve as configurações atuais como um jogo, com um ícone seu",
+   "tr": "Kullandığın ayarları kendi simgenle bir oyun olarak kaydet",
+   "ar": "احفظ الإعدادات الحالية كلعبة بأيقونة من اختيارك",
+   "pl": "Zapisz bieżące ustawienia jako grę, z własną ikoną",
+   "ru": "Сохраните текущие настройки как игру со своим значком"
+  },
+  {
    "zh": "把电脑手柄当作主机上的 Xbox 手柄（1 号）",
    "src": "qml/PcSourceDialog.qml",
    "zh-TW": "把電腦手把當作主機上的 Xbox 手把（1 號）",
@@ -42067,6 +42247,24 @@
    "ar": "يضيف ميكروفون هذا الكمبيوتر إلى الدردشة الصوتية في PS5 (الحفلة والدردشة داخل اللعبة). يستخدم الميكروفون المختار في الإعدادات ← التسجيل؛ يسري عند الاتصال التالي.",
    "pl": "Włącza mikrofon tego komputera do czatu głosowego PS5 (impreza i czat w grze). Używa mikrofonu wybranego w Ustawienia → Nagrywanie; działa od następnego połączenia.",
    "ru": "Подключает микрофон этого компьютера к голосовому чату PS5 (группа и чат в игре). Использует микрофон, выбранный в «Настройки → Запись»; действует со следующего подключения."
+  },
+  {
+   "zh": "把这款游戏的设置换成你现在使用的设置",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "把這款遊戲的設定換成你現在使用的設定",
+   "en": "Replace this game's settings with the ones you are using now",
+   "ja": "このゲームの設定を今使っている設定に置き換えます",
+   "ko": "이 게임의 설정을 지금 쓰는 설정으로 바꿉니다",
+   "nl": "Vervang de instellingen van dit spel door de huidige",
+   "de": "Ersetzt die Einstellungen dieses Spiels durch die aktuellen",
+   "es": "Sustituye los ajustes de este juego por los que usas ahora",
+   "fr": "Remplace les réglages de ce jeu par ceux utilisés maintenant",
+   "it": "Sostituisce le impostazioni di questo gioco con quelle attuali",
+   "pt-BR": "Substitui as configurações deste jogo pelas que você usa agora",
+   "tr": "Bu oyunun ayarlarını şu an kullandıklarınla değiştir",
+   "ar": "استبدل إعدادات هذه اللعبة بالإعدادات التي تستخدمها الآن",
+   "pl": "Zastąp ustawienia tej gry tymi, których używasz teraz",
+   "ru": "Заменить настройки этой игры текущими"
   },
   {
    "zh": "把采集卡的 HDMI 输出（直通）接到电视或第二台显示器，Lucent 画面放在电脑显示器上，两块屏幕并排",
@@ -43021,6 +43219,24 @@
    "ar": "رمز جديد",
    "pl": "Nowy token",
    "ru": "Новый токен"
+  },
+  {
+   "zh": "换一张图片",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "換一張圖片",
+   "en": "Choose another picture",
+   "ja": "別の画像を選ぶ",
+   "ko": "다른 그림 선택",
+   "nl": "Andere afbeelding kiezen",
+   "de": "Anderes Bild wählen",
+   "es": "Elegir otra imagen",
+   "fr": "Choisir une autre image",
+   "it": "Scegli un'altra immagine",
+   "pt-BR": "Escolher outra imagem",
+   "tr": "Başka resim seç",
+   "ar": "اختر صورة أخرى",
+   "pl": "Wybierz inny obraz",
+   "ru": "Выбрать другую картинку"
   },
   {
    "zh": "排序",
@@ -49271,6 +49487,24 @@
    "ru": "Не более 4 рамок; сначала удалите одну"
   },
   {
+   "zh": "最多 50 款游戏",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "最多 50 款遊戲",
+   "en": "Up to 50 games",
+   "ja": "ゲームは 50 本まで",
+   "ko": "게임은 최대 50개",
+   "nl": "Hoogstens 50 spellen",
+   "de": "Höchstens 50 Spiele",
+   "es": "Hasta 50 juegos",
+   "fr": "50 jeux au maximum",
+   "it": "Al massimo 50 giochi",
+   "pt-BR": "Até 50 jogos",
+   "tr": "En fazla 50 oyun",
+   "ar": "حتى 50 لعبة",
+   "pl": "Najwyżej 50 gier",
+   "ru": "Не больше 50 игр"
+  },
+  {
    "zh": "最多人脸",
    "src": "qml/BeautyEditor.qml",
    "zh-TW": "最多人臉",
@@ -52599,6 +52833,24 @@
    "ar": "تحميل نموذج الترجمة...",
    "pl": "Pobieranie modelu tłumaczenia...",
    "ru": "Скачать модель перевода..."
+  },
+  {
+   "zh": "正在使用",
+   "src": "qml/HomePage.qml",
+   "zh-TW": "正在使用",
+   "en": "In use",
+   "ja": "使用中",
+   "ko": "사용 중",
+   "nl": "In gebruik",
+   "de": "Aktiv",
+   "es": "En uso",
+   "fr": "En cours",
+   "it": "In uso",
+   "pt-BR": "Em uso",
+   "tr": "Kullanımda",
+   "ar": "قيد الاستخدام",
+   "pl": "W użyciu",
+   "ru": "Используется"
   },
   {
    "zh": "正在使用 %1",
@@ -56489,6 +56741,24 @@
    "ru": "Нет набора областей HUD: используйте «Настройка областей HUD», чтобы найти их автоматически, если это необходимо."
   },
   {
+   "zh": "没能保存，请再试一次",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "沒能儲存，請再試一次",
+   "en": "Could not save. Try again",
+   "ja": "保存できませんでした。もう一度お試しください",
+   "ko": "저장하지 못했습니다. 다시 시도하세요",
+   "nl": "Opslaan is mislukt. Probeer het opnieuw",
+   "de": "Speichern hat nicht geklappt. Bitte noch einmal versuchen",
+   "es": "No se pudo guardar. Inténtalo de nuevo",
+   "fr": "Échec de l'enregistrement. Réessayez",
+   "it": "Salvataggio non riuscito. Riprova",
+   "pt-BR": "Não foi possível salvar. Tente de novo",
+   "tr": "Kaydedilemedi. Tekrar dene",
+   "ar": "تعذّر الحفظ. حاول مرة أخرى",
+   "pl": "Nie udało się zapisać. Spróbuj ponownie",
+   "ru": "Не удалось сохранить. Попробуйте ещё раз"
+  },
+  {
    "zh": "没能启动",
    "src": "qml/PushOptimizeDialog.qml",
    "zh-TW": "沒能啟動",
@@ -57426,7 +57696,7 @@
   },
   {
    "zh": "添加游戏",
-   "src": "qml/PushNativePage.qml",
+   "src": "qml/HomePage.qml",
    "zh-TW": "新增遊戲",
    "en": "Add a game",
    "ja": "ゲームを追加",
@@ -57768,7 +58038,7 @@
   },
   {
    "zh": "游戏名称",
-   "src": "qml/PushQuickSetup.qml",
+   "src": "qml/LucentGameDialog.qml",
    "zh-TW": "遊戲名稱",
    "en": "Game name",
    "ja": "ゲーム名",
@@ -57801,6 +58071,24 @@
    "ar": "إظهار طريقة فتح القائمة عند بدء اللعبة",
    "pl": "Informuj przy starcie gry, jak otworzyć menu",
    "ru": "Показывать при запуске игры, как открыть меню"
+  },
+  {
+   "zh": "游戏图块会记住现在的设置：游戏帧率、补帧、AI 画面增强、HUD 保护和裁剪。之后在首页选中它，就会切换到这些设置",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "遊戲圖塊會記住現在的設定：遊戲幀率、補幀、AI 畫面增強、HUD 保護和裁剪。之後在首頁選中它，就會切換到這些設定",
+   "en": "A game tile remembers the settings in use now: the game frame rate, frame generation, AI enhancement, HUD protection and crop. Choose it on the home page later to switch to them",
+   "ja": "ゲームタイルは今の設定（ゲームのフレームレート、フレーム生成、AI 画質向上、HUD 保護、トリミング）を記憶します。あとでホームで選ぶと、その設定に切り替わります",
+   "ko": "게임 타일은 지금의 설정(게임 프레임 레이트, 프레임 생성, AI 화질 향상, HUD 보호, 자르기)을 기억합니다. 나중에 홈에서 선택하면 그 설정으로 바뀝니다",
+   "nl": "Een speltegel onthoudt de huidige instellingen: framerate van het spel, framegeneratie, AI-beeldverbetering, HUD-bescherming en bijsnijden. Kies hem later op de startpagina om ze terug te zetten",
+   "de": "Eine Spielkachel merkt sich die aktuellen Einstellungen: Bildrate des Spiels, Frame-Generierung, KI-Bildverbesserung, HUD-Schutz und Zuschnitt. Wähle sie später auf der Startseite, um zu ihnen zu wechseln",
+   "es": "Un mosaico de juego recuerda los ajustes actuales: fotogramas del juego, generación de fotogramas, mejora con IA, protección del HUD y recorte. Elígelo luego en la página de inicio para volver a ellos",
+   "fr": "Une tuile de jeu retient les réglages actuels : fréquence d'images du jeu, génération d'images, amélioration IA, protection du HUD et recadrage. Choisissez-la plus tard sur l'accueil pour y revenir",
+   "it": "Un riquadro di gioco ricorda le impostazioni attuali: frame rate del gioco, generazione di fotogrammi, miglioramento IA, protezione HUD e ritaglio. Sceglilo poi nella home per tornarci",
+   "pt-BR": "Um bloco de jogo guarda as configurações atuais: taxa de quadros do jogo, geração de quadros, aprimoramento por IA, proteção do HUD e corte. Escolha-o depois na tela inicial para voltar a elas",
+   "tr": "Bir oyun kutucuğu şimdiki ayarları hatırlar: oyunun kare hızı, kare üretimi, yapay zekâ ile iyileştirme, HUD koruması ve kırpma. Daha sonra ana sayfada seçince bu ayarlara geçilir",
+   "ar": "يتذكر مربع اللعبة الإعدادات الحالية: معدل إطارات اللعبة وتوليد الإطارات وتحسين الصورة بالذكاء الاصطناعي وحماية واجهة HUD والقص. اختره لاحقًا في الصفحة الرئيسية للعودة إليها",
+   "pl": "Kafelek gry zapamiętuje bieżące ustawienia: liczbę klatek gry, generowanie klatek, ulepszanie obrazu AI, ochronę HUD i kadrowanie. Wybierz go później na stronie głównej, by do nich wrócić",
+   "ru": "Плитка игры запоминает текущие настройки: частоту кадров игры, генерацию кадров, улучшение ИИ, защиту HUD и обрезку. Выберите её потом на главной, чтобы вернуться к ним"
   },
   {
    "zh": "游戏声音",
@@ -58161,6 +58449,24 @@
    "ar": "How many new pictures the game itself draws each second. The console sends a fixed 60 Hz or 120 Hz signal; at 60 Hz a 30 FPS game repeats every picture once. Lucent drops the repeats and decides from the game frame rate how many frames to generate",
    "pl": "Ile nowych zdjęć sama gra rysuje każdą sekundę. Konsola wysyła stały sygnał 60 Hz lub 120 Hz; przy 60 Hz gra 30 FPS powtarza każde zdjęcie raz. Lucent upuszcza powtórzenia i decyduje na podstawie liczby klatek do wygenerowania",
    "ru": "Сколько новых картинок рисует сама игра каждую секунду. Консоль посылает фиксированный сигнал 60 Hz или 120 Hz; при 60 Hz игра 30 FPS повторяет каждое изображение один раз. Lucent отбрасывает повторы и решает из игровой частоты кадров, сколько кадров генерировать"
+  },
+  {
+   "zh": "游戏选项",
+   "src": "qml/LucentSourceRow.qml",
+   "zh-TW": "遊戲選項",
+   "en": "Game options",
+   "ja": "ゲームのオプション",
+   "ko": "게임 옵션",
+   "nl": "Spelopties",
+   "de": "Spieloptionen",
+   "es": "Opciones del juego",
+   "fr": "Options du jeu",
+   "it": "Opzioni del gioco",
+   "pt-BR": "Opções do jogo",
+   "tr": "Oyun seçenekleri",
+   "ar": "خيارات اللعبة",
+   "pl": "Opcje gry",
+   "ru": "Параметры игры"
   },
   {
    "zh": "游戏配置",
@@ -59385,6 +59691,24 @@
    "ar": "شاشتان معا في حركة بطيئة مع هاتفك (240 FPS أكثر دقة وضغط الزر بضع مرات",
    "pl": "Filmuj oba ekrany w zwolnionym tempie telefonem (240 FPS jest bardziej precyzyjne) i naciśnij kilka razy przycisk",
    "ru": "Снимите оба экрана в замедленном режиме с помощью телефона (240 FPS более точно) и нажмите кнопку несколько раз."
+  },
+  {
+   "zh": "用现在的设置更新",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "用現在的設定更新",
+   "en": "Update with the current settings",
+   "ja": "今の設定で更新",
+   "ko": "현재 설정으로 업데이트",
+   "nl": "Bijwerken met de huidige instellingen",
+   "de": "Mit den aktuellen Einstellungen aktualisieren",
+   "es": "Actualizar con los ajustes actuales",
+   "fr": "Mettre à jour avec les réglages actuels",
+   "it": "Aggiorna con le impostazioni attuali",
+   "pt-BR": "Atualizar com as configurações atuais",
+   "tr": "Şimdiki ayarlarla güncelle",
+   "ar": "التحديث بالإعدادات الحالية",
+   "pl": "Zaktualizuj bieżącymi ustawieniami",
+   "ru": "Обновить текущими настройками"
   },
   {
    "zh": "用的是设置里选的码率或上传预设（%1 Mbps）。在这里选别的一项才会改掉它",
@@ -62430,7 +62754,7 @@
   },
   {
    "zh": "移除图片",
-   "src": "qml/StudioPage.qml",
+   "src": "qml/LucentGameDialog.qml",
    "zh-TW": "移除圖片",
    "en": "Remove picture",
    "ja": "画像を削除",
@@ -64731,6 +65055,24 @@
    "ar": "Edit scene",
    "pl": "Edytuj scenę",
    "ru": "Редактировать сцену"
+  },
+  {
+   "zh": "编辑游戏",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "編輯遊戲",
+   "en": "Edit game",
+   "ja": "ゲームを編集",
+   "ko": "게임 편집",
+   "nl": "Spel bewerken",
+   "de": "Spiel bearbeiten",
+   "es": "Editar juego",
+   "fr": "Modifier le jeu",
+   "it": "Modifica gioco",
+   "pt-BR": "Editar jogo",
+   "tr": "Oyunu düzenle",
+   "ar": "تعديل اللعبة",
+   "pl": "Edytuj grę",
+   "ru": "Изменить игру"
   },
   {
    "zh": "缺少 PushFlow 运行组件，请重新安装 Lucent",
@@ -68658,6 +69000,42 @@
    "ru": "Выделение кадров: каждый кадр показывает, как только он прибывает, наименьшую задержку"
   },
   {
+   "zh": "补帧到 %1 FPS",
+   "src": "qml/HomePage.qml",
+   "zh-TW": "補幀到 %1 FPS",
+   "en": "Frame generation to %1 FPS",
+   "ja": "%1 FPS までフレーム生成",
+   "ko": "%1 FPS로 프레임 생성",
+   "nl": "Framegeneratie naar %1 FPS",
+   "de": "Frame-Generierung auf %1 FPS",
+   "es": "Generación de fotogramas a %1 FPS",
+   "fr": "Génération d'images à %1 FPS",
+   "it": "Generazione fotogrammi a %1 FPS",
+   "pt-BR": "Geração de quadros para %1 FPS",
+   "tr": "%1 FPS'ye kare üretimi",
+   "ar": "توليد الإطارات إلى %1 إطارًا",
+   "pl": "Generowanie klatek do %1 FPS",
+   "ru": "Генерация кадров до %1 FPS"
+  },
+  {
+   "zh": "补帧到显示器刷新率",
+   "src": "qml/HomePage.qml",
+   "zh-TW": "補幀到顯示器更新率",
+   "en": "Frame generation to the monitor's refresh rate",
+   "ja": "モニターのリフレッシュレートまでフレーム生成",
+   "ko": "모니터 주사율까지 프레임 생성",
+   "nl": "Framegeneratie naar de verversingssnelheid van de monitor",
+   "de": "Frame-Generierung auf die Bildwiederholrate des Monitors",
+   "es": "Generación de fotogramas a la frecuencia del monitor",
+   "fr": "Génération d'images à la fréquence de l'écran",
+   "it": "Generazione fotogrammi alla frequenza del monitor",
+   "pt-BR": "Geração de quadros até a taxa do monitor",
+   "tr": "Monitörün yenileme hızına kare üretimi",
+   "ar": "توليد الإطارات حتى معدل تحديث الشاشة",
+   "pl": "Generowanie klatek do odświeżania monitora",
+   "ru": "Генерация кадров до частоты монитора"
+  },
+  {
    "zh": "补帧只能放在链路最后",
    "src": "src/engine/EffectChain.cpp",
    "zh-TW": "補幀只能放在鏈路最後",
@@ -71915,6 +72293,24 @@
    "ar": "Enter a valid HTTP, HTTPS, RTSP, RTP, or UDP video URL.",
    "pl": "Enter a valid HTTP, HTTPS, RTSP, RTP, or UDP video URL.",
    "ru": "Enter a valid HTTP, HTTPS, RTSP, RTP, or UDP video URL."
+  },
+  {
+   "zh": "请输入游戏名称",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "請輸入遊戲名稱",
+   "en": "Enter the game's name",
+   "ja": "ゲーム名を入力してください",
+   "ko": "게임 이름을 입력하세요",
+   "nl": "Vul de naam van het spel in",
+   "de": "Gib den Namen des Spiels ein",
+   "es": "Escribe el nombre del juego",
+   "fr": "Saisissez le nom du jeu",
+   "it": "Inserisci il nome del gioco",
+   "pt-BR": "Digite o nome do jogo",
+   "tr": "Oyunun adını yaz",
+   "ar": "أدخل اسم اللعبة",
+   "pl": "Wpisz nazwę gry",
+   "ru": "Введите название игры"
   },
   {
    "zh": "请选择",
@@ -77264,7 +77660,7 @@
   },
   {
    "zh": "选择图片",
-   "src": "src/ui/bridge/PushStudio.cpp",
+   "src": "qml/LucentGameDialog.qml",
    "zh-TW": "選擇圖片",
    "en": "Choose picture",
    "ja": "画像を選ぶ",
@@ -77369,6 +77765,24 @@
    "ar": "ملف الاختيار",
    "pl": "Wybierz plik",
    "ru": "Выберите файл"
+  },
+  {
+   "zh": "选择游戏图标",
+   "src": "qml/LucentGameDialog.qml",
+   "zh-TW": "選擇遊戲圖示",
+   "en": "Choose the game's icon",
+   "ja": "ゲームのアイコンを選ぶ",
+   "ko": "게임 아이콘 선택",
+   "nl": "Kies het pictogram van het spel",
+   "de": "Symbol des Spiels wählen",
+   "es": "Elige el icono del juego",
+   "fr": "Choisir l'icône du jeu",
+   "it": "Scegli l'icona del gioco",
+   "pt-BR": "Escolha o ícone do jogo",
+   "tr": "Oyunun simgesini seç",
+   "ar": "اختر أيقونة اللعبة",
+   "pl": "Wybierz ikonę gry",
+   "ru": "Выберите значок игры"
   },
   {
    "zh": "选择目标帧率",

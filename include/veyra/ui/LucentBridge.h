@@ -39,6 +39,15 @@ public:
     Q_INVOKABLE void showInFolder(const QString& path) const;
     // To the Recycle Bin, never deleted outright.
     Q_INVOKABLE bool recycleFile(const QString& path) const;
+    // Game tiles (LucentGames.js): asks for a picture (Windows' own file dialog, titled `title`), makes a square
+    // icon of it with rounded corners in the data folder's game-icons, and returns its file URL ("" when nothing
+    // was chosen or the picture could not be read). The original file is never changed or needed again.
+    Q_INVOKABLE QString importGameIcon(const QString& title);
+    // Deletes an icon importGameIcon made (only files in game-icons).
+    Q_INVOKABLE bool removeGameIcon(const QString& url);
+    // main.cpp: where this run keeps its settings (the game icons go beside them).
+    void setDataDirectory(const QString& dir) { dataDir_ = dir; }
+
     // Starts a hidden helper that waits for this process to end and then starts Lucent again. True when it
     // started: the interface then closes the main window (the engine's teardown runs as on any close).
     Q_INVOKABLE bool restart() const;
@@ -52,6 +61,7 @@ signals:
 private:
     QString appDir_;
     QString fontFamily_;
+    QString dataDir_;
 };
 
 }  // namespace veyra::ui

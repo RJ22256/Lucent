@@ -1108,6 +1108,7 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     engine.rootContext()->setContextProperty(QStringLiteral("vyTest"), testOptions);
     // Lucent: the interface's `lucent` object (ReShade, the gallery, the font).
     static ui::LucentBridge lucentBridge(QCoreApplication::applicationDirPath(), lucentFont);
+    lucentBridge.setDataDirectory(QString::fromStdWString(dataDirectory.wstring()));
     engine.rootContext()->setContextProperty(QStringLiteral("lucent"), &lucentBridge);
     // Lucent: with ReShade switched on, the first source waits until ReShade is loaded (after the window's first
     // frame, veyra/LucentReShade.h): a picture session that made its device before would have no effects.

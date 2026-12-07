@@ -139,3 +139,4 @@ LucentSourceRow 1.0 LucentSourceRow.qml
 LucentControlCenter 1.0 LucentControlCenter.qml
 LucentGallery 1.0 LucentGallery.qml
 LucentWaves 1.0 LucentWaves.qml
+LucentGameDialog 1.0 LucentGameDialog.qml

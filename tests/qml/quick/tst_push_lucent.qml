@@ -2,7 +2,7 @@
 // Part of Lucent, a modified version of PushFPS (itself a modified version of Veyra).
 //
 // Lucent's PS5 design: its theme flags, the top bar, the row of source tiles, the home page laid out under the row,
-// the gallery's empty state, the Control Center's cards and the moving backdrop. (The main window itself is in no
+// the game tiles and their editor, the gallery's empty state, the Control Center's cards and the moving backdrop. (The main window itself is in no
 // test, as tst_push_design.qml says; its parts are.)
 import QtQuick
 import QtTest
@@ -40,6 +40,12 @@ Item {
         function restartLucent() {}
     }
     LucentControlCenter { id: cc; owner: fixture.Window.window; shell: shellStub; shown: false }
+    // The game editor works on a quick setup of its own here (HomePage's in the app), in a stand-in dialog host.
+    PushQuickSetup { id: quick; width: 560; x: 1700; visible: false; keepsProfiles: false }
+    Item { id: host; anchors.fill: parent; z: 10; property string dialog: ""; property real motionScale: 1; function close() { dialog = "" } }
+    LucentGameDialog { id: gameEditor; dialogHost: host; quick: quick }
+    SignalSpy { id: optionAsks; target: row; signalName: "optionsRequested" }
+    SignalSpy { id: gameAsks; target: home; signalName: "requestGameDialog" }
 
     SignalSpy { id: pages; target: top; signalName: "requestPage" }
     SignalSpy { id: centres; target: top; signalName: "requestControlCenter" }
@@ -54,10 +60,12 @@ Item {
             savedPreferences = veyra.preferences
             veyra.preferences = ({})
             Theme.design = "ps5"; Theme.mode = "default"; Theme.accentName = "blue"
-            for (const spy of [pages, centres, closes, opened]) spy.clear()
+            for (const spy of [pages, centres, closes, opened, optionAsks, gameAsks]) spy.clear()
+            host.dialog = ""
             row.selected = 0
         }
         function cleanup() {
+            host.dialog = ""
             top.visible = false; row.visible = false; home.visible = false; gallery.visible = false; waves.visible = false
             Theme.design = "legacy"; Theme.mode = "default"; Theme.reduced = false
             veyra.preferences = savedPreferences
@@ -143,6 +151,144 @@ Item {
             verify(!home.ps5Layout)
             compare(home.videoViewport.y, home.paneMargin + 1)
             tryVerify(function() { return drawn(control(home, "home-desk-sources")) })
+        }
+
+        // A game's tile: its own picture, or its initials in its colour pair; its options button only on it.
+        function test_a_game_tile_shows_its_icon_or_its_initials() {
+            const icon = Qt.resolvedUrl("../../../qml/Veyra/logo.png").toString()
+            row.tiles = [{ id: "capture", glyph: "video", title: "Capture card" },
+                         { id: "game:Elden Ring", glyph: "gamepad", title: "Elden Ring", image: "", initials: "ER",
+                           colours: ["#C92A2A", "#FF6B6B"], editable: true },
+                         { id: "game:GT7", glyph: "gamepad", title: "GT7", image: icon, initials: "GT", editable: true },
+                         { id: "addgame", glyph: "plus", title: "Add game" }]
+            row.visible = true
+            const er = control(row, "lucent-ps5-tile-game:Elden Ring"), gt = control(row, "lucent-ps5-tile-game:GT7")
+            tryVerify(function() { return drawn(er) && drawn(gt) })
+            const erImage = findChild(er, "lucent-ps5-tile-image"), gtImage = findChild(gt, "lucent-ps5-tile-image")
+            verify(!erImage.visible, "no picture: the initials")
+            verify(gtImage.visible, "a picture: the picture")
+            tryVerify(function() { return gtImage.status === Image.Ready }, 3000, "the icon loads from its file")
+            verify(!findChild(er, "lucent-ps5-tile-options").visible, "the options button only on the selected game")
+            verify(!findChild(control(row, "lucent-ps5-tile-capture"), "lucent-ps5-tile-options").visible, "and never on a source")
+            row.forceActiveFocus()
+            keyClick(Qt.Key_Right)
+            compare(row.selected, 1)
+            const options = findChild(er, "lucent-ps5-tile-options")
+            tryVerify(function() { return drawn(options) })
+            mouseClick(options)
+            compare(optionAsks.count, 1)
+            compare(optionAsks.signalArguments[0][0], "game:Elden Ring")
+            compare(opened.count, 0, "the options button does not also open the game")
+            mouseMove(fixture, 1560, 880)   // (away from the row: a tile under a still pointer would take the selection)
+            row.forceActiveFocus()
+            keyClick(Qt.Key_Menu)
+            compare(optionAsks.count, 2, "the Menu key asks for the options too")
+            keyClick(Qt.Key_Right); keyClick(Qt.Key_Right)
+            keyClick(Qt.Key_Menu)
+            compare(optionAsks.count, 2, "not for the add-game tile")
+            keyClick(Qt.Key_Return)
+            compare(opened.signalArguments[opened.count - 1][0], "addgame")
+            row.tiles = [{ id: "capture", glyph: "video", title: "Capture card" }, { id: "ps5", glyph: "gamepad", title: "PS5" },
+                         { id: "gallery", glyph: "image", title: "Gallery" }]
+        }
+
+        function test_the_home_page_has_a_tile_for_each_game() {
+            const icon = Qt.resolvedUrl("../../../qml/Veyra/logo.png").toString()
+            home.quickSetupItem.keepsProfiles = false
+            veyra.preferences = ({
+                pushProfiles: JSON.stringify({ v: 1, games: [
+                    { name: "Elden Ring", console: "ps5", fps: 60, target: "120", enhance: true },
+                    { name: "Gran Turismo 7", console: "ps5", fps: 60, target: "monitor" }] }),
+                lucentGameTiles: JSON.stringify({ v: 1, icons: { "Gran Turismo 7": icon,
+                                                               "Not a game": "file:///C:/x.png", "Bad": "https://example.com/x.png" },
+                                                  colours: { "Elden Ring": 3 } })
+            })
+            home.visible = true
+            const ids = home.ps5Tiles.map(t => t.id)
+            const er = ids.indexOf("game:Elden Ring"), gt = ids.indexOf("game:Gran Turismo 7"), add = ids.indexOf("addgame")
+            verify(er > 0 && gt === er + 1 && add === gt + 1, "the games after the capture card, then the tile that adds one: " + ids.join(","))
+            compare(ids[ids.length - 1], "gallery")
+            const erTile = home.ps5Tiles[er], gtTile = home.ps5Tiles[gt]
+            compare(erTile.image, "")
+            compare(erTile.initials, "ER")
+            compare(erTile.colours[0], "#C92A2A", "the colour chosen for it")
+            compare(gtTile.image, icon)
+            verify(home.gameTiles.icons["Bad"] === undefined, "only pictures on this PC")
+            compare(gtTile.initials, "GT")
+            verify(erTile.editable && gtTile.editable && home.ps5Tiles[add].editable !== true)
+            compare(home.ps5Sub("game:Elden Ring"), "60 FPS 游戏 · 补帧到 120 FPS · AI 画面增强")
+            compare(home.ps5Sub("game:Gran Turismo 7"), "60 FPS 游戏 · 补帧到显示器刷新率")
+            home.ps5Open("addgame")
+            compare(gameAsks.count, 1)
+            compare(gameAsks.signalArguments[0][0], "", "the add-game tile asks for an empty editor")
+            const sources = control(home, "lucent-ps5-sources")
+            sources.optionsRequested("game:Elden Ring")
+            compare(gameAsks.count, 2)
+            compare(gameAsks.signalArguments[1][0], "Elden Ring")
+            // Choosing a game applies it.
+            home.ps5Open("game:Gran Turismo 7")
+            compare(JSON.parse(veyra.preferences.pushProfiles).game, "Gran Turismo 7")
+            compare(home.ps5Sub("game:Gran Turismo 7"), "正在使用 · 60 FPS 游戏 · 补帧到显示器刷新率")
+            home.quickSetupItem.keepsProfiles = true
+        }
+
+        function test_the_game_editor_adds_renames_and_deletes_a_game() {
+            gameEditor.gameName = ""
+            host.dialog = "lucent-game"
+            tryVerify(function() { return gameEditor.shown })
+            verify(gameEditor.adding)
+            verify(!control(gameEditor, "lucent-game-pick-icon").enabled, "no Lucent object in the tests: no picture to pick")
+            verify(!control(gameEditor, "lucent-game-settings-row").visible, "a new game takes the settings in use")
+            const name = control(gameEditor, "lucent-game-name")
+            gameEditor.save()
+            compare(control(gameEditor, "lucent-game-problem").text, "请输入游戏名称")
+            name.text = "x".repeat(41)
+            gameEditor.save()
+            compare(gameEditor.problem, "名称最多 40 个字符")
+            name.text = "  Astro Bot  "
+            gameEditor.pendingColour = 5
+            gameEditor.save()
+            compare(host.dialog, "", "saved: the editor closes")
+            let p = JSON.parse(veyra.preferences.pushProfiles)
+            compare(p.games.length, 1)
+            compare(p.games[0].name, "Astro Bot", "the name without its spaces")
+            compare(p.game, "Astro Bot", "and it is the game in use")
+            let t = JSON.parse(veyra.preferences.lucentGameTiles)
+            compare(t.colours["Astro Bot"], 5)
+            // The same name again.
+            gameEditor.gameName = ""
+            host.dialog = "lucent-game"
+            tryVerify(function() { return gameEditor.shown })
+            compare(name.text, "", "each opening starts from the game as it is")
+            name.text = "Astro Bot"
+            gameEditor.save()
+            compare(gameEditor.problem, "已经有同名的游戏")
+            host.dialog = ""
+            // Renamed: the colour goes with it; the settings stay unless asked.
+            gameEditor.gameName = "Astro Bot"
+            host.dialog = "lucent-game"
+            tryVerify(function() { return gameEditor.shown })
+            verify(!gameEditor.adding)
+            compare(name.text, "Astro Bot")
+            compare(gameEditor.pendingColour, 5)
+            verify(control(gameEditor, "lucent-game-settings-row").visible)
+            name.text = "Astro Bot 2"
+            gameEditor.save()
+            compare(host.dialog, "")
+            p = JSON.parse(veyra.preferences.pushProfiles)
+            compare(p.games.map(g => g.name).join(","), "Astro Bot 2")
+            compare(p.game, "Astro Bot 2")
+            t = JSON.parse(veyra.preferences.lucentGameTiles)
+            compare(t.colours["Astro Bot 2"], 5)
+            verify(t.colours["Astro Bot"] === undefined)
+            // Deleted: the profile and its colour.
+            gameEditor.gameName = "Astro Bot 2"
+            host.dialog = "lucent-game"
+            tryVerify(function() { return gameEditor.shown })
+            gameEditor.actionTriggered("删除")
+            compare(host.dialog, "")
+            compare(JSON.parse(veyra.preferences.pushProfiles).games.length, 0)
+            compare(JSON.stringify(JSON.parse(veyra.preferences.lucentGameTiles).colours), "{}")
         }
 
         function test_the_gallery_says_how_to_fill_it() {

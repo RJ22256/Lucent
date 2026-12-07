@@ -14,8 +14,11 @@ FocusScope {
     // [{ id, glyph, title }]: id is the tile's colour (Theme.ps5TileColours) and what `activated` reports. The
     // words under a tile and whether it plays now are asked of the page by id (its ps5Sub(id) and ps5Live(id)),
     // so a live change of them never rebuilds the tiles under the pointer.
+    // A tile may also have `image` (a game's own icon, a file URL), `initials` and `colours` (a game without an
+    // icon) and `editable` (a game: its options button, and the Menu key, ask for optionsRequested).
     property var tiles: []
     property var provider: null
+    signal optionsRequested(string id)
     function subOf(id) { return provider && typeof provider.ps5Sub === "function" ? provider.ps5Sub(id) : "" }
     function liveOf(id) { return provider && typeof provider.ps5Live === "function" ? provider.ps5Live(id) : false }
     property int selected: 0
@@ -43,6 +46,9 @@ FocusScope {
     Keys.onReturnPressed: if (current) activated(current.id)
     Keys.onEnterPressed: if (current) activated(current.id)
     Keys.onSpacePressed: if (current) activated(current.id)
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Menu && current && current.editable === true) { optionsRequested(current.id); event.accepted = true }
+    }
 
     Flickable {
         id: strip
@@ -74,7 +80,8 @@ FocusScope {
                     required property var modelData
                     required property int index
                     readonly property bool chosen: index === row.selected
-                    readonly property var colours: Theme.ps5TileColours[modelData.id] || ["#2F6BFF", "#7B4DFF"]
+                    readonly property var colours: modelData.colours || Theme.ps5TileColours[modelData.id] || ["#2F6BFF", "#7B4DFF"]
+                    readonly property bool hasImage: typeof modelData.image === "string" && modelData.image.length > 0
                     objectName: "lucent-ps5-tile-" + modelData.id
                     width: chosen ? row.tileSizeSelected : row.tileSize
                     height: width
@@ -107,11 +114,35 @@ FocusScope {
                         opacity: tile.chosen ? 1 : 0.82
                         Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
                         VIcon {
+                            visible: !tile.hasImage && !tile.modelData.initials
                             anchors.centerIn: parent
                             name: tile.modelData.glyph
                             size: tile.chosen ? 46 : 36
                             strokeWidth: 1.5
                             color: "#FFFFFF"
+                        }
+                        // A game without its own icon: its initials.
+                        Text {
+                            visible: !tile.hasImage && !!tile.modelData.initials
+                            anchors.centerIn: parent
+                            text: tile.modelData.initials || ""
+                            color: "#FFFFFF"
+                            font.family: Theme.fontUi
+                            font.pixelSize: tile.chosen ? 44 : 36
+                            font.weight: Font.Bold
+                        }
+                        // A game's own icon (made square with the tile's rounded corners when it was chosen).
+                        Image {
+                            objectName: "lucent-ps5-tile-image"
+                            visible: tile.hasImage
+                            anchors.fill: parent
+                            source: tile.hasImage ? tile.modelData.image : ""
+                            sourceSize.width: 256
+                            sourceSize.height: 256
+                            asynchronous: true
+                            smooth: true
+                            mipmap: true
+                            fillMode: Image.PreserveAspectCrop
                         }
                         // A dot for a source that is playing now.
                         Rectangle {
@@ -122,13 +153,38 @@ FocusScope {
                             border.width: 2; border.color: "#FFFFFF"
                         }
                     }
+                    // A game's options (rename, icon, colour, its settings, delete), as a console's Options button.
+                    Rectangle {
+                        objectName: "lucent-ps5-tile-options"
+                        visible: tile.modelData.editable === true && tile.chosen
+                        x: parent.width - width - 6; y: 6
+                        width: 30; height: 30; radius: 15
+                        color: optionsHover.hovered ? Qt.rgba(0, 0, 0, 0.85) : Qt.rgba(0, 0, 0, 0.55)
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, 0.35)
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 3
+                            Repeater { model: 3; delegate: Rectangle { width: 4; height: 4; radius: 2; color: "#FFFFFF" } }
+                        }
+                        HoverHandler { id: optionsHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: row.optionsRequested(tile.modelData.id) }
+                        ToolTip.visible: optionsHover.hovered
+                        ToolTip.delay: 300
+                        ToolTip.text: qsTr("游戏选项")
+                    }
                     HoverHandler {
                         id: tileHover
                         cursorShape: Qt.PointingHandCursor
                         onHoveredChanged: if (hovered) row.selected = tile.index
                     }
                     TapHandler {
-                        onTapped: { row.selected = tile.index; row.forceActiveFocus(); row.activated(tile.modelData.id) }
+                        onTapped: eventPoint => {
+                            // (The options button takes its own presses.)
+                            const p = eventPoint.position
+                            if (tile.modelData.editable === true && tile.chosen && p.x > tile.width - 40 && p.y < 40) return
+                            row.selected = tile.index; row.forceActiveFocus(); row.activated(tile.modelData.id)
+                        }
                     }
                     ToolTip.visible: tileHover.hovered && !tile.chosen
                     ToolTip.delay: 600

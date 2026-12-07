@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
+import "LucentGames.js" as Games
 
 VPage {
     id: root
@@ -17,6 +18,10 @@ VPage {
     // PushFPS redesign (the new home page): the big picture, and the Appearance panel.
     signal requestFullscreen()
     signal requestAppearance()
+    // Lucent: a game tile's editor (LucentGameDialog.qml; name "" adds a game).
+    signal requestGameDialog(string name)
+    // (The editor works on quick setup's game profiles.)
+    readonly property Item quickSetupItem: quickSetup
     // Three panes when there is room for them: sources | the picture | quick setup. Otherwise (legacy,
     // or a narrow window in the new design) one column, as the page always was.
     readonly property bool threePane: Theme.modern && width >= 900
@@ -79,16 +84,42 @@ VPage {
     // The row's tiles: which there are changes only with what this PC offers (their words are asked separately,
     // so a live subtitle never rebuilds the row under the pointer; see srcGrid.cardSub).
     readonly property bool ps5Resume: veyra.lastSource !== undefined && veyra.lastSource.kind !== undefined
+    // Lucent's game tiles: one for each of quick setup's game profiles, with its own icon or its initials, then a
+    // tile that adds one (LucentGames.js). Rebuilt only when a name or an icon changes: a profile keeps what is
+    // changed while it is chosen, and that must not rebuild the row (the strings below stay equal then).
+    readonly property string gameNames: quickSetup.games.map(g => g.name).join("\n")
+    readonly property string gameTilesText: String(veyra.preferences.lucentGameTiles || "")
+    readonly property var gameTiles: Games.parse(root.gameTilesText)
     readonly property var ps5Tiles: {
         const list = [{ id: "capture", glyph: "video", title: qsTr("采集卡") }]
         if (root.ps5Resume) list.push({ id: "resume", glyph: "refresh", title: qsTr("继续上次") })
+        const tiles = Games.parse(root.gameTilesText)
+        for (const name of root.gameNames.length > 0 ? root.gameNames.split("\n") : [])
+            list.push({ id: "game:" + name, glyph: "gamepad", title: name, image: tiles.icons[name] || "",
+                        initials: Games.initials(name), colours: Games.colours(tiles, name), editable: true })
+        list.push({ id: "addgame", glyph: "plus", title: qsTr("添加游戏") })
         for (const c of otherSources.shown)
             if (srcGrid.available(c.act)) list.push({ id: c.act, glyph: c.glyph, title: c.title })
         list.push({ id: "gallery", glyph: "image", title: qsTr("媒体库") })
         return list
     }
+    function gameSub(name) {
+        const g = quickSetup.games.find(x => x.name === name)
+        if (!g) return ""
+        const s = Games.summary(g)
+        const parts = []
+        if (quickSetup.activeGame === name) parts.push(qsTr("正在使用"))
+        parts.push(qsTr("%1 FPS 游戏").arg(s.fps))
+        if (s.target === "off") parts.push(qsTr("不补帧"))
+        else if (s.target === "monitor") parts.push(qsTr("补帧到显示器刷新率"))
+        else if (s.target.length > 0) parts.push(qsTr("补帧到 %1 FPS").arg(s.target))
+        if (s.enhance) parts.push(qsTr("AI 画面增强"))
+        return parts.join(" · ")
+    }
     function ps5Sub(id) {
+        if (id.startsWith("game:")) return root.gameSub(id.slice(5))
         switch (id) {
+        case "addgame": return qsTr("把现在的设置存成一款游戏，用你自己的图标")
         case "resume": return String(veyra.lastSource.summary || "")
         case "gallery": return qsTr("截图与录像，最新的在前")
         default: return srcGrid.cardSub(id)
@@ -97,7 +128,14 @@ VPage {
     function ps5Live(id) { return id === "capture" && veyra.hasSource === true && veyra.hasCaptureSession === true }
     function ps5Open(id) {
         veyra.logUi("ui-source", "ps5 tile act=" + id)
+        if (id.startsWith("game:")) {
+            // A game: its settings, then its picture (the capture card it was last played on).
+            quickSetup.applyGame(id.slice(5))
+            if (veyra.hasSource !== true && root.ps5Resume && veyra.lastSource.kind === "capture") veyra.resumeLastSource()
+            return
+        }
         switch (id) {
+        case "addgame": root.requestGameDialog(""); break
         case "capture": captureCard.open(); break
         case "resume": veyra.resumeLastSource(); break
         case "gallery": root.requestPage("gallery"); break
@@ -751,6 +789,7 @@ VPage {
             tiles: root.ps5Tiles
             provider: root
             onActivated: id => root.ps5Open(id)
+            onOptionsRequested: id => { if (id.startsWith("game:")) root.requestGameDialog(id.slice(5)) }
         }
 
         // Left: where the picture comes from.

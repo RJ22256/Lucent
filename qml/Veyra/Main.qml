@@ -378,6 +378,8 @@ Window {
             onVideoViewportChanged: if (root.page === "home" && !root.fullscreen) videoHost.syncRect()
             onRequestFullscreen: { root.goPage("min"); Qt.callLater(root.toggleFullscreen) }
             onRequestAppearance: dialogs.open("appearance")
+            // Lucent: add a game tile, or change one.
+            onRequestGameDialog: name => { dialogs.lucentGameName = name; dialogs.open("lucent-game") }
         }
         MinimalPage {
             id: minPage
@@ -529,6 +531,7 @@ Window {
     DialogHost {
         id: dialogs
         anchors.fill: parent
+        lucentQuick: homePage.quickSetupItem
         // PushFPS redesign: the Appearance panel's way to the full settings.
         onRequestAppearanceSettings: { dialogs.close(); settingsPage.section = "look"; root.goPage("set") }
         onboardingActive: root.onboardingActive

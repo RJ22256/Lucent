@@ -7,7 +7,14 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QCryptographicHash>
 #include <QDesktopServices>
+#include <QFileDialog>
+#include <QImage>
+#include <QImageReader>
+#include <QPainter>
+#include <QPainterPath>
+#include <QStandardPaths>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -98,6 +105,70 @@ bool LucentBridge::recycleFile(const QString& path) const {
     const bool ok = QFile::moveToTrash(path);
     veyra::log::info("gallery", std::format("to the Recycle Bin: {}", ok ? "ok" : "FAILED"));
     return ok;
+}
+
+QString LucentBridge::importGameIcon(const QString& title) {
+    const QString start = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+    // Only what this Qt can read (WebP needs Qt's image formats module, which the build may not have).
+    const QList<QByteArray> readable = QImageReader::supportedImageFormats();
+    QStringList patterns;
+    for (const char* ext : {"png", "jpg", "jpeg", "webp", "bmp", "gif"})
+        if (readable.contains(QByteArray(ext))) patterns << QStringLiteral("*.") + QString::fromLatin1(ext);
+    const QString file = QFileDialog::getOpenFileName(nullptr, title, start,
+        QStringLiteral("Images (%1)").arg(patterns.join(QLatin1Char(' '))));
+    if (file.isEmpty()) return {};
+    QImageReader reader(file);
+    reader.setAutoTransform(true);
+    // A picture of any size is read at no more than 2048 px a side (a 50-megapixel photo is not decoded whole).
+    const QSize full = reader.size();
+    if (full.isValid() && (full.width() > 2048 || full.height() > 2048))
+        reader.setScaledSize(full.scaled(2048, 2048, Qt::KeepAspectRatio));
+    const QImage picture = reader.read();
+    if (picture.isNull()) {
+        veyra::log::warn("game-tiles", std::format("icon not readable: {}", reader.errorString().toStdString()));
+        return {};
+    }
+    // The middle square, at 512 x 512, with the corners of a tile (Theme.rCard 16 on a 128 px tile).
+    const int side = std::min(picture.width(), picture.height());
+    const QImage square = picture.copy((picture.width() - side) / 2, (picture.height() - side) / 2, side, side)
+                              .scaled(512, 512, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                              .convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QImage icon(512, 512, QImage::Format_ARGB32_Premultiplied);
+    icon.fill(Qt::transparent);
+    {
+        QPainter painter(&icon);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        QPainterPath rounded;
+        rounded.addRoundedRect(QRectF(0, 0, 512, 512), 64, 64);
+        painter.setClipPath(rounded);
+        painter.drawImage(0, 0, square);
+    }
+    const QString base = dataDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) : dataDir_;
+    QDir dir(QDir(base).filePath(QStringLiteral("game-icons")));
+    if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
+        veyra::log::warn("game-tiles", "could not make the game-icons folder");
+        return {};
+    }
+    const QByteArray id = QCryptographicHash::hash((file + QString::number(QDateTime::currentMSecsSinceEpoch())).toUtf8(),
+                                                   QCryptographicHash::Sha1).toHex().left(16);
+    const QString out = dir.filePath(QString::fromLatin1(id) + QStringLiteral(".png"));
+    if (!icon.save(out, "PNG")) {
+        veyra::log::warn("game-tiles", "could not save the icon");
+        return {};
+    }
+    veyra::log::info("game-tiles", std::format("icon made from a {}x{} picture", picture.width(), picture.height()));
+    return QUrl::fromLocalFile(out).toString();
+}
+
+bool LucentBridge::removeGameIcon(const QString& url) {
+    const QString path = QUrl(url).toLocalFile();
+    if (path.isEmpty()) return false;
+    const QFileInfo info(path);
+    // Only Lucent's own copies: a file in a game-icons folder.
+    if (info.dir().dirName() != QLatin1String("game-icons") || info.suffix().compare(QLatin1String("png"), Qt::CaseInsensitive) != 0)
+        return false;
+    return QFile::remove(info.absoluteFilePath());
 }
 
 bool LucentBridge::restart() const {
