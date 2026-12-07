@@ -16,8 +16,9 @@ Item {
     LucentTopBar { id: top; x: 0; y: 0; width: 1400; height: 63; visible: false }
     LucentSourceRow {
         id: row; x: 0; y: 80; width: 1000; visible: false
-        tiles: [{ id: "capture", glyph: "video", title: "Capture card" }, { id: "ps5", glyph: "gamepad", title: "PS5" },
-                { id: "gallery", glyph: "image", title: "Gallery" }]
+        readonly property var defaultTiles: [{ id: "capture", glyph: "video", title: "Capture card" },
+                                             { id: "ps5", glyph: "gamepad", title: "PS5" }, { id: "gallery", glyph: "image", title: "Gallery" }]
+        tiles: defaultTiles
         provider: QtObject {
             function ps5Sub(id) { return "sub of " + id }
             function ps5Live(id) { return id === "capture" }
@@ -66,6 +67,7 @@ Item {
         }
         function cleanup() {
             host.dialog = ""
+            row.tiles = row.defaultTiles
             top.visible = false; row.visible = false; home.visible = false; gallery.visible = false; waves.visible = false
             Theme.design = "legacy"; Theme.mode = "default"; Theme.reduced = false
             veyra.preferences = savedPreferences
@@ -155,7 +157,7 @@ Item {
 
         // A game's tile: its own picture, or its initials in its colour pair; its options button only on it.
         function test_a_game_tile_shows_its_icon_or_its_initials() {
-            const icon = Qt.resolvedUrl("../../../qml/Veyra/logo.png").toString()
+            const icon = "logo.png"   // (relative: the tile row's Image finds it beside LucentSourceRow.qml)
             row.tiles = [{ id: "capture", glyph: "video", title: "Capture card" },
                          { id: "game:Elden Ring", glyph: "gamepad", title: "Elden Ring", image: "", initials: "ER",
                            colours: ["#C92A2A", "#FF6B6B"], editable: true },
@@ -188,12 +190,10 @@ Item {
             compare(optionAsks.count, 2, "not for the add-game tile")
             keyClick(Qt.Key_Return)
             compare(opened.signalArguments[opened.count - 1][0], "addgame")
-            row.tiles = [{ id: "capture", glyph: "video", title: "Capture card" }, { id: "ps5", glyph: "gamepad", title: "PS5" },
-                         { id: "gallery", glyph: "image", title: "Gallery" }]
         }
 
         function test_the_home_page_has_a_tile_for_each_game() {
-            const icon = Qt.resolvedUrl("../../../qml/Veyra/logo.png").toString()
+            const icon = "file:///C:/Users/me/AppData/Local/Lucent/game-icons/0123456789abcdef.png"
             home.quickSetupItem.keepsProfiles = false
             veyra.preferences = ({
                 pushProfiles: JSON.stringify({ v: 1, games: [
@@ -235,8 +235,9 @@ Item {
         function test_the_game_editor_adds_renames_and_deletes_a_game() {
             gameEditor.gameName = ""
             host.dialog = "lucent-game"
-            tryVerify(function() { return gameEditor.shown })
+            tryVerify(function() { return gameEditor.shown && gameEditor.visible })
             verify(gameEditor.adding)
+            tryVerify(function() { return drawn(control(gameEditor, "lucent-game-name")) })
             verify(!control(gameEditor, "lucent-game-pick-icon").enabled, "no Lucent object in the tests: no picture to pick")
             verify(!control(gameEditor, "lucent-game-settings-row").visible, "a new game takes the settings in use")
             const name = control(gameEditor, "lucent-game-name")
@@ -267,11 +268,11 @@ Item {
             // Renamed: the colour goes with it; the settings stay unless asked.
             gameEditor.gameName = "Astro Bot"
             host.dialog = "lucent-game"
-            tryVerify(function() { return gameEditor.shown })
+            tryVerify(function() { return gameEditor.shown && gameEditor.visible })
             verify(!gameEditor.adding)
             compare(name.text, "Astro Bot")
             compare(gameEditor.pendingColour, 5)
-            verify(control(gameEditor, "lucent-game-settings-row").visible)
+            tryVerify(function() { return control(gameEditor, "lucent-game-settings-row").visible }, 3000, "a game being changed can take the current settings")
             name.text = "Astro Bot 2"
             gameEditor.save()
             compare(host.dialog, "")

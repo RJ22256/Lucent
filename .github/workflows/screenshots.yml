@@ -50,7 +50,9 @@ jobs:
       # Only for the test-pattern sender (tools/frame-input): the screenshots that show a playing picture.
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: tools/frame-input
+          sparse-checkout: |
+            tools/frame-input
+            tools/lucent/demo-icons
           path: repo
 
       - name: Screen resolution
@@ -105,6 +107,17 @@ jobs:
           $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $w = [Math]::Min(1440, $screen.Width - 40); $h = [Math]::Min(900, $screen.Height - 60)
           New-Item -ItemType Directory -Force shots | Out-Null
+          # Lucent's game tiles: four made-up games, three with their own icon (file URLs into the checkout).
+          $iconDir = (Resolve-Path repo\tools\lucent\demo-icons -ErrorAction SilentlyContinue)
+          $iconUrl = { param($n) if ($iconDir) { 'file:///' + ((Join-Path $iconDir.Path "$n.png") -replace '\\', '/') } else { '' } }
+          $games = '{"v":1,"game":"Neon Drift","games":[' +
+            '{"name":"Iron Harbour","console":"ps5","fps":30,"target":"120","enhance":true},' +
+            '{"name":"Moonlit Isles","console":"ps5","fps":30,"target":"monitor","enhance":true},' +
+            '{"name":"Neon Drift","console":"ps5","fps":60,"target":"120","enhance":true},' +
+            '{"name":"Skyline Rally","console":"ps5","fps":60,"target":"monitor","enhance":false}]}'
+          $tiles = '{"v":1,"icons":{"Neon Drift":"' + (& $iconUrl 'neon-drift') + '","Skyline Rally":"' + (& $iconUrl 'skyline-rally') +
+            '","Moonlit Isles":"' + (& $iconUrl 'moonlit-isles') + '"},"colours":{"Iron Harbour":1}}'
+          $lucentGames = @('--pref', ('pushProfiles=' + $games.Replace('"', '\"')), '--pref', ('lucentGameTiles=' + $tiles.Replace('"', '\"')))
           # 1-6 and 10 are the README screens; 7-9 and 11 check the layout at small window sizes and other pages.
           $list = @(
             @{ name = '1-home';            args = @('--page', 'home', '--dock-pinned') },
@@ -153,6 +166,10 @@ jobs:
             @{ name = 'L3-settings-reshade'; args = @('--page', 'set', '--tab', 'look', '--scroll-to', 'lucent-reshade-group') },
             @{ name = 'L4-home-en'; args = @('--page', 'home', '--lang', 'en') },
             @{ name = 'L5-pushfps-new-design'; args = @('--page', 'home', '--pref', 'pushDesign=new') },
+            # Game tiles (made-up games; their icons are tools/lucent/demo-icons, drawn by make_demo_icons.py).
+            @{ name = 'L6-game-tiles-en'; args = (@('--page', 'home', '--lang', 'en') + $lucentGames) },
+            @{ name = 'L7-game-editor-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', 'lucent-game') + $lucentGames) },
+            @{ name = 'L8-game-tiles-zh'; args = (@('--page', 'home') + $lucentGames) },
             @{ name = '40-pc-streaming';  args = @('--page', 'home', '--dialog', 'moonlight') },
             @{ name = '41-xbox-streaming'; args = @('--page', 'home', '--dialog', 'xbox') },
             @{ name = '42-latency-guide'; args = @('--page', 'home', '--dialog', 'latencyguide') },
