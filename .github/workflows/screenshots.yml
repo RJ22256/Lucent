@@ -117,7 +117,8 @@ jobs:
             '{"name":"Skyline Rally","console":"ps5","fps":60,"target":"monitor","enhance":false}]}'
           $tiles = '{"v":1,"icons":{"Neon Drift":"' + (& $iconUrl 'neon-drift') + '","Skyline Rally":"' + (& $iconUrl 'skyline-rally') +
             '","Moonlit Isles":"' + (& $iconUrl 'moonlit-isles') + '"},"colours":{"Iron Harbour":1}}'
-          $lucentGames = @('--pref', ('pushProfiles=' + $games.Replace('"', '\"')), '--pref', ('lucentGameTiles=' + $tiles.Replace('"', '\"')))
+          # Start-Process neither quotes nor escapes: the values (names with spaces) go in quotes, their own quotes as \".
+          $lucentGames = @('--pref', ('"pushProfiles=' + $games.Replace('"', '\"') + '"'), '--pref', ('"lucentGameTiles=' + $tiles.Replace('"', '\"') + '"'))
           # 1-6 and 10 are the README screens; 7-9 and 11 check the layout at small window sizes and other pages.
           $list = @(
             @{ name = '1-home';            args = @('--page', 'home', '--dock-pinned') },
@@ -168,7 +169,8 @@ jobs:
             @{ name = 'L5-pushfps-new-design'; args = @('--page', 'home', '--pref', 'pushDesign=new') },
             # Game tiles (made-up games; their icons are tools/lucent/demo-icons, drawn by make_demo_icons.py).
             @{ name = 'L6-game-tiles-en'; args = (@('--page', 'home', '--lang', 'en') + $lucentGames) },
-            @{ name = 'L7-game-editor-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', 'lucent-game') + $lucentGames) },
+            @{ name = 'L7-game-editor-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', '"lucent-game:Neon Drift"') + $lucentGames) },
+            @{ name = 'L9-game-add-en'; args = (@('--page', 'home', '--lang', 'en', '--dialog', 'lucent-game') + $lucentGames) },
             @{ name = 'L8-game-tiles-zh'; args = (@('--page', 'home') + $lucentGames) },
             @{ name = '40-pc-streaming';  args = @('--page', 'home', '--dialog', 'moonlight') },
             @{ name = '41-xbox-streaming'; args = @('--page', 'home', '--dialog', 'xbox') },
