@@ -190,7 +190,7 @@ Window {
                                         text: card.modelData.label
                                         color: Theme.t1
                                         font.family: Theme.fontUi
-                                        font.pixelSize: 12.5
+                                        font.pixelSize: 13
                                         font.weight: Font.Medium
                                         elide: Text.ElideRight
                                     }

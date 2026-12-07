@@ -23,6 +23,11 @@ are PushFPS's, not Lucent's.
 | P-cores for latency-critical threads | `include/veyra/HybridCpu.h`, `tests/unit/LucentHybridCpuTests.cpp` (`veyra_lucent_hybrid_cpu_tests`, also g++) |
 | Capture card "Digital Audio Interface" sound | rule 3 in `include/veyra/source/PushCaptureAudioSuggest.h`, tests `tests/unit/PushCaptureAudioSuggestTests.cpp` |
 | Setup guide shipped with releases | `docs/Lucent-Setup-Guide.txt` |
+| PS5-style design (`Theme.design === "ps5"`, the default) | `qml/Veyra/LucentTopBar.qml`, `LucentSourceRow.qml`, `LucentControlCenter.qml`, `LucentGallery.qml`, `LucentWaves.qml`; `Theme.qml` (`ps5`), `Main.qml`, `HomePage.qml` (`ps5Layout`), `VBackdrop.qml`; images from `tools/lucent/make_ps5_backdrop.py`; tests `tests/qml/quick/tst_push_lucent.qml` |
+| Noto Sans | `qml/Veyra/fonts` (OFL.txt), loaded by `Main.qml` (FontLoader) and `main.cpp` (QFontDatabase) |
+| ReShade | `include/veyra/LucentReShade.h` (pure, `tests/unit/LucentReShadeTests.cpp`), `src/lucent/LucentReShade.cpp`, `reshade/` (shaders checked with ReShade's own FX parser), `third_party/reshade` (v6.8.0 headers), the build step and `RESHADE_TAG`/`RESHADE_COMMIT` in `build-windows.yml` |
+| The interface's `lucent` object, gallery listing | `include/veyra/ui/LucentBridge.h`, `src/lucent/LucentBridge.cpp`, `include/veyra/LucentMedia.h` (`tests/unit/LucentMediaTests.cpp`) |
+| Lucent-Setup.exe | `packaging/setup/` (Inno Setup 6.7.1: `Lucent-Setup.iss`, `build-setup.ps1`, `test-setup.ps1`), `.github/workflows/setup-check.yml` (minutes, a stand-in program) |
 
 ## Be honest about verification
 

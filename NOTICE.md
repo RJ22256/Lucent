@@ -33,6 +33,24 @@ NVIDIA, AMD and Intel SDKs applies to Lucent's own code in the same way.
 - Documents: `README.md`, `docs/Lucent-Setup-Guide.txt`, `CLAUDE.md`; PushFPS's README and developer notes moved to
   `docs/upstream-pushfps/`; the PushFPS website and promotional video removed.
 
+- The PS5-style design (from 2026-12-07): `qml/Veyra/LucentTopBar.qml`, `LucentSourceRow.qml`, `LucentControlCenter.qml`,
+  `LucentGallery.qml`, `LucentWaves.qml`, the backdrop images (`tools/lucent/make_ps5_backdrop.py`), and changes to
+  `Theme.qml`, `Main.qml`, `HomePage.qml`, `VBackdrop.qml`, `PushSidebar.qml`, `SettingsPage.qml`, `PushAppearanceDialog.qml`.
+- ReShade inside Lucent: `include/veyra/LucentReShade.h`, `src/lucent/LucentReShade.cpp`, the shader pack and defaults in
+  `reshade/`, the build step in `.github/workflows/build-windows.yml`; the gallery listing and the interface's `lucent`
+  object: `include/veyra/LucentMedia.h`, `include/veyra/ui/LucentBridge.h`, `src/lucent/LucentBridge.cpp`; `main.cpp`.
+- Lucent-Setup.exe: `packaging/setup/`.
+
+Third-party parts Lucent adds:
+
+- **ReShade** 6.8.0 (https://github.com/crosire/reshade), Copyright 2014 Patrick Mours, BSD 3-Clause: built from
+  source for the release's `reshade` folder (with its licence as `ReShade-LICENSE.md`); its add-on headers are in
+  `third_party/reshade` (BSD 3-Clause or MIT).
+- **Noto Sans** (https://github.com/notofonts/latin-greek-cyrillic), Copyright 2022 The Noto Project Authors,
+  SIL Open Font License 1.1: `qml/Veyra/fonts` with `OFL.txt`.
+- **Inno Setup** 6.7.1 (https://jrsoftware.org/isinfo.php) builds Lucent-Setup.exe; its setup program is under the
+  Inno Setup License.
+
 The complete, dated list of Lucent's changes is the Git history of https://github.com/RJ22256/Lucent.
 
 ---

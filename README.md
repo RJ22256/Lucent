@@ -15,8 +15,13 @@ GPL-3.0, like both of them.
 
 | | |
 |---|---|
+| **A console-style interface** | Lucent's own PS5-style design (the default): the pages, a clock and the Control Center along the top, a row of source tiles on the home page with a white focus ring (mouse or arrow keys), a deep blue backdrop with ribbons of light that move, and the **Noto Sans** font (shipped with Lucent, SIL OFL 1.1). PushFPS's two designs are still in *Settings → Appearance*. [`qml/Veyra/LucentTopBar.qml`](qml/Veyra/LucentTopBar.qml), [`LucentSourceRow.qml`](qml/Veyra/LucentSourceRow.qml), [`LucentWaves.qml`](qml/Veyra/LucentWaves.qml) |
+| **Control Center (F1)** | Frame generation, AI enhancement (NVIDIA NR), ReShade, the latency readout, recording, a screenshot, full screen, the gallery, Settings and the volume, one press each, over the picture. [`qml/Veyra/LucentControlCenter.qml`](qml/Veyra/LucentControlCenter.qml) |
+| **ReShade** | ReShade 6.8.0, built from its source by the release build, with Lucent's own effects (Sharpen, Colour, Film, CRT) and room for any ReShade shader pack. Switched on in Setup, Settings or the Control Center; its effects go on the game picture only, never on Lucent's menus; **End** opens ReShade's menu. [`include/veyra/LucentReShade.h`](include/veyra/LucentReShade.h), [`reshade/`](reshade/) |
+| **Gallery** | Screenshots and recordings in a grid, newest first: open, show in the folder, or move to the Recycle Bin. [`qml/Veyra/LucentGallery.qml`](qml/Veyra/LucentGallery.qml) |
+| **A real setup program** | `Lucent-Setup-<version>.exe`: picks your graphics card, offers NVIDIA NR's experimental extras and ReShade as boxes, downloads and checks Veyra's runtime with a progress bar, makes the shortcuts and an entry in *Settings → Apps* to uninstall. [`packaging/setup/`](packaging/setup/) |
 | **Set up for this PC on the first start** | NVIDIA VFG (Medium) at 4X from a 30 FPS game to **120 FPS**, an even 4X inside a 144 Hz G-SYNC range; smooth frame pacing; automatic duplicate removal; Live HUD Lock; **NVIDIA NR** worked out at 1080p on the 4K picture (full 4K is about four times the work, and 12 GB also holds VFG's 4K buffers); NVIDIA low latency; the fullscreen video-memory guard. Only on an RTX 40 card, once; everything stays changeable. Why each value: [`qml/Veyra/LucentRig.js`](qml/Veyra/LucentRig.js) |
-| **Performance cores for what must not wait** | The capture callback, the graph that runs NR and frame generation, and VFG's submission thread ask Windows for the i7-12700KF's 8 P-cores (`SetThreadSelectedCpuSets`); everything else keeps the E-cores too. No change on a CPU with one kind of core. [`include/veyra/HybridCpu.h`](include/veyra/HybridCpu.h) · `LUCENT_PCORE_PIN=0` turns it off |
+| **Performance cores for what must not wait** | The capture callback, the graph that runs NR and frame generation, and VFG's submission thread ask Windows for the i7-12700KF's 8 P-cores (`SetThreadSelectedCpuSets`) and opt out of Windows 11's power throttling (EcoQoS), so a window behind others never slows them; everything else keeps the E-cores too. [`include/veyra/HybridCpu.h`](include/veyra/HybridCpu.h) · `LUCENT_PCORE_PIN=0` turns it off. On a laptop with two GPUs the program asks the NVIDIA or AMD driver for the discrete one |
 | **Capture card sound from its "Digital Audio Interface"** | A card whose name names nothing ("USB3.0 Capture", "Cam Link 4K", "4K X") now gets its own Digital Audio Interface chosen as its sound input, never a microphone or another card's. [`include/veyra/source/PushCaptureAudioSuggest.h`](include/veyra/source/PushCaptureAudioSuggest.h) |
 | **Its own identity** | Lucent.exe, Install-Lucent.cmd, its own install folder, settings, shortcuts, icon and virtual camera (its own CLSID): it installs beside PushFPS or Veyra without touching them |
 | **Its own update channel** | The app checks *this* repository's releases (the build passes `${{ github.repository }}`); one-click signed updates once you add your own key |
@@ -36,8 +41,9 @@ alone is about 25 minutes; later runs reuse it from the cache).
 
 1. Push this tree to `main` of https://github.com/RJ22256/Lucent. Every push to `main` builds a test version
    (`1.0.0-lucent.<run>`); its zip is under the run's *Artifacts*.
-2. For a release: *Actions → build-windows → Run workflow*, `release_tag` = `v1.0.0`. The zip, its checksums
-   and the setup guide appear under *Releases*.
+2. For a release: push a tag (`git tag v1.0.0 && git push origin v1.0.0`) or *Actions → build-windows → Run
+   workflow* with `release_tag` = `v1.0.0`. `Lucent-Setup-<version>.exe`, the zip, their checksums and the setup
+   guide appear under *Releases*.
 3. Optional, NVIDIA optical flow: the repository secret `NVOF_SDK_HEADERS` (base64 of a zip with
    `nvOpticalFlowCommon.h` and `nvOpticalFlowD3D12.h` from your own NVIDIA Optical Flow SDK download). Without
    it AMD's FidelityFX optical flow is used; NVIDIA VFG does not need either.
@@ -46,10 +52,11 @@ Public repositories build for free. A private one counts the Windows minutes aga
 
 ## Install
 
-Download `Lucent-<version>-win64.zip` from *Releases*, extract it, double-click **Install-Lucent.cmd**.
-It downloads Veyra's official NVIDIA runtime package (about 750 MB), checks its SHA-256 and installs Lucent to
-`%LOCALAPPDATA%\Programs\Lucent`. **It asks about "experimental extras": answer `y` for NVIDIA NR on the
-RTX 4070 SUPER.** NVIDIA's own NR runtime runs on RTX 50 only; on RTX 40 NR uses the community build of NVIDIA's
+Download **`Lucent-Setup-<version>.exe`** from *Releases* and run it (Windows may warn that it is not code
+signed: *More info → Run anyway*). It downloads Veyra's official NVIDIA runtime package (about 750 MB), checks its
+SHA-256 and installs Lucent to `%LOCALAPPDATA%\Programs\Lucent` with Start menu and desktop shortcuts.
+**Tick "experimental extras" for NVIDIA NR on the RTX 4070 SUPER**, and "ReShade" if you want it. The zip with
+**Install-Lucent.cmd** installs the same in a console window (it asks `y`/`n` for the extras). NVIDIA's own NR runtime runs on RTX 50 only; on RTX 40 NR uses the community build of NVIDIA's
 runtime that Veyra ships, which is outside the terms NVIDIA licenses its files under, so the choice is yours.
 Everything else, NVIDIA VFG included, works without it.
 

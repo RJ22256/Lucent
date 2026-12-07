@@ -100,7 +100,9 @@ the **$TAG** tag of this repository (also attached by GitHub as *Source code*); 
 \`.github/workflows/build-windows.yml\` at that tag. The streaming libraries built into Lucent
 (chiaki-ng, AGPL-3.0 with the OpenSSL exception; moonlight-common-c, GPL-3.0; and the vcpkg recipes of
 OpenSSL, Opus, SDL3, libdatachannel and the other static libraries) are in the attached
-*streaming-source* archive.
+*streaming-source* archive. ReShade (BSD-3-Clause, Copyright 2014 Patrick Mours) is built from its
+source at the tag pinned in the build recipe and shipped with its licence in the \`reshade\` folder; the
+Noto Sans font is under the SIL Open Font License 1.1 (\`qml/Veyra/fonts/OFL.txt\`).
 NOTES
 # What's new for this tag, written in the repository (packaging/release-notes/<tag>.md).
 if [ -f "packaging/release-notes/$TAG.md" ]; then

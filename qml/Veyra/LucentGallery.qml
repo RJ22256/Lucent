@@ -194,7 +194,7 @@ VPage {
                     text: Qt.formatDateTime(new Date(cell.modelData.modified), Qt.locale().dateTimeFormat(Locale.ShortFormat)) + " · " + cell.modelData.size
                     color: Theme.t3
                     font.family: Theme.fontUi
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     elide: Text.ElideRight
                 }
                 HoverHandler { id: cellHover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) grid.currentIndex = cell.index }

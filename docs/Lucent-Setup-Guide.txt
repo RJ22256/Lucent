@@ -14,6 +14,7 @@ Contents
   5. Windows and NVIDIA settings
   6. Tuning: if it stutters, smears or is too slow
   7. Quick checklist
+  8. The interface, the Control Center and ReShade
 
 
 1. WHAT LUCENT SETS ON ITS FIRST START, AND WHY
@@ -51,18 +52,21 @@ environment variable LUCENT_PCORE_PIN=0. On a CPU without efficiency cores nothi
 2. INSTALL (AND THE ONE QUESTION THAT DECIDES NVIDIA NR)
 --------------------------------------------------------
 
-  1. Download Lucent-<version>-win64.zip from https://github.com/RJ22256/Lucent/releases and
-     extract the whole zip.
-  2. Double-click Install-Lucent.cmd. It downloads Veyra's official runtime package (about 750 MB:
-     Qt, FFmpeg and the NVIDIA components), checks its SHA-256, and installs Lucent to
-     %LOCALAPPDATA%\Programs\Lucent with Start menu and desktop shortcuts. No admin rights needed.
-  3. It asks: "Install the experimental extras too? [y/N]".
-       y = NVIDIA NR works on your RTX 4070 SUPER. NVIDIA's own NR runtime only runs on RTX 50,
-           so on an RTX 40 card NR uses a community build of NVIDIA's runtime that Veyra ships.
-           Those files are outside the terms NVIDIA licenses its files under, which is why the
-           installer asks instead of deciding for you.
-       N = everything else works, NVIDIA VFG included; NR (AI enhancement) is greyed out.
-     Changed your mind later? Run Install-Lucent.cmd again.
+  1. Download Lucent-Setup-<version>.exe from https://github.com/RJ22256/Lucent/releases and run
+     it. Lucent is not code signed, so Windows may say it protected your PC: More info > Run anyway.
+  2. Setup picks your graphics card (NVIDIA), then asks about the experimental extras:
+       ticked   = NVIDIA NR works on your RTX 4070 SUPER. NVIDIA's own NR runtime only runs on RTX 50,
+                  so on an RTX 40 card NR uses a community build of NVIDIA's runtime that Veyra
+                  ships. Those files are outside the terms NVIDIA licenses its files under, which is
+                  why Setup asks instead of deciding for you.
+       unticked = everything else works, NVIDIA VFG included; NR (AI enhancement) is greyed out.
+  3. Tasks: a desktop shortcut, and ReShade (effects for the game picture; section 8).
+  4. Setup downloads Veyra's official runtime package (about 750 MB: Qt, FFmpeg and the NVIDIA
+     components) with a progress bar, checks its SHA-256, and installs Lucent to
+     %LOCALAPPDATA%\Programs\Lucent. No admin rights needed. Uninstall it from Windows Settings >
+     Apps. Changed your mind about the extras or ReShade later? Run Setup again.
+  (The zip, Lucent-<version>-win64.zip, installs the same with Install-Lucent.cmd in a console
+   window; it asks "Install the experimental extras too? [y/N]".)
 
 Lucent installs beside PushFPS or Veyra without touching them: its own folder, settings, shortcuts
 and virtual camera.
@@ -157,12 +161,37 @@ graphics card. Change one thing at a time.
 7. QUICK CHECKLIST
 ------------------
 
-  [ ] Installed with the experimental extras (y) if you want NVIDIA NR
+  [ ] Installed with the experimental extras ticked if you want NVIDIA NR
   [ ] HDCP off (PlayStation), console at 60 Hz, VRR off
   [ ] Capture: 3840 x 2160, 60 FPS, NV12 (or 1440p60 for less delay)
   [ ] Audio input: the card's Digital Audio Interface [WASAPI]; Windows "Listen" off
   [ ] Hardware-accelerated GPU scheduling on, G-SYNC on, monitor at 144 Hz
   [ ] Fullscreen (F11)
+
+
+
+8. THE INTERFACE, THE CONTROL CENTER AND RESHADE
+------------------------------------------------
+
+  Home ............ a row of source tiles: arrow keys or the mouse to choose, Enter or a click to open.
+                    The capture card is first; "Continue" reopens the last source.
+  Control Center .. F1 (or the slider button top right): frame generation, AI enhancement, ReShade,
+                    latency readout, record, screenshot, full screen, gallery, settings, volume.
+  Gallery ......... screenshots (F7) and recordings (F8, replay F9), newest first.
+  Designs ......... Settings > Appearance > Design: PS5 style (Lucent's), New or Legacy (PushFPS's).
+                    Moving backdrop: Settings > Appearance (it stops in full screen anyway).
+
+  ReShade puts its effects on the game picture, never on Lucent's menus. Switch it on in Setup,
+  Settings > Appearance > ReShade or the Control Center, then restart Lucent (the button offers it).
+  In the picture press End for ReShade's menu: tick effects, move their sliders, save presets.
+  Lucent's own effects:
+    Lucent Sharpen .. on at 0.3: detail for the capture picture without halos
+    Lucent Colour ... vibrance, saturation, contrast, brightness, gamma, white balance
+    Lucent Film ..... grain, vignette, colour fringing
+    Lucent CRT ...... scanlines and a curved screen for retro consoles (set "Lines" to 240 or 480)
+  Other ReShade shader packs: put their files in the reshade\Shaders folder (Settings > ReShade >
+  Open folder). ReShade and RivaTuner both draw into the picture: if Lucent misbehaves with both,
+  leave one of them off.
 
 Problems: Settings > About > Report a problem copies the diagnostics; open an issue at
 https://github.com/RJ22256/Lucent/issues
