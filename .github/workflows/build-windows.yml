@@ -825,6 +825,12 @@ jobs:
           # unpackAndLaunch): Windows' tar unpacks the release zip, then the installer from that folder
           # installs over the running copy's folder and waits for the old process. Only the download
           # and signature check are left out here (unit-tested in UpdateVerifyTests).
+          # It names no runtime package, as an update does: the installer takes Lucent's from its release, which does
+          # not exist until this build is released, so the build's own package stands where the installer keeps a
+          # download from earlier (it checks the pinned SHA-256 there too). The installs without a package below use it.
+          $cache = Join-Path $env:TEMP 'Lucent-download'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          Copy-Item $rtNvidia $cache -Force
           $old = Start-Process D:\pf-install\Lucent.exe -PassThru -ArgumentList @('--data-dir', 'D:\pf-pages\data-update', '--exit-after', '8000')
           New-Item -ItemType Directory -Force D:\pf-update\files | Out-Null
           & "$env:SystemRoot\System32\tar.exe" -xf $zip -C D:\pf-update\files
