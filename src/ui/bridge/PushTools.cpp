@@ -202,7 +202,7 @@ bool QmlPlayerBridge::pushStartCardTest() {
         return false;
     };
     if (impl_->snapshot.running) return fail("playing");
-    const QString exe = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("PushFlowBench.exe"));
+    const QString exe = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("LucentFlowBench.exe"));
     if (!QFileInfo::exists(exe)) return fail("missing");
     const QString out = QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath(QStringLiteral("pushfps-card-test.json"));
     QFile::remove(out);

@@ -302,7 +302,7 @@ bool QmlPlayerBridge::pushShareToDiscord(const QString& path) {
 
 QString QmlPlayerBridge::pushImportTextFile(const QString& title) {
     const QString path = QFileDialog::getOpenFileName(nullptr, title, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
-                                                      tr("Lucent 游戏预设 (*.pushfps);;所有文件 (*)"));
+                                                      tr("Lucent 游戏预设 (*.lucentpreset *.pushfps);;所有文件 (*)"));
     if (path.isEmpty()) return {};
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > 256 * 1024) { emit notice(tr("无法读取文件：%1").arg(path), true); return {}; }
@@ -313,8 +313,8 @@ bool QmlPlayerBridge::pushExportTextFile(const QString& title, const QString& su
     QString base = suggestedName;
     for (const QChar c : QStringLiteral("\\/:*?\"<>|")) base.replace(c, QLatin1Char('_'));
     const QString path = QFileDialog::getSaveFileName(nullptr, title,
-        QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(base + QStringLiteral(".pushfps")),
-        tr("Lucent 游戏预设 (*.pushfps)"));
+        QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(base + QStringLiteral(".lucentpreset")),
+        tr("Lucent 游戏预设 (*.lucentpreset)"));
     if (path.isEmpty()) return false;
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(text.toUtf8()) < 0) {
@@ -908,18 +908,18 @@ void QmlPlayerBridge::pushFlowBudgetWatch() {
         if (step == SlowStep::TierDownAndMotionToAuto) { w.loweredFrom = tier; setVfgQuality(tier - 1); }
         setPreference(QStringLiteral("pushFlowMotion"), 0);
         emit notice(step == SlowStep::MotionToAuto
-            ? tr("PushFlow 在所选的运动估算尺寸（%1p）下每帧需要 %2 ms，这块显卡跟不上当前帧率，几乎每一对画面都被跳过。运动估算尺寸已恢复为自动").arg(motion).arg(ms)
-            : tr("PushFlow 在%1档每帧需要 %2 ms，这块显卡跟不上当前帧率，几乎每一对画面都被跳过。已自动换成%3档，运动估算尺寸恢复为自动")
+            ? tr("Lucent Flow 在所选的运动估算尺寸（%1p）下每帧需要 %2 ms，这块显卡跟不上当前帧率，几乎每一对画面都被跳过。运动估算尺寸已恢复为自动").arg(motion).arg(ms)
+            : tr("Lucent Flow 在%1档每帧需要 %2 ms，这块显卡跟不上当前帧率，几乎每一对画面都被跳过。已自动换成%3档，运动估算尺寸恢复为自动")
                 .arg(names[tier], ms, names[tier - 1]), false);
     } else if (step == SlowStep::TierDown) {
         w.loweredFrom = tier;
         w.awaitingOwn = true;
         setVfgQuality(tier - 1);
-        emit notice(tr("PushFlow 在%1档每帧需要 %2 ms，这块显卡跟不上当前帧率，几乎每一对画面都被跳过。已自动换成%3档")
+        emit notice(tr("Lucent Flow 在%1档每帧需要 %2 ms，这块显卡跟不上当前帧率，几乎每一对画面都被跳过。已自动换成%3档")
             .arg(names[tier], ms, names[tier - 1]), false);
     } else if (!w.slowNoticeShown) {
         w.slowNoticeShown = true;
-        emit notice(tr("PushFlow 即使在快速档每帧也需要 %1 ms，这块显卡跟不上当前帧率，几乎没有补出的画面。可以降低输出分辨率、改用 2×，或换一种补帧方式（FSR、DLSS、AMD FRC）")
+        emit notice(tr("Lucent Flow 即使在快速档每帧也需要 %1 ms，这块显卡跟不上当前帧率，几乎没有补出的画面。可以降低输出分辨率、改用 2×，或换一种补帧方式（FSR、DLSS、AMD FRC）")
             .arg(ms), false);
     }
 }
@@ -950,7 +950,7 @@ void QmlPlayerBridge::pushValidateHalfApproval() {
     impl_->prefs[QStringLiteral("pushFlowHalf")] = false;
     if (!impl_->savePrefs()) veyra::log::warn("ui-prefs", "half precision reset not saved");
     QTimer::singleShot(6000, this, [this] {
-        emit notice(tr("PushFlow 半精度已关闭：显卡、驱动或 Lucent 版本和测试时不同了，需要重新测试（专业模式 → PushFlow 半精度）。现在使用全精度"), false);
+        emit notice(tr("Lucent Flow 半精度已关闭：显卡、驱动或 Lucent 版本和测试时不同了，需要重新测试（专业模式 → Lucent Flow 半精度）。现在使用全精度"), false);
     });
 }
 
@@ -961,8 +961,8 @@ void QmlPlayerBridge::pushValidateHalfApproval() {
 bool QmlPlayerBridge::pushTestPushFlowHalf() {
     if (impl_->pushFlowHalfTest) return false;
     if (impl_->snapshot.running) { emit notice(tr("请先停止播放再测试：测试会占用显卡几秒钟"), true); return false; }
-    const QString exe = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("PushFlowBench.exe"));
-    if (!QFileInfo::exists(exe)) { emit notice(tr("没有找到 PushFlowBench.exe，请重新安装 Lucent"), true); return false; }
+    const QString exe = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("LucentFlowBench.exe"));
+    if (!QFileInfo::exists(exe)) { emit notice(tr("没有找到 LucentFlowBench.exe，请重新安装 Lucent"), true); return false; }
     const QString out = QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath(QStringLiteral("pushfps-fp16-probe.json"));
     QFile::remove(out);
     QStringList args{QStringLiteral("--fp16-probe"), QStringLiteral("--out"), out};
@@ -1000,7 +1000,7 @@ bool QmlPlayerBridge::pushTestPushFlowHalf() {
         const QString reason = r.value(QStringLiteral("reason")).toString();
         const QString full = QString::number(r.value(QStringLiteral("fullMs")).toDouble(), 'f', 1), half = QString::number(r.value(QStringLiteral("halfMs")).toDouble(), 'f', 1);
         if (ok)
-            emit notice(tr("半精度在这块显卡上可用：每帧 %1 ms，全精度 %2 ms，画面一致（%3 dB）。已开启，下次启动 PushFlow 时生效")
+            emit notice(tr("半精度在这块显卡上可用：每帧 %1 ms，全精度 %2 ms，画面一致（%3 dB）。已开启，下次启动 Lucent Flow 时生效")
                 .arg(half, full, QString::number(r.value(QStringLiteral("matchDb")).toDouble(), 'f', 1)), false);
         else if (reason == QLatin1String("not-faster"))
             emit notice(tr("半精度在这块显卡上没有更快（%1 ms，全精度 %2 ms），继续使用全精度").arg(half, full), false);
@@ -1013,7 +1013,7 @@ bool QmlPlayerBridge::pushTestPushFlowHalf() {
     if (!proc->waitForStarted(5000)) {
         impl_->pushFlowHalfTest = nullptr;
         proc->deleteLater();
-        emit notice(tr("PushFlowBench.exe 无法启动"), true);
+        emit notice(tr("LucentFlowBench.exe 无法启动"), true);
         return false;
     }
     timeout->start(180000);

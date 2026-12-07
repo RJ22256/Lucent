@@ -161,14 +161,14 @@ std::wstring pushFlowDirectory(const std::wstring& runtimeDir) { return (fs::pat
 bool runtimeInstalled(const std::wstring& runtimeDir, std::wstring* reason) {
 #ifndef VEYRA_HAVE_ONNXRUNTIME
     (void)runtimeDir;
-    if (reason) *reason = L"PushFlow 未编译进这个版本";
+    if (reason) *reason = L"Lucent Flow 未编译进这个版本";
     return false;
 #else
     const fs::path dir = pushFlowDirectory(runtimeDir);
     std::error_code ec;
     for (const wchar_t* f : {L"onnxruntime.dll", L"DirectML.dll", L"models\\pushflow-fast.onnx", L"models\\pushflow-quality.onnx"})
         if (!fs::is_regular_file(dir / f, ec)) {
-            if (reason) *reason = L"缺少 PushFlow 运行组件：runtime\\pushflow\\" + std::wstring(f);
+            if (reason) *reason = L"缺少 Lucent Flow 运行组件：runtime\\pushflow\\" + std::wstring(f);
             return false;
         }
     return true;

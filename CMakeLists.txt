@@ -647,7 +647,7 @@ add_executable(veyra_pushflow_bench tools/pushflow_bench/main.cpp)
 target_compile_features(veyra_pushflow_bench PRIVATE cxx_std_20)
 target_compile_options(veyra_pushflow_bench PRIVATE /utf-8)
 target_link_libraries(veyra_pushflow_bench PRIVATE veyra_pipeline psapi)
-set_target_properties(veyra_pushflow_bench PROPERTIES OUTPUT_NAME PushFlowBench)
+set_target_properties(veyra_pushflow_bench PROPERTIES OUTPUT_NAME LucentFlowBench)
 add_dependencies(veyra_pushflow_bench veyra_shader_push_flow_pack veyra_shader_push_flow_unpack veyra_shader_push_flow_reconstruct veyra_shader_push_guard veyra_shader_push_predict)
 # Header-only PCM gain checks do not need audio hardware, Qt or GPU runtimes.
 add_executable(veyra_audio_gain_tests tests/unit/AudioGainTests.cpp)

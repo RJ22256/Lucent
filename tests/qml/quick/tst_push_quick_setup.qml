@@ -1402,7 +1402,7 @@ Item {
             veyra.fgBackendName = "fsr3"; veyra.fgProviderText = "FSR"; veyra.amdNrGpu = false
             compare(row.hint, "FSR", "another maker's card: what the method says of itself")
             veyra.amdNrGpu = true
-            verify(quick.amdMethodTip && row.hint !== "FSR" && row.hint.indexOf("PushFlow") >= 0, "an AMD card on FSR is told about PushFlow")
+            verify(quick.amdMethodTip && row.hint !== "FSR" && row.hint.indexOf("Lucent Flow") >= 0, "an AMD card on FSR is told about Lucent Flow")
             compare(veyra.fgBackendName, "fsr3", "and nothing is switched for it")
             pick.picked("pushflow")
             compare(veyra.fgBackendName, "pushflow")

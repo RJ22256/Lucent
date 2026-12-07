@@ -8,7 +8,9 @@
 // captured picture (0..1, left/top/right/bottom).
 .pragma library
 
-var kCodePrefix = "PUSHFPS1:"
+var kCodePrefix = "LUCENT1:"
+// Codes made by PushFPS (and Lucent 1.0) are still read.
+var kOldCodePrefixes = ["PUSHFPS1:"]
 var kMaxRegions = 4
 var kMaxName = 40
 
@@ -144,7 +146,7 @@ function sanitize(p) {
 
 function round3(v) { return Math.round(v * 1000) / 1000 }
 
-// "PUSHFPS1:" + base64 of the compact JSON (UTF-8 safe through URI encoding).
+// "LUCENT1:" + base64 of the compact JSON (UTF-8 safe through URI encoding).
 function encode(p, btoa) {
     var s = sanitize(p)
     if (!s) return ""
@@ -155,13 +157,14 @@ function encode(p, btoa) {
     return kCodePrefix + btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
 }
 
-// The preset in a share code or a .pushfps file (code or JSON), or null.
+// The preset in a share code or a .lucentpreset (or PushFPS .pushfps) file (code or JSON), or null.
 function decode(text, atob) {
     var t = String(text || "").trim()
     if (t.length === 0 || t.length > 20000) return null
     try {
-        if (t.indexOf(kCodePrefix) === 0)
-            return sanitize(JSON.parse(decodeURIComponent(escape(atob(t.slice(kCodePrefix.length).replace(/\s+/g, ""))))))
+        var prefix = [kCodePrefix].concat(kOldCodePrefixes).filter(function (p) { return t.indexOf(p) === 0 })[0]
+        if (prefix)
+            return sanitize(JSON.parse(decodeURIComponent(escape(atob(t.slice(prefix.length).replace(/\s+/g, ""))))))
         return sanitize(JSON.parse(t))
     } catch (e) {
         return null

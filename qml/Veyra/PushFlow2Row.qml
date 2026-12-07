@@ -32,7 +32,7 @@ VRow {
         veyra.setPreference("pushFlow2", JSON.stringify(next))
     }
     function why(word) {
-        if (word === "no-files") return qsTr("这个版本的 PushFlow 运行库里没有拆分后的模型")
+        if (word === "no-files") return qsTr("这个版本的 Lucent Flow 运行库里没有拆分后的模型")
         if (word === "half-precision") return qsTr("半精度开启时不可用")
         if (word === "dynamic-shapes") return qsTr("当前模型没有固定尺寸")
         if (word === "session") return qsTr("拆分后的模型没能打开")
@@ -56,12 +56,12 @@ VRow {
     }
     label: row.title
     help: row.explanation
-    hint: !row.asked ? qsTr("实验功能，默认关闭。关闭时 PushFlow 和以前完全一样")
+    hint: !row.asked ? qsTr("实验功能，默认关闭。关闭时 Lucent Flow 和以前完全一样")
         : row.stopped ? qsTr("已开启，但本次以安全模式启动，所有实验功能都不运行")
         : row.cacheState === "on" ? row.describe(row.stats)
-        : row.cacheState.length > 0 ? qsTr("已开启，但没有使用：%1。PushFlow 照常运行").arg(row.why(row.cacheState))
-        : row.live ? qsTr("已开启，下一次 PushFlow 启动时生效")
-        : qsTr("已开启。PushFlow 运行时，这里会显示它是否真的在用")
+        : row.cacheState.length > 0 ? qsTr("已开启，但没有使用：%1。Lucent Flow 照常运行").arg(row.why(row.cacheState))
+        : row.live ? qsTr("已开启，下一次 Lucent Flow 启动时生效")
+        : qsTr("已开启。Lucent Flow 运行时，这里会显示它是否真的在用")
     hintBelow: true
     RowLayout {
         spacing: 8

@@ -158,7 +158,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     Layout.topMargin: 18
-                    text: qsTr("免费开源 · 基于 Veyra 构建")
+                    text: qsTr("免费开源 · GPL-3.0")
                     color: Theme.t3
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
@@ -319,7 +319,7 @@ Rectangle {
             Item { id: columnTuningSlot; Layout.fillWidth: true; implicitHeight: tuning.parent === columnTuningSlot ? tuning.implicitHeight : 0 }
             Text {
                 Layout.fillWidth: true
-                text: qsTr("免费开源 · 基于 Veyra 构建")
+                text: qsTr("免费开源 · GPL-3.0")
                 color: Theme.t3
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.fsSmall

@@ -1686,7 +1686,7 @@ VPage {
                     }
                 }
                 VRow {
-                    label: qsTr("PushFlow 档位")
+                    label: qsTr("Lucent Flow 档位")
                     visible: veyra.fgBackendName === "pushflow"
                     hint: qsTr("快速：轻量模型，最高 540p 估算运动；均衡：轻量模型，最高 720p；高质量：完整模型，最高 1080p，最耗显卡。画面都按原分辨率重建")
                     VSelect {

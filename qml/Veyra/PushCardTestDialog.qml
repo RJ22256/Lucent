@@ -16,7 +16,7 @@ DialogLayer {
     key: "cardtest"
     glyph: "cpu"
     title: qsTr("测试我的显卡")
-    sub: qsTr("测出 PushFlow（PushFPS 自己的补帧）在这块显卡上有多快：1080p 和 4K，三个档位。大约一分钟")
+    sub: qsTr("测出 Lucent Flow（Lucent 自己的补帧）在这块显卡上有多快：1080p 和 4K，三个档位。大约一分钟")
     dialogWidth: 620
 
     property var status: ({})
@@ -40,9 +40,9 @@ DialogLayer {
     readonly property string reasonText: {
         const r = String(card.status.reason || "")
         if (r === "playing") return qsTr("请先停止播放再测试：测试要独占显卡，才能测得准")
-        if (r === "missing") return qsTr("没有找到 PushFlowBench.exe，请重新安装 Lucent")
-        if (r === "not-started") return qsTr("PushFlowBench.exe 无法启动")
-        if (r === "no-pushflow") return qsTr("PushFlow 在这块显卡上没有启动（没有安装 PushFlow 组件，或显卡不支持）。其他补帧方式不受影响")
+        if (r === "missing") return qsTr("没有找到 LucentFlowBench.exe，请重新安装 Lucent")
+        if (r === "not-started") return qsTr("LucentFlowBench.exe 无法启动")
+        if (r === "no-pushflow") return qsTr("Lucent Flow 在这块显卡上没有启动（没有安装 Lucent Flow 组件，或显卡不支持）。其他补帧方式不受影响")
         if (r === "cancelled") return qsTr("测试已取消")
         if (r === "stopped") return qsTr("测试没有完成：显卡驱动出错或用时超过五分钟。Lucent 不受影响")
         return ""
@@ -54,7 +54,7 @@ DialogLayer {
         if (t120 !== "") return qsTr("4K 的 30 FPS 游戏可以补到 120 FPS，用「%1」档").arg(card.tierName(t120))
         const t60 = CardTest.tierFor(card.status.runs, 2160, 30, 2)
         if (t60 !== "") return qsTr("4K 的 30 FPS 游戏可以补到 60 FPS，用「%1」档").arg(card.tierName(t60))
-        return qsTr("这块显卡跑 4K 的 PushFlow 太慢：请改用其他补帧方式，或让主机输出 1080p")
+        return qsTr("这块显卡跑 4K 的 Lucent Flow 太慢：请改用其他补帧方式，或让主机输出 1080p")
     }
     onShownChanged: if (shown) { card.copied = false; card.refresh() }
     Timer {

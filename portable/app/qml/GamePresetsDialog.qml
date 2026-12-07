@@ -332,7 +332,7 @@ Popup {
                         id: codeField
                         objectName: "pushfps-game-preset-code"
                         implicitWidth: 200
-                        placeholder: qsTr("粘贴 PUSHFPS1: 代码")
+                        placeholder: qsTr("粘贴 LUCENT1: 代码")
                         onTyped: t => games.importText = t
                         onEdited: t => games.importText = t
                     }

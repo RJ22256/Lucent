@@ -2211,7 +2211,7 @@ VPage {
                                 }
                             }
                             VRow {
-                                label: qsTr("PushFlow 档位")
+                                label: qsTr("Lucent Flow 档位")
                                 visible: veyra.fgBackendName === "pushflow"
                                 hint: qsTr("快速：轻量模型，最高 540p 估算运动；均衡：轻量模型，最高 720p；高质量：完整模型，最高 1080p，最耗显卡。画面都按原分辨率重建")
                                 VSelect {
@@ -2234,8 +2234,8 @@ VPage {
                                         .arg(Number(st.pushFlowWholeMs || 0).toFixed(1)).arg(Number(st.pushFlowSplitMs || 0).toFixed(1))
                                         .arg(Math.round(Number(st.pushFlowFeaturesKept || 0))).arg(Math.round(Number(st.pushFlowFeaturesMade || 0)))
                                 }
-                                title: qsTr("PushFlow 2：每个真实帧只编码一次（实验）")
-                                explanation: qsTr("PushFlow 的模型每生成一帧，都要把前后两个真实帧各编码一遍。开启后，每个真实帧只编码一次，结果留给下一对画面和同一对里的其他时刻使用，所以 3× 和 4× 省得更多。画面应当和不开启时一样：启动时会在你的显卡上和完整模型对比，不一致就不使用。能省多少取决于你的显卡")
+                                title: qsTr("Lucent Flow 2：每个真实帧只编码一次（实验）")
+                                explanation: qsTr("Lucent Flow 的模型每生成一帧，都要把前后两个真实帧各编码一遍。开启后，每个真实帧只编码一次，结果留给下一对画面和同一对里的其他时刻使用，所以 3× 和 4× 省得更多。画面应当和不开启时一样：启动时会在你的显卡上和完整模型对比，不一致就不使用。能省多少取决于你的显卡")
                             }
                             PushFlow2Row {
                                 objectName: "list-pushflow2-guard-row"
@@ -2247,8 +2247,8 @@ VPage {
                                         .arg(Math.round(Number(st.pushFlowGuardFrames || 0))).arg(Math.round(Number(st.pushFlowGuardMended || 0)))
                                         .arg(Math.round(Number(st.pushFlowGuardHeld || 0)))
                                 }
-                                title: qsTr("PushFlow 2：Guard，补回被漏掉的物体（实验）")
-                                explanation: qsTr("物体在两个真实帧之间移动得太快时，PushFlow 跟不上，生成帧里这个物体会整个消失，看起来像闪烁。Guard 找出这些位置，在那里改用时间上更近的真实帧：物体不再消失，而是按游戏本身的帧率移动。它不会凭空生成画面；一帧里有三分之一以上的位置有问题时，整帧改用真实帧，并且如实计数。这条规则只在测试图上验证过，在真实游戏里是否更好看还不知道，所以需要你来判断")
+                                title: qsTr("Lucent Flow 2：Guard，补回被漏掉的物体（实验）")
+                                explanation: qsTr("物体在两个真实帧之间移动得太快时，Lucent Flow 跟不上，生成帧里这个物体会整个消失，看起来像闪烁。Guard 找出这些位置，在那里改用时间上更近的真实帧：物体不再消失，而是按游戏本身的帧率移动。它不会凭空生成画面；一帧里有三分之一以上的位置有问题时，整帧改用真实帧，并且如实计数。这条规则只在测试图上验证过，在真实游戏里是否更好看还不知道，所以需要你来判断")
                             }
                             PushFlow2Row {
                                 objectName: "list-pushflow2-predict-row"
@@ -2261,7 +2261,7 @@ VPage {
                                         .arg(Math.round(Number(st.pushFlowPredictFrames || 0))).arg(Number(st.pushFlowPredictHeldPercent || 0).toFixed(0))
                                         .arg(Math.round(Number(st.pushFlowPredictSuperseded || 0)))
                                 }
-                                title: qsTr("PushFlow 2：Predict，不等下一帧（实验）")
+                                title: qsTr("Lucent Flow 2：Predict，不等下一帧（实验）")
                                 explanation: qsTr("普通补帧要等下一个真实帧到达，才能在两帧之间生成画面，所以真实画面会晚大约一帧才显示。Predict 不等：最新的真实帧处理完就显示，它之后的画面由已经到达的两帧预测出来。延迟更低，但预测可能出错：物体突然改变方向或新物体出现时，预测帧会和实际不同，直到下一个真实帧纠正。不可信的位置保持最新真实帧不动，不会凭空生成画面。只用于采集卡、串流等实时画面，不用于视频文件和导出。延迟降低多少、画面是否可以接受，取决于你的显卡和游戏，由你来判断")
                             }
                             PushFlow2Row {
@@ -2273,7 +2273,7 @@ VPage {
                                     return qsTr("正在使用。已交给录制和直播：%1 个真实帧，%2 个真实的中间帧")
                                         .arg(Math.round(Number(st.pushFlowDualReal || 0))).arg(Math.round(Number(st.pushFlowDualBetween || 0)))
                                 }
-                                title: qsTr("PushFlow 2：Dual，录制和直播得到真实的帧（实验）")
+                                title: qsTr("Lucent Flow 2：Dual，录制和直播得到真实的帧（实验）")
                                 explanation: qsTr("开启 Predict 后，屏幕上显示的是预测帧。录制、即时回放和直播记录的是屏幕上的画面，所以也会包含这些预测帧。Dual 让它们改用真实的画面：真实帧本身，以及同一对真实帧之间真实的中间帧（Predict 已经算出了它，几乎不增加开销），时间上比屏幕晚一帧。你看到的画面和延迟都不变。只在 Predict 正在运行并且倍率是 2X 时起作用；对比短片仍然记录屏幕上的画面；录下的声音会比画面早一帧（30 FPS 时约 33 毫秒）")
                             }
                             PushFlow2Row {
@@ -2292,8 +2292,8 @@ VPage {
                                     return qsTr("画面的运动和右摇杆对不上（摇杆只能解释 %1 %）。在这个游戏或这个场景里，Response 可能帮不上忙")
                                         .arg((Number(st.pushFlowResponseExplained || 0) * 100).toFixed(0))
                                 }
-                                title: qsTr("PushFlow 2：Response，先测量（实验）")
-                                explanation: qsTr("Response 的设想是：在主机自己的画面到达之前，先根据右摇杆把画面转动一点。第一步只测量，不改动画面：画面自身的运动是否跟随右摇杆、有多强、晚多少。它只观察两样已经在 Lucent 里的东西：Lucent 自己发给主机的右摇杆（目前只有 PS5 Remote Play；接在主机上的手柄看不到），以及 Predict 运行时 PushFlow 算出的画面整体运动。不读取任何按键，不写入磁盘，不发送到任何地方；关闭开关或更换画面来源时全部清除。玩几分钟、多转动视角，这里就会显示结果，性能报告里也有")
+                                title: qsTr("Lucent Flow 2：Response，先测量（实验）")
+                                explanation: qsTr("Response 的设想是：在主机自己的画面到达之前，先根据右摇杆把画面转动一点。第一步只测量，不改动画面：画面自身的运动是否跟随右摇杆、有多强、晚多少。它只观察两样已经在 Lucent 里的东西：Lucent 自己发给主机的右摇杆（目前只有 PS5 Remote Play；接在主机上的手柄看不到），以及 Predict 运行时 Lucent Flow 算出的画面整体运动。不读取任何按键，不写入磁盘，不发送到任何地方；关闭开关或更换画面来源时全部清除。玩几分钟、多转动视角，这里就会显示结果，性能报告里也有")
                             }
                             PushFlow2Row {
                                 objectName: "list-pushflow2-memory-row"
@@ -2306,7 +2306,7 @@ VPage {
                                     if (apart < 1.0) return qsTr("相邻的真实帧对齐后几乎一样（平均相差 %1，满值 255）。这个画面来源很干净，Memory 没有什么可以补回的").arg(apart.toFixed(2))
                                     return qsTr("相邻的真实帧对齐后平均相差 %1（满值 255）。把对齐的两帧取平均，大约能去掉其中三成：这是 Memory 能改善多少的估计，画面本身还没有改动").arg(apart.toFixed(2))
                                 }
-                                title: qsTr("PushFlow 2：Memory，先测量（实验）")
+                                title: qsTr("Lucent Flow 2：Memory，先测量（实验）")
                                 explanation: qsTr("Memory 的设想是：把之前的真实帧里出现过的细节，按运动对齐后带回当前画面，让纹理更稳定、压缩噪点更少。只有相邻的真实帧之间确实有差别时，这才有意义，所以第一步只测量，不改动画面：在运动可信的位置，相邻两个真实帧对齐之后还相差多少。采集卡送来的画面没有压缩，差别通常很小；Remote Play 等串流画面压缩过，差别会大一些。需要 Predict 正在运行；结果也会写进性能报告")
                             }
                             // Half precision is tested in a separate process first (PushFlowBench --fp16-probe):
@@ -2314,7 +2314,7 @@ VPage {
                             VRow {
                                 id: pushFlowHalfRow
                                 objectName: "list-pushflow-half-row"
-                                label: qsTr("PushFlow 半精度")
+                                label: qsTr("Lucent Flow 半精度")
                                 visible: veyra.fgBackendName === "pushflow"
                                 property bool testing: false
                                 // Playback was stopped for the test and has not ended yet.
@@ -2339,7 +2339,7 @@ VPage {
                                 readonly property var probe: {
                                     try { return JSON.parse(veyra.preferences.pushFlowHalfProbe || "{}") } catch (e) { return ({}) }
                                 }
-                                help: qsTr("半精度（fp16）通常让 PushFlow 的网络快一倍左右，但是否可用取决于显卡、驱动和 DirectML。测试在单独的进程里运行，出错也不会影响 Lucent")
+                                help: qsTr("半精度（fp16）通常让 Lucent Flow 的网络快一倍左右，但是否可用取决于显卡、驱动和 DirectML。测试在单独的进程里运行，出错也不会影响 Lucent")
                                 hint: testing ? qsTr("正在测试，约需半分钟…")
                                     : pushFlowHalfRow.probe.ok === true ? qsTr("已通过测试：每帧 %1 ms，全精度 %2 ms").arg(Number(pushFlowHalfRow.probe.halfMs || 0).toFixed(1)).arg(Number(pushFlowHalfRow.probe.fullMs || 0).toFixed(1))
                                     : pushFlowHalfRow.probe.reason === "retest" ? qsTr("显卡、驱动或 Lucent 版本变了：请重新测试后再开启。现在使用全精度")

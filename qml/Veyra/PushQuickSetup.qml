@@ -1187,9 +1187,9 @@ VGroup {
             visible: String(veyra.captureDeviceLabel || "").length > 0 && !noCard
             label: qsTr("采集卡")
             hint: !named ? ""
-                : card && card.status === "tested" ? qsTr("PushFPS 已实测")
-                : card && card.status === "veyra" ? qsTr("Veyra 作者已实测")
-                : card && card.status === "reported" ? qsTr("有 PushFPS 用户报告可用")
+                : card && card.status === "tested" ? qsTr("已实测")
+                : card && card.status === "veyra" ? qsTr("引擎原作者已实测")
+                : card && card.status === "reported" ? qsTr("有用户报告可用")
                 : qsTr("欢迎在 GitHub 上分享这张卡的使用结果")
             hintBelow: true
             RowLayout {
@@ -1410,7 +1410,7 @@ VGroup {
             objectName: "pushfps-fg-backend-row"
             visible: quick.methodShown && !quick.proPage   // Professional mode's own list has the method
             label: qsTr("补帧方式")
-            hint: quick.amdMethodTip ? qsTr("看到重影或拖影？试试 PushFlow：PushFPS 自己的补帧，任何显卡都能用。「为我的电脑优化」会在你的显卡上实测每一种方式")
+            hint: quick.amdMethodTip ? qsTr("看到重影或拖影？试试 Lucent Flow：Lucent 自己的补帧，任何显卡都能用。「为我的电脑优化」会在你的显卡上实测每一种方式")
                                      : veyra.fgProviderText
             hintBelow: true
             VSelect {
@@ -1423,7 +1423,7 @@ VGroup {
         VRow {
             objectName: "pushfps-pushflow-tier-row"
             visible: quick.methodShown && !quick.proPage && veyra.fgBackendName === "pushflow"
-            label: qsTr("PushFlow 档位")
+            label: qsTr("Lucent Flow 档位")
             // While it runs: the precision this graphics card passed with and the network's time per frame.
             hint: quick.liveStats.pushFlowP50Ms > 0
                   ? qsTr("正在运行：%1 · 每帧 %2 ms（95%：%3 ms）").arg(quick.liveStats.pushFlowPrecision === "fp16" ? qsTr("半精度") : qsTr("全精度"))

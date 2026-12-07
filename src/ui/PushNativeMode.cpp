@@ -202,10 +202,10 @@ void PushNativeMode::checkGame(const QString& exe) {
 QString PushNativeMode::resultText(int code, bool installing) const {
     switch (code) {
     case 0:
-        return installing ? tr("已安装。启动游戏后按 Ctrl+Shift+N 打开 PushFPS Native 的设置。") : tr("已移除，游戏已恢复原样。");
+        return installing ? tr("已安装。启动游戏后按 Ctrl+Shift+N 打开 Native 的设置。") : tr("已移除，游戏已恢复原样。");
     case -1: return tr("没有获得管理员权限，没有做任何更改。");
-    case 3: return tr("未安装：发现了反作弊或在线保护。PushFPS Native 只用于没有反作弊的单人游戏。");
-    case 4: return tr("未安装：这是 32 位程序，PushFPS Native 只支持 64 位。");
+    case 3: return tr("未安装：发现了反作弊或在线保护。Native 只用于没有反作弊的单人游戏。");
+    case 4: return tr("未安装：这是 32 位程序，Native 只支持 64 位。");
     case 6: return tr("这个游戏旁边已有另一个模组的 dxgi.dll。可以选择保留它，或者先把它移除。");
     case 7: return tr("未安装：同一文件夹里有 32 位程序，旁边放了 64 位的 dxgi.dll 后它将无法启动。");
     case 8: return tr("未安装：这个游戏也能在线游玩。确认你会离线游玩后才能安装。");
@@ -303,7 +303,7 @@ void PushNativeMode::next() {
         if (e != QProcess::FailedToStart || !process_) return;
         process_->deleteLater();
         process_ = nullptr;
-        setMessage(tr("PushFPS Native 的程序无法启动。请在设置中重新安装它。"), true);
+        setMessage(tr("Native 的程序无法启动。请在设置中重新安装它。"), true);
         job.done(1, {});
         next();
     });
@@ -356,7 +356,7 @@ void PushNativeMode::runInstaller(const QStringList& args, const QString& doing)
     if (packageBusy_) return;
     const QString script = appDir() + QStringLiteral("/Install-Lucent.ps1");
     if (!QFileInfo::exists(script)) {
-        setMessage(tr("这个 Lucent 不是用安装程序安装的，所以无法在这里下载 PushFPS Native。请运行 Install-Lucent.cmd。"), true);
+        setMessage(tr("这个 Lucent 不是用安装程序安装的，所以无法在这里下载 Native。请运行 Install-Lucent.cmd。"), true);
         return;
     }
     packageBusy_ = true;
@@ -374,8 +374,8 @@ void PushNativeMode::runInstaller(const QStringList& args, const QString& doing)
         packageBusy_ = false;
         const bool ok = status == QProcess::NormalExit && code == 0;
         veyra::log::info("push-native", std::string(installing ? "package install " : "package removal ") + (ok ? "finished" : "failed"));
-        if (installing) setMessage(ok ? tr("PushFPS Native 已安装。侧栏里现在有 Native 模式。") : tr("PushFPS Native 没有安装成功。请检查网络连接后再试。"), !ok);
-        else setMessage(ok ? tr("PushFPS Native 已从 Lucent 中移除。") : tr("PushFPS Native 没有移除成功：它的文件可能正在使用中。"), !ok);
+        if (installing) setMessage(ok ? tr("Native 已安装。顶部现在有 Native 页面。") : tr("Native 没有安装成功。请检查网络连接后再试。"), !ok);
+        else setMessage(ok ? tr("Native 已从 Lucent 中移除。") : tr("Native 没有移除成功：它的文件可能正在使用中。"), !ok);
         if (ok && installing) refresh();
         else emit changed();
     });
@@ -383,14 +383,14 @@ void PushNativeMode::runInstaller(const QStringList& args, const QString& doing)
         if (e != QProcess::FailedToStart) return;
         p->deleteLater();
         packageBusy_ = false;
-        setMessage(tr("PowerShell 无法启动，所以无法安装 PushFPS Native。"), true);
+        setMessage(tr("PowerShell 无法启动，所以无法安装 Native。"), true);
     });
     p->start();
 }
 
 void PushNativeMode::installPackage() {
     veyra::log::info("push-native", "package install requested");
-    runInstaller({QStringLiteral("-NativeOnly")}, tr("正在下载并安装 PushFPS Native…"));
+    runInstaller({QStringLiteral("-NativeOnly")}, tr("正在下载并安装 Native…"));
 }
 
 void PushNativeMode::removePackage() {
@@ -402,11 +402,11 @@ void PushNativeMode::removePackage() {
         if (m.value(QStringLiteral("dxgi")).toString() == QStringLiteral("ours")) still << m.value(QStringLiteral("name")).toString();
     }
     if (!still.isEmpty()) {
-        setMessage(tr("请先在 Native 模式里把 PushFPS Native 从这些游戏中移除：%1").arg(still.join(QStringLiteral(", "))), true);
+        setMessage(tr("请先在 Native 模式里把 Native 从这些游戏中移除：%1").arg(still.join(QStringLiteral(", "))), true);
         return;
     }
     veyra::log::info("push-native", "package removal requested");
-    runInstaller({QStringLiteral("-RemoveNative")}, tr("正在移除 PushFPS Native…"));
+    runInstaller({QStringLiteral("-RemoveNative")}, tr("正在移除 Native…"));
 }
 
 }  // namespace veyra::ui

@@ -515,8 +515,8 @@ QmlPlayerBridge::QmlPlayerBridge(engine::EngineController& engine, std::filesyst
             if (chosen.isEmpty()) setFgEnabled(false);
             veyra::log::warn("pushflow", std::format("Lucent stopped inside PushFlow last time; switched to {}", chosen.isEmpty() ? std::string("frame generation off") : chosen.toStdString()));
             QTimer::singleShot(0, this, [this, chosen] {
-                emit notice(chosen.isEmpty() ? tr("上次 Lucent 在 PushFlow 运行时停止，已关闭补帧。请把日志发给我们")
-                                             : tr("上次 Lucent 在 PushFlow 运行时停止，已改用其他补帧方式。请把日志发给我们"), true);
+                emit notice(chosen.isEmpty() ? tr("上次 Lucent 在 Lucent Flow 运行时停止，已关闭补帧。请把日志发给我们")
+                                             : tr("上次 Lucent 在 Lucent Flow 运行时停止，已改用其他补帧方式。请把日志发给我们"), true);
             });
         }
     }

@@ -101,7 +101,7 @@ VPage {
         VH2 { text: qsTr("Native 模式") }
         Text {
             visible: page.wide
-            text: qsTr("单人 PC 游戏的补帧、HDR 和游戏内菜单：PushFPS Native %1").arg(page.nm ? page.nm.version : "")
+            text: qsTr("单人 PC 游戏的补帧、HDR 和游戏内菜单：Native %1").arg(page.nm ? page.nm.version : "")
             color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: 12
             elide: Text.ElideRight
             Layout.fillWidth: true
@@ -109,7 +109,7 @@ VPage {
         Item { Layout.fillWidth: !page.wide }
         VButton {
             objectName: "native-open-app"
-            text: qsTr("打开 PushFPS Native 应用")
+            text: qsTr("打开 Native 应用")
             iconName: "external"
             ghost: true
             enabled: page.nm && page.nm.installed
@@ -148,7 +148,7 @@ VPage {
                     objectName: "native-missing"
                     visible: !!page.nm && !page.nm.installed
                     Layout.fillWidth: true
-                    text: qsTr("PushFPS Native 没有安装。可以在 设置 → 组件与许可 中安装。")
+                    text: qsTr("Native 没有安装。可以在 设置 → 组件与许可 中安装。")
                     color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody
                     wrapMode: Text.WordWrap
                 }
@@ -174,7 +174,7 @@ VPage {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("PushFPS Native 在游戏自己的进程里运行，并改变游戏绘制的画面。这正是反作弊软件要寻找的东西，它分不清帧率工具和作弊：在有反作弊的游戏或任何在线游戏中使用，账号可能被封禁，有些封禁是永久的。PushFPS Native 发现反作弊时会拒绝安装并自动关闭，Steam 游戏还会对照这台电脑上 Steam 的游戏记录检查，但它无法认识每一个游戏。拿不准时就不要用。")
+                            text: qsTr("Native 在游戏自己的进程里运行，并改变游戏绘制的画面。这正是反作弊软件要寻找的东西，它分不清帧率工具和作弊：在有反作弊的游戏或任何在线游戏中使用，账号可能被封禁，有些封禁是永久的。Native 发现反作弊时会拒绝安装并自动关闭，Steam 游戏还会对照这台电脑上 Steam 的游戏记录检查，但它无法认识每一个游戏。拿不准时就不要用。")
                             color: Theme.t2; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody
                             wrapMode: Text.WordWrap
                         }
@@ -266,7 +266,7 @@ VPage {
                         hint: page.game ? page.game.folder : ""
                         VTag {
                             objectName: "native-game-status"
-                            text: !page.game ? "" : page.game.checking ? qsTr("正在检查…") : page.ours ? qsTr("已安装 (PushFPS Native %1)").arg(page.game.version || "")
+                            text: !page.game ? "" : page.game.checking ? qsTr("正在检查…") : page.ours ? qsTr("已安装 (Native %1)").arg(page.game.version || "")
                                   : page.blocked ? qsTr("已阻止") : qsTr("未安装")
                             kind: page.ours ? "ok" : page.blocked ? "warn" : ""
                         }
@@ -275,7 +275,7 @@ VPage {
                         visible: !!page.game && page.game.checked === true
                         label: qsTr("图形接口")
                         hint: page.game && page.game.likelySupported === false
-                              ? qsTr("这个游戏似乎不使用 Direct3D 11 或 12。PushFPS Native 只支持这两种；在其他游戏里它什么都不做。") : ""
+                              ? qsTr("这个游戏似乎不使用 Direct3D 11 或 12。Native 只支持这两种；在其他游戏里它什么都不做。") : ""
                         hintColor: Theme.warn
                         value: page.game ? page.graphicsText(page.game.graphics) : ""
                     }
@@ -290,18 +290,18 @@ VPage {
                     VRow {
                         objectName: "native-game-blocked"
                         visible: page.blocked
-                        label: !page.game ? "" : page.game.code === 4 ? qsTr("这是 32 位程序：PushFPS Native 只支持 64 位。")
+                        label: !page.game ? "" : page.game.code === 4 ? qsTr("这是 32 位程序：Native 只支持 64 位。")
                                : page.game.code === 7 ? qsTr("同一文件夹里的 %1 是 32 位程序，旁边放 64 位 dxgi.dll 后它将无法启动。").arg(page.game.blocker32 || "")
                                : page.game.bySteam === true ? qsTr("已阻止：%1").arg(page.steamReason(page.game.antiCheat))
                                : qsTr("已阻止：发现了 %1").arg(page.game.antiCheat || "")
-                        hint: page.game && page.game.code === 3 ? qsTr("PushFPS Native 不会安装在这里。反作弊软件分不清它和作弊工具，账号可能因此被封禁。") : ""
+                        hint: page.game && page.game.code === 3 ? qsTr("Native 不会安装在这里。反作弊软件分不清它和作弊工具，账号可能因此被封禁。") : ""
                         hintColor: Theme.warn
                     }
                     VRow {
                         objectName: "native-game-online"
                         visible: !!page.game && page.game.onlineToo === true && !page.blocked
                         label: page.game ? page.steamReason(page.game.onlineReason) : ""
-                        hint: qsTr("在线时，游戏自己的服务器可能封禁被改动过的游戏：安装 PushFPS Native 期间请离线游玩，或者上线前先移除它。")
+                        hint: qsTr("在线时，游戏自己的服务器可能封禁被改动过的游戏：安装 Native 期间请离线游玩，或者上线前先移除它。")
                         hintColor: Theme.warn
                         VSwitch {
                             objectName: "native-offline"
@@ -314,7 +314,7 @@ VPage {
                         objectName: "native-keep-other"
                         visible: page.other && !page.blocked
                         label: qsTr("这里已有另一个模组的 dxgi.dll（例如 ReShade）")
-                        hint: qsTr("保留它：PushFPS Native 会在自己之后加载它 (dxgi.chain.dll)")
+                        hint: qsTr("保留它：Native 会在自己之后加载它 (dxgi.chain.dll)")
                         VSwitch {
                             checked: page.keepOther
                             onToggled: checked => page.keepOther = checked
@@ -498,7 +498,7 @@ VPage {
                         }
                     }
                     VRow {
-                        label: qsTr("这个游戏开启 PushFPS Native")
+                        label: qsTr("这个游戏开启 Native")
                         VSwitch {
                             objectName: "native-enabled"
                             checked: page.gs.Enabled !== 0

@@ -906,7 +906,7 @@ VPage {
                     Text {
                         Layout.fillWidth: true
                         Layout.topMargin: 18
-                        text: qsTr("免费开源 · 基于 Veyra 构建")
+                        text: qsTr("免费开源 · GPL-3.0")
                         color: Theme.t3
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsSmall
@@ -1168,7 +1168,7 @@ VPage {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 18
-        text: qsTr("免费开源 · 基于 Veyra 构建")
+        text: qsTr("免费开源 · GPL-3.0")
         color: Theme.t3
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsSmall

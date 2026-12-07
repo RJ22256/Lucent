@@ -17,7 +17,7 @@ VRow {
     // What the network runs at right now; 0: PushFlow is not running.
     property int liveWidth: 0
     property int liveHeight: 0
-    label: qsTr("PushFlow 运动估算尺寸")
+    label: qsTr("Lucent Flow 运动估算尺寸")
     help: qsTr("档位决定用哪个模型，这里决定在多大的画面上估算运动。画面始终用原分辨率的真实帧重建，所以清晰度不变。较小的尺寸更省显卡，有时能跟上更快的运动；较大的尺寸对细小的运动更准。哪一个适合你的游戏，只能测出来：换一个尺寸，然后运行“补帧画质测试”，比较“最差的位置”")
     hint: liveWidth > 0 ? qsTr("正在运行：%1 × %2").arg(liveWidth).arg(liveHeight)
         : chosen === 0 ? qsTr("自动：快速 540p，均衡 720p，高质量 1080p")

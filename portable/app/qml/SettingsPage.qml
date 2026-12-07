@@ -198,7 +198,7 @@ Rectangle {
                 Layout.fillWidth: true
                 PanelTitle { text: qsTr("关于") }
                 Line { text: "Lucent " + app.version + " · " + app.platformName }
-                Line { text: qsTr("Linux 和 macOS 预览版：补帧、帧节奏修复和实时 HUD 锁定都是 PushFPS 自己的技术，不需要 NVIDIA、AMD 或 Intel 的组件。") }
+                Line { text: qsTr("Linux 和 macOS 预览版：补帧、帧节奏修复和实时 HUD 锁定都是 Lucent 自己的技术，不需要 NVIDIA、AMD 或 Intel 的组件。") }
                 Line { text: qsTr("基于开源项目 Veyra（GPL-3.0）打造，感谢原作者 Likely7") }
                 Line { color: Theme.t3; font.pixelSize: Theme.fsHint; text: qsTr("Lucent 以 GPL-3.0 许可发布。使用 Qt 6（LGPL-3.0），视频解码由 Qt 自带的 FFmpeg（LGPL）完成。") }
                 Text {

@@ -2065,10 +2065,10 @@ VPage {
                         objectName: "set-native"
                         VRow {
                             objectName: "set-native-row"
-                            label: "PushFPS Native"
+                            label: "Native"
                             hint: veyra.pushNative && veyra.pushNative.installed
-                                  ? qsTr("已安装。侧栏里的 Native 模式可以把它装进单人 PC 游戏并调整设置。")
-                                  : qsTr("Lucent 家族的 PC 游戏版本：为单人 Direct3D 11 和 12 游戏提供补帧、HDR 和游戏内菜单，只用于没有反作弊的单人游戏。安装后侧栏会出现 Native 模式。约 1 MB，从它的 GitHub 发布页下载并校验 SHA-256。")
+                                  ? qsTr("已安装。顶部的 Native 页面可以把它装进单人 PC 游戏并调整设置。")
+                                  : qsTr("可选的 PC 游戏组件（作者 DosukaSOL）：为单人 Direct3D 11 和 12 游戏提供补帧、HDR 和游戏内菜单，只用于没有反作弊的单人游戏。安装后顶部会出现 Native 页面。约 1 MB，从它的 GitHub 发布页下载并校验 SHA-256。")
                             VTag {
                                 objectName: "set-native-status"
                                 text: veyra.pushNative && veyra.pushNative.installed ? qsTr("已安装") : qsTr("未安装")
@@ -2293,8 +2293,8 @@ VPage {
                             }
                         }
                         VRow {
-                            label: "PushFlow · RIFE"
-                            hint: qsTr("PushFlow 补帧使用 RIFE 神经网络（MIT，作者 hzwer），经 ONNX Runtime 与 DirectML 运行")
+                            label: "Lucent Flow · RIFE"
+                            hint: qsTr("Lucent Flow 补帧使用 RIFE 神经网络（MIT，作者 hzwer），经 ONNX Runtime 与 DirectML 运行")
                             VButton {
                                 objectName: "about-open-rife"
                                 text: qsTr("访问页面")
@@ -2352,13 +2352,7 @@ VPage {
                             hint: qsTr("打开 GitHub Issues，诊断信息已自动复制")
                             VButton { text: qsTr("打开"); onClicked: veyra.openFeedbackPage() }
                         }
-                        // PushFPS: its own community. (The row used to point at group QR codes in a README that has none.)
-                        VRow {
-                            objectName: "about-discord-row"
-                            label: qsTr("社区")
-                            hint: qsTr("PushFPS 社区的 Discord：Lucent 所用的引擎在这里讨论")
-                            VButton { objectName: "about-open-discord"; iconName: "external"; text: qsTr("加入 Discord"); onClicked: veyra.pushOpenLink("discord") }
-                        }
+                        // (Lucent: no community row; problems go to Lucent's GitHub issues above.)
                         VRow {
                             label: qsTr("诊断信息")
                             hint: qsTr("复制后附在反馈里")
@@ -2382,7 +2376,7 @@ VPage {
                         VRow {
                             objectName: "set-cardtest"
                             label: qsTr("测试我的显卡")
-                            hint: qsTr("测出 PushFlow 在这块显卡上的速度，结果可以复制发给我们。大约一分钟，测试时不能有画面在播放")
+                            hint: qsTr("测出 Lucent Flow 在这块显卡上的速度，结果可以复制发给我们。大约一分钟，测试时不能有画面在播放")
                             VButton { objectName: "set-cardtest-open"; text: qsTr("测试"); onClicked: veyra.navigate("cardtest") }
                         }
                         VRow {

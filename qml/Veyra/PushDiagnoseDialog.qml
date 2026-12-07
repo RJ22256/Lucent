@@ -147,7 +147,7 @@ DialogLayer {
         case "upscale-off": return qsTr("画面是 %1p，屏幕是 %2p").arg(f.height).arg(f.screen)
         case "fsr-lighter": return qsTr("FSR 的运动估算可以更省")
         case "vfg-quality": return qsTr("NVIDIA VFG 用的是「%1」质量").arg(diag.tierName(f.tier))
-        case "pushflow-room": return qsTr("PushFlow 还有余量：只用了每帧时间的 %1%").arg(f.percent)
+        case "pushflow-room": return qsTr("Lucent Flow 还有余量：只用了每帧时间的 %1%").arg(f.percent)
         case "fg-off": return qsTr("补帧没有开")
         case "target-above-screen": return qsTr("目标是 %1 FPS，这块屏幕是 %2 Hz").arg(f.target).arg(f.hz)
         case "target-uneven": return qsTr("目标 %1 FPS 除不尽屏幕的 %2 Hz").arg(f.target).arg(f.hz)
