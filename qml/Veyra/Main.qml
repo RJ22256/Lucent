@@ -1562,7 +1562,9 @@ Window {
         else if (root.test.tab !== undefined && root.page === "set") settingsPage.section = root.test.tab  // PushFPS: settings section for screenshots
         else if (root.test.tab !== undefined && root.test.tab !== "home-preview") proPage.tab = root.test.tab
         if (root.testAspect > 0) root.fitToFilm(root.testAspect)
-        if (root.test.dialog !== undefined) dialogs.open(root.test.dialog)
+        // (Lucent: `--dialog control-center` shows the Control Center, for screenshots.)
+        if (root.test.dialog === "control-center") root.controlCenterOpen = true
+        else if (root.test.dialog !== undefined) dialogs.open(root.test.dialog)
         videoHost.syncRect()
         // Independent of animation, palette, reduced motion and initial page. Never restart.
         // PushFPS: not in screenshot and test runs (the corner music button would show in every picture).

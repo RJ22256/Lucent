@@ -147,6 +147,12 @@ jobs:
             @{ name = '37-hud-protection-de'; args = @('--page', 'home', '--dialog', 'hud', '--lang', 'de') },
             @{ name = '38-recording-help'; args = @('--page', 'set', '--tab', 'rec', '--scroll-to', 'set-recadvanced', '--pref', 'recordAdvanced=true', '--pref', 'recordRateControl=2', '--lang', 'en') },
             @{ name = '39-ps5-streaming'; args = @('--page', 'home', '--dialog', 'ps5') },
+            # Lucent: the PS5 design's own parts, and PushFPS's new design for comparison.
+            @{ name = 'L1-gallery'; args = @('--page', 'gallery') },
+            @{ name = 'L2-control-center'; args = @('--page', 'home', '--dialog', 'control-center') },
+            @{ name = 'L3-settings-reshade'; args = @('--page', 'set', '--tab', 'look', '--scroll-to', 'lucent-reshade-group') },
+            @{ name = 'L4-home-en'; args = @('--page', 'home', '--lang', 'en') },
+            @{ name = 'L5-pushfps-new-design'; args = @('--page', 'home', '--pref', 'pushDesign=new') },
             @{ name = '40-pc-streaming';  args = @('--page', 'home', '--dialog', 'moonlight') },
             @{ name = '41-xbox-streaming'; args = @('--page', 'home', '--dialog', 'xbox') },
             @{ name = '42-latency-guide'; args = @('--page', 'home', '--dialog', 'latencyguide') },
