@@ -6,7 +6,16 @@
    "en": "Lucent is free software, a modified version of PushFPS (itself a modified version of Veyra), released under the GNU General Public License version 3 (GPL-3.0). You may use, modify and redistribute it under the terms of that license. It comes with ABSOLUTELY NO WARRANTY.",
    "ja": "Lucent は PushFPS（それ自体が Veyra の改変版）の改変版であるフリーソフトウェアで、GNU 一般公衆利用許諾書 第 3 版（GPL-3.0）で公開されています。このライセンスの条件の下で使用・改変・再配布できます。本ソフトウェアは無保証です。",
    "ko": "Lucent는 PushFPS(Veyra를 수정한 소프트웨어)를 수정한 자유 소프트웨어이며 GNU 일반 공중 사용 허가서 버전 3(GPL-3.0)에 따라 배포됩니다. 이 라이선스의 조건에 따라 사용, 수정, 재배포할 수 있습니다. 어떠한 보증도 제공되지 않습니다.",
-   "nl": "@en", "de": "@en", "es": "@en", "fr": "@en", "it": "@en", "pt-BR": "@en", "tr": "@en", "ar": "@en", "pl": "@en", "ru": "@en"
+   "nl": "@en",
+   "de": "@en",
+   "es": "@en",
+   "fr": "@en",
+   "it": "@en",
+   "pt-BR": "@en",
+   "tr": "@en",
+   "ar": "@en",
+   "pl": "@en",
+   "ru": "@en"
   },
   "你的个人版本：为 RTX 4070 SUPER、i7-12700KF 和 32 GB 内存调校": {
    "zh-TW": "你的個人版本：為 RTX 4070 SUPER、i7-12700KF 和 32 GB 記憶體調校",
@@ -26,7 +35,10 @@
   },
   "Lucent 的基础，作者 DosukaSOL": {
    "@from": "Lucent 的基础，作者 Likely7",
-   "@replace": ["Likely7", "DosukaSOL"]
+   "@replace": [
+    "Likely7",
+    "DosukaSOL"
+   ]
   },
   "PushFPS 社区的 Discord：Lucent 所用的引擎在这里讨论": {
    "zh-TW": "PushFPS 社群的 Discord：Lucent 所用的引擎在這裡討論",
@@ -59,6 +71,38 @@
    "ar": "تم إعداد Lucent لجهازك: %1",
    "pl": "Lucent jest skonfigurowany dla Twojego komputera: %1",
    "ru": "Lucent настроен под ваш ПК: %1"
+  },
+  "Lucent 蓝": {
+   "zh-TW": "Lucent 藍",
+   "en": "Lucent blue",
+   "ja": "Lucent ブルー",
+   "ko": "Lucent 블루",
+   "nl": "Lucent-blauw",
+   "de": "Lucent-Blau",
+   "es": "Azul Lucent",
+   "fr": "Bleu Lucent",
+   "it": "Blu Lucent",
+   "pt-BR": "Azul Lucent",
+   "tr": "Lucent mavisi",
+   "ar": "أزرق Lucent",
+   "pl": "Niebieski Lucent",
+   "ru": "Синий Lucent"
+  },
+  "Lucent 深蓝": {
+   "zh-TW": "Lucent 深藍",
+   "en": "Lucent navy",
+   "ja": "Lucent ネイビー",
+   "ko": "Lucent 네이비",
+   "nl": "Lucent-marineblauw",
+   "de": "Lucent-Marineblau",
+   "es": "Azul marino Lucent",
+   "fr": "Bleu marine Lucent",
+   "it": "Blu navy Lucent",
+   "pt-BR": "Azul-marinho Lucent",
+   "tr": "Lucent lacivert",
+   "ar": "كحلي Lucent",
+   "pl": "Granatowy Lucent",
+   "ru": "Тёмно-синий Lucent"
   }
  }
 }

@@ -34,7 +34,7 @@ Window {
     readonly property var prefs: veyra.preferences || ({})
     Binding { target: Theme; property: "design"; value: "new" }
     Binding { target: Theme; property: "mode"; value: root.prefs.pushTheme || "default" }
-    Binding { target: Theme; property: "accentName"; value: root.prefs.accent || "orange" }
+    Binding { target: Theme; property: "accentName"; value: root.prefs.accent || "blue" }
     Binding { target: Theme; property: "reduced"; value: root.prefs.reducedMotion === true }
 
     // ---- pages ----

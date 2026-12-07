@@ -15,7 +15,7 @@ Item {
         readonly property var modes: ["default", "black", "light", "midnight", "plum", "forest", "contrast"]
         readonly property var accents: ["orange", "white", "ice", "blue", "violet", "rose", "amber"]
         readonly property var surfaces: ["card", "card2", "card3", "popover", "dialog", "bgInner"]
-        function cleanup() { Theme.mode = "default"; Theme.accentName = "orange"; Theme.design = "legacy" }
+        function cleanup() { Theme.mode = "default"; Theme.accentName = "blue"; Theme.design = "legacy" }
 
         function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }
         function luminance(r, g, b) { return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) }
@@ -73,7 +73,7 @@ Item {
                         verify(contrast(Theme.accent, Theme[s]) >= 3, m + "/" + name + " accent on " + s)
                     verify(contrast(Theme.accentInk, Theme.accent) >= 4.5, m + "/" + name + " text on accent")
                 }
-                Theme.accentName = "orange"
+                Theme.accentName = "blue"
                 for (const c of ["ok", "warn", "err", "exp"])
                     verify(contrast(Theme[c], Theme.card2) >= 3, m + " " + c + " on card2: " + contrast(Theme[c], Theme.card2).toFixed(2))
             }
@@ -81,7 +81,7 @@ Item {
             Theme.mode = "default"
             verify(contrast(Theme.t3, Theme.bgOuter) >= 4.5 && contrast(Theme.t2, Theme.bgOuter) >= 7)
             // The tiles of the theme pickers show each theme as this design draws it.
-            compare(String(Theme.surfaceOf("default").card2).toLowerCase(), "#1c242e")
+            compare(String(Theme.surfaceOf("default").card2).toLowerCase(), "#15213a")
             compare(String(Theme.surfaceOf("midnight").card2).toLowerCase(), "#141b2b")
             compare(String(Theme.surfaceOf("nonsense").card2).toLowerCase(), "#19191e", "an unknown name is the dark grey, never a broken colour")
             Theme.design = "legacy"
@@ -122,7 +122,7 @@ Item {
         function test_tinted_backgrounds_and_more_accents() {
             Theme.mode = "default"
             compare(String(Theme.card2), "#19191e"); compare(String(Theme.bgOuter), "#070709")
-            compare(String(Theme.accent), "#89f52a", "the default accent is the brand green")
+            compare(String(Theme.accent), "#6ea8ff", "the default accent is Lucent's blue")
             const seen = {}
             for (const m of ["midnight", "plum", "forest"]) {
                 Theme.mode = m
@@ -133,7 +133,7 @@ Item {
             }
             // An unknown mode or accent is the default, never a broken colour.
             Theme.mode = "nonsense"; compare(String(Theme.card2), "#19191e")
-            Theme.accentName = "nonsense"; compare(String(Theme.accent), "#89f52a")
+            Theme.accentName = "nonsense"; compare(String(Theme.accent), "#6ea8ff")
             // Every accent is its own colour, and the white one keeps its quiet soft fill.
             Theme.mode = "default"
             const colours = {}

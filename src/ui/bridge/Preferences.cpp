@@ -437,7 +437,8 @@ bool QmlPlayerBridge::setPreference(const QString& key, const QVariant& value) {
         stored = v;
     } else if (key == QLatin1String("accent")) {
         const QString v = value.toString();
-        // PushFPS: five more accents (Theme.qml `accents`); "orange" stays the name of the default, drawn in the brand green.
+        // PushFPS: five more accents (Theme.qml `accents`); "orange" is the name of PushFPS's brand green. Lucent: no
+        // preference means "blue" (Main.qml), Lucent's own colour.
         static const QStringList accents{"orange", "white", "ice", "blue", "violet", "rose", "amber"};
         if (!accents.contains(v)) return false;
         stored = v;

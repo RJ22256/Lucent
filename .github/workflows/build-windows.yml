@@ -17,7 +17,8 @@ on:
     branches: [main]
     tags: ['v*']
     paths-ignore: ['**/*.md', 'docs/**', 'assets/**', 'website/**', '.github/workflows/checks.yml', '.github/workflows/screenshots.yml',
-                   '.github/workflows/pages.yml', '.github/workflows/deps-probe.yml', '.github/workflows/upstream-inspect.yml']
+                   '.github/workflows/pages.yml', '.github/workflows/deps-probe.yml', '.github/workflows/upstream-inspect.yml',
+                   '.github/workflows/setup-check.yml']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -662,6 +663,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem dist | Format-Table Name, Length
 
+      # Lucent-Setup.exe: the setup wizard around the folder the zip was made from (packaging/setup). It downloads
+      # Veyra's runtime package itself, checks the pinned SHA-256 and runs the same Install-Lucent.ps1.
+      - name: Build Lucent-Setup.exe (Inno Setup 6.7.1)
+        id: setup
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: |
+          ./packaging/setup/build-setup.ps1 -Stage "dist\Lucent-$env:PUSHFPS_VERSION-win64" -Version $env:PUSHFPS_VERSION `
+            -UpstreamRepo $env:UPSTREAM_REPO -UpstreamTag $env:UPSTREAM_TAG -OutDir dist
+
       - name: Install test (download Veyra runtime, add Lucent, start it)
         if: ${{ !cancelled() && steps.buildexe.outcome == 'success' }}
         timeout-minutes: 30
@@ -815,6 +825,13 @@ jobs:
             Write-Host 'Test build: its own folder and shortcuts, a copy of the settings once, the installed Lucent untouched; uninstall removes only itself.'
           }
 
+      # The setup as a person runs it (silently here): install with shortcuts and an uninstall entry, run again over
+      # the install, refuse a folder with other files in it, uninstall and leave nothing behind.
+      - name: Setup test (Lucent-Setup.exe installs, runs again, uninstalls)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        timeout-minutes: 30
+        run: ./packaging/setup/test-setup.ps1 -Setup "dist\Lucent-Setup-$env:PUSHFPS_VERSION.exe" -Version $env:PUSHFPS_VERSION -Dir D:\setup-install
+
       # Corresponding source of the streaming libraries compiled into PushFPS.exe: Chiaki-ng with
       # Veyra's patches applied (AGPL-3.0 with the OpenSSL exception), moonlight-common-c with ENet
       # and nanors (GPL-3.0 / MIT), and the vcpkg recipes of the static libraries (OpenSSL, Opus,
@@ -851,8 +868,15 @@ jobs:
           name: Lucent-${{ env.PUSHFPS_VERSION }}
           path: |
             dist/*.zip
+            dist/*.exe
             dist/*.sha256
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        with:
+          name: setup-test-logs
+          path: D:\setup-logs
+          if-no-files-found: ignore
 
   # PushFPS for OBS Studio (obs-plugin/): built against OBS's public headers, then loaded into a
   # real OBS Studio (latest release) with a scene that holds a PushFPS source, and the OBS log is

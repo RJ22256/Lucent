@@ -10,6 +10,7 @@
 set -e
 ls -la dist
 zip=$(ls dist/Lucent-*-win64.zip | grep -v OBS-Plugin | head -1); sum=$(cat "$zip.sha256")
+setup=$(ls dist/Lucent-Setup-*.exe | head -1); setupsum=$(cut -d' ' -f1 "$setup.sha256")
 if [ "$FULL_RELEASE" = "true" ]; then
   STATUS_LINE="Please report anything that doesn't work in Issues."
   KIND=(--latest)
@@ -55,16 +56,23 @@ version=$(basename "$zip" | sed -E 's/^Lucent-(.*)-win64\.zip$/\1/')
 cat > notes.md <<NOTES
 ## Install
 
-1. Download **$(basename "$zip")** below and extract it.
-2. Double-click **Install-Lucent.cmd**.
+Download **$(basename "$setup")** below and run it.
 
-The installer downloads Veyra's official runtime package (about 750 MB, NVIDIA or AMD to match your
-graphics card) from Veyra's GitHub release, checks its SHA-256, and installs Lucent with Start menu
-and desktop shortcuts. No administrator rights needed.
+Setup asks which graphics card you have (it picks the one it finds) and whether to add the experimental
+extras that NVIDIA NR needs on RTX 40 cards (left out unless you tick the box: they are a community build of
+NVIDIA's NR runtime, outside NVIDIA's licence). It then downloads Veyra's official runtime package (about
+750 MB) from Veyra's GitHub release, checks its SHA-256 and installs Lucent with a Start menu shortcut (and a
+desktop one if you want it). No administrator rights needed. Remove it from Windows Settings > Apps.
+
+Windows may say it protected your PC: Lucent is not code signed. Choose **More info** and **Run anyway** if
+you downloaded Setup from this page.
+
+SHA-256: \`$setupsum\`
+
+**Or the zip:** download **$(basename "$zip")**, extract it and double-click **Install-Lucent.cmd**. It
+installs the same thing in a console window. SHA-256: \`$sum\`
 
 $STATUS_LINE
-
-SHA-256: \`$sum\`
 
 ## Setup guide
 

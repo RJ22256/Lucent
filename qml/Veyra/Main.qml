@@ -84,7 +84,7 @@ Window {
         veyra.logUi("ui-window", "maximized=" + (visibility === Window.Maximized))
     }
     Binding { target: Theme; property: "reduced"; value: veyra.reducedMotion || root.test.reducedMotion === true }
-    Binding { target: Theme; property: "accentName"; value: veyra.preferences.accent || "orange" }
+    Binding { target: Theme; property: "accentName"; value: veyra.preferences.accent || "blue" }
     // PushFPS: Veyra 2.1.9's dusk palette is not used (PushFPS has its own appearance modes,
     // Theme.mode); Theme.paletteName is fixed to "classic".
     Binding { target: Theme; property: "backdropLevel"; value: veyra.preferences.backdrop !== undefined ? veyra.preferences.backdrop : 1 }

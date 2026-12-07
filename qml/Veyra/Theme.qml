@@ -49,9 +49,11 @@ QtObject {
     // was unless the test asks for the new design.
     property string design: "legacy"
     readonly property bool modern: design !== "legacy"
+    // Lucent: the new design's own surfaces are tinted navy (dark) and ice blue (light), Lucent's blue
+    // interface; the contrast demands of tst_push_appearance.qml hold for every accent on them.
     readonly property var surfacesModern: ({
-        "default": { card: "#141A21", card2: "#1C242E", card3: "#28323F", popover: "#1A222B", dialog: "#141A21", bgOuter: "#0B0F14", bgMid: "#0B0F14", bgInner: "#0E131A" },
-        "light":   { card: "#FFFFFF", card2: "#EDF1F5", card3: "#DDE4EB", popover: "#FFFFFF", dialog: "#FFFFFF", bgOuter: "#F5F7FA", bgMid: "#F5F7FA", bgInner: "#F5F7FA" }
+        "default": { card: "#101A2D", card2: "#15213A", card3: "#1F2E4D", popover: "#172440", dialog: "#101A2D", bgOuter: "#08101F", bgMid: "#08101F", bgInner: "#0C1527" },
+        "light":   { card: "#FFFFFF", card2: "#EBF1F9", card3: "#DDE6F2", popover: "#FFFFFF", dialog: "#FFFFFF", bgOuter: "#F3F7FC", bgMid: "#F3F7FC", bgInner: "#F3F7FC" }
     })
     // The surfaces of a theme as this design draws it (the pickers show a tile of each).
     function surfaceOf(id) { return (modern && surfacesModern[id]) || surfaces[id] || surfaces["default"] }
@@ -68,8 +70,8 @@ QtObject {
     readonly property color card3: surface.card3
     readonly property color popover: surface.popover
     readonly property color dialog: surface.dialog
-    readonly property color stroke: modernTone ? (light ? "#D7DEE6" : "#252E39") : light ? Qt.rgba(0, 0, 0, 0.10) : contrast ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, black ? 0.08 : 0.07)
-    readonly property color stroke2: modernTone ? (light ? "#C2CBD6" : "#344050") : light ? Qt.rgba(0, 0, 0, 0.18) : contrast ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, black ? 0.14 : 0.13)
+    readonly property color stroke: modernTone ? (light ? "#D3DDEA" : "#22314D") : light ? Qt.rgba(0, 0, 0, 0.10) : contrast ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, black ? 0.08 : 0.07)
+    readonly property color stroke2: modernTone ? (light ? "#BCC9DA" : "#30436A") : light ? Qt.rgba(0, 0, 0, 0.18) : contrast ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, black ? 0.14 : 0.13)
     // The app background: a radial gradient in the prototype, approximated here
     // with the three stops it interpolates between.
     readonly property color bgOuter: surface.bgOuter
@@ -101,10 +103,9 @@ QtObject {
     readonly property real fsHint: 11.5
 
     // --- accent and state -------------------------------------------------
-    // 设置 → 强调色: PushFPS green (default) or the design's .accent-white variant.
-    // The saved preference value stays "orange" (Veyra's name for the default) so
-    // existing settings files keep working; PushFPS draws it in its brand green.
-    property string accentName: "orange"
+    // 设置 → 强调色. Lucent: the default is "blue" (Lucent's blue, the colour of its logo); "orange" is
+    // Veyra's name for PushFPS's brand green, still offered as 绿色, so settings files keep working.
+    property string accentName: "blue"
     readonly property bool accentWhite: accentName === "white"
     // Light mode: a deeper green (and near-black for the white variant), since the
     // brand green is too light for text and icons on white.
@@ -119,10 +120,11 @@ QtObject {
         "rose":   { dark: "#FF86B8", light: "#B4246B", inkDark: "#33081B", inkLight: "#FFFFFF" },
         "amber":  { dark: "#FFC857", light: "#8A5A00", inkDark: "#2A1B00", inkLight: "#FFFFFF" }
     })
-    readonly property var accentPair: accents[accentName] || accents["orange"]
+    readonly property var accentPair: accents[accentName] || accents["blue"]
     readonly property color accent: light ? accentPair.light : accentPair.dark
-    // The logo's green, also with the white accent (the Lucent wordmark's "FPS").
-    readonly property color brandGreen: light ? "#2F7A06" : "#89F52A"
+    // The logo's colour, also with the white accent (a wordmark's "FPS"). Lucent: blue, the same as the
+    // default accent; the name is PushFPS's.
+    readonly property color brandGreen: light ? "#1E5FD6" : "#6EA8FF"
     readonly property color accentInk: light ? accentPair.inkLight : accentPair.inkDark
     readonly property color accentSoft: accentWhite ? ink(0.1) : Qt.rgba(accent.r, accent.g, accent.b, light ? 0.12 : 0.14)
     readonly property color accentGlow: accentWhite ? ink(0.35) : Qt.rgba(accent.r, accent.g, accent.b, light ? 0.30 : 0.35)
